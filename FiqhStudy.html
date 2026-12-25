@@ -1,0 +1,2075 @@
+```html
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>കുഞ്ഞു ഫിഖ്ഹ് (Kunju Fiqh) — ഫത്ഹുൽ മുഈൻ ലളിത പഠനവേദി</title>
+
+  <!-- Google Fonts: Anek Malayalam, Manjari & Amiri -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Anek+Malayalam:wght@400;500;600;700;800&family=Manjari:wght@400;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            page: '#F8FAFC',
+            farl: '#059669',
+            sunnat: '#0284C7',
+            coral: '#EF5A29',
+          },
+          fontFamily: {
+            sans: ['"Anek Malayalam"', '"Manjari"', 'sans-serif'],
+            arabic: ['"Amiri"', 'serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root { --spd: 1; }
+
+    body {
+      background-color: #F8FAFC;
+      font-family: 'Anek Malayalam', 'Manjari', sans-serif;
+      color: #0F172A;
+    }
+
+    .font-arabic {
+      font-family: 'Amiri', serif;
+      direction: rtl;
+      line-height: 1.9;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Clean Fitness-App White Media Card */
+    .media-card {
+      background: #FFFFFF;
+      border: 1.5px solid #E2E8F0;
+      border-radius: 24px;
+      box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.07);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .paused * { animation-play-state: paused !important; }
+    .slow-mo { --spd: 2; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up { animation: fadeUp 0.25s ease-out forwards; }
+
+    /* ==================== CORAL-ORANGE FOCUS & 3/4 MOTION ANIMATIONS ==================== */
+    @keyframes coralPulse {
+      0%, 100% { opacity: 0.48; }
+      50% { opacity: 0.98; }
+    }
+    .coral-glow { animation: coralPulse calc(1.6s * var(--spd)) ease-in-out infinite; }
+
+    @keyframes gentleBreathe {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-2.5px); }
+    }
+    .anim-breathe { animation: gentleBreathe calc(2.8s * var(--spd)) ease-in-out infinite; }
+
+    @keyframes takbeerRaiseL {
+      0%, 14% { transform: rotate(48deg) translateY(14px); }
+      40%, 72% { transform: rotate(0deg) translateY(0px); }
+      90%, 100% { transform: rotate(48deg) translateY(14px); }
+    }
+    @keyframes takbeerRaiseR {
+      0%, 14% { transform: rotate(-48deg) translateY(14px); }
+      40%, 72% { transform: rotate(0deg) translateY(0px); }
+      90%, 100% { transform: rotate(-48deg) translateY(14px); }
+    }
+    .anim-takbeer-l { transform-origin: 158px 104px; animation: takbeerRaiseL calc(3.2s * var(--spd)) ease-in-out infinite; }
+    .anim-takbeer-r { transform-origin: 202px 104px; animation: takbeerRaiseR calc(3.2s * var(--spd)) ease-in-out infinite; }
+
+    @keyframes rukuMotion {
+      0%, 14% { transform: rotate(-68deg); }
+      38%, 74% { transform: rotate(0deg); }
+      92%, 100% { transform: rotate(-68deg); }
+    }
+    .anim-ruku { transform-origin: 148px 146px; animation: rukuMotion calc(3.8s * var(--spd)) ease-in-out infinite; }
+
+    @keyframes itidalMotion {
+      0%, 14% { transform: rotate(58deg); }
+      42%, 80% { transform: rotate(0deg); }
+      96%, 100% { transform: rotate(58deg); }
+    }
+    .anim-itidal { transform-origin: 162px 146px; animation: itidalMotion calc(3.8s * var(--spd)) ease-in-out infinite; }
+
+    @keyframes sujoodMotion {
+      0%, 14% { transform: translateY(-16px) rotate(-14deg); }
+      40%, 78% { transform: translateY(0px) rotate(0deg); }
+      94%, 100% { transform: translateY(-16px) rotate(-14deg); }
+    }
+    .anim-sujood { transform-origin: 150px 190px; animation: sujoodMotion calc(4s * var(--spd)) ease-in-out infinite; }
+
+    @keyframes jalsaMotion {
+      0%, 14% { transform: rotate(22deg); }
+      40%, 78% { transform: rotate(0deg); }
+      94%, 100% { transform: rotate(22deg); }
+    }
+    .anim-jalsa { transform-origin: 154px 180px; animation: jalsaMotion calc(3.6s * var(--spd)) ease-in-out infinite; }
+
+    @keyframes fingerLift {
+      0%, 24% { transform: rotate(24deg); }
+      46%, 80% { transform: rotate(-16deg); }
+      100% { transform: rotate(24deg); }
+    }
+    .anim-finger { transform-origin: 212px 168px; animation: fingerLift calc(3s * var(--spd)) ease-in-out infinite; }
+
+    @keyframes salamTurn {
+      0%, 14% { transform: translateX(0px); }
+      28%, 46% { transform: translateX(-12px); }
+      56% { transform: translateX(0px); }
+      70%, 88% { transform: translateX(12px); }
+      100% { transform: translateX(0px); }
+    }
+    .anim-salam { animation: salamTurn calc(4.2s * var(--spd)) ease-in-out infinite; }
+
+    @keyframes dropFall {
+      0% { transform: translateY(-8px) scale(0.75); opacity: 0; }
+      25% { opacity: 1; }
+      85% { transform: translateY(28px) scale(1.05); opacity: 0.9; }
+      100% { transform: translateY(36px) scale(0.6); opacity: 0; }
+    }
+    .w-drop-1 { animation: dropFall calc(1.5s * var(--spd)) ease-in infinite; }
+    .w-drop-2 { animation: dropFall calc(1.5s * var(--spd)) ease-in infinite 0.45s; }
+    .w-drop-3 { animation: dropFall calc(1.5s * var(--spd)) ease-in infinite 0.9s; }
+
+    @keyframes waveFlow {
+      0% { stroke-dashoffset: 48; }
+      100% { stroke-dashoffset: 0; }
+    }
+    .w-wave { stroke-dasharray: 12 8; animation: waveFlow calc(1.5s * var(--spd)) linear infinite; }
+
+    @keyframes wipeHead {
+      0%, 100% { transform: translateX(-16px); }
+      50% { transform: translateX(16px); }
+    }
+    .anim-wipe { animation: wipeHead calc(2s * var(--spd)) ease-in-out infinite; }
+
+    @keyframes tawafOrbit {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(-360deg); }
+    }
+    .anim-tawaf { transform-origin: 110px 90px; animation: tawafOrbit 9s linear infinite; }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(260px) rotate(360deg); opacity: 0; }
+    }
+    .confetti-bit { animation: confettiFall 2.3s ease-out forwards; }
+
+    @media print {
+      body * { visibility: hidden; }
+      #certificate-card, #certificate-card * { visibility: visible; }
+      #certificate-card {
+        position: fixed;
+        inset: 20px;
+        margin: auto;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-emerald-100 selection:text-emerald-950">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[100] hidden bg-slate-900 text-white text-xs sm:text-sm font-bold px-5 py-3 rounded-2xl shadow-xl transition"></div>
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="bg-white border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-2xl shadow-sm shrink-0">
+            🕌
+          </div>
+          <div>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight leading-tight">
+              കുഞ്ഞു ഫിഖ്ഹ് <span class="text-emerald-600 font-semibold text-sm sm:text-lg">(Kunju Fiqh)</span>
+            </h1>
+            <p class="text-slate-500 text-xs sm:text-sm">ഫത്ഹുൽ മുഈൻ അടിസ്ഥാനമാക്കിയ കുട്ടികളുടെ ലളിത ഫിഖ്ഹ് പഠനവേദി</p>
+          </div>
+        </div>
+        <!-- Mobile Admin Trigger -->
+        <button onclick="handleAdminHeaderClick()" id="admin-btn-mobile"
+          class="sm:hidden shrink-0 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs border border-slate-200 transition">
+          🔐 അഡ്മിൻ
+        </button>
+      </div>
+
+      <!-- Color Legend + Desktop Admin Trigger -->
+      <div class="flex flex-wrap items-center gap-2 text-[11px] sm:text-xs">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold">
+          <span class="w-2 h-2 rounded-full bg-emerald-600"></span> ഫർള്
+        </span>
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-50 text-sky-800 border border-sky-200 font-bold">
+          <span class="w-2 h-2 rounded-full bg-sky-600"></span> സുന്നത്ത്
+        </span>
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-orange-50 text-orange-800 border border-orange-200 font-bold">
+          <span class="w-2 h-2 rounded-full bg-[#EF5A29]"></span> ശ്രദ്ധിക്കാൻ
+        </span>
+        <button onclick="handleAdminHeaderClick()" id="admin-btn-desktop"
+          class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs border border-slate-200 transition ml-1">
+          🔐 അഡ്മിൻ
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== ADMIN CONTROL BAR (Visible ONLY in Admin Mode) ==================== -->
+  <div id="admin-bar" class="hidden bg-slate-900 text-white border-b border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5 text-xs sm:text-sm">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-600/20 text-emerald-300 border border-emerald-500/40 font-bold">
+          🛡️ അഡ്മിൻ മോഡ് സജീവം
+        </span>
+        <span id="admin-video-count" class="text-slate-300 font-semibold">0 / 28 വീഡിയോകൾ ചേർത്തു</span>
+        <span id="admin-sync-badge" class="hidden sm:inline-block text-[11px] px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700"></span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="openVideoManager()" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition">
+          🎬 വീഡിയോ മാനേജർ
+        </button>
+        <button onclick="openAdminSettings()" class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs border border-slate-700 transition">
+          ⚙️ സെറ്റിംഗ്സ് / പാസ്‌വേഡ്
+        </button>
+        <button onclick="logoutAdmin()" class="px-3.5 py-1.5 rounded-xl bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white font-bold text-xs border border-rose-500/40 transition">
+          🚪 ലോഗ് ഔട്ട്
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== STICKY NAVIGATION ==================== -->
+  <nav class="sticky top-0 z-30 bg-page/95 backdrop-blur-md border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-3 py-2.5">
+      <div class="flex gap-2 overflow-x-auto no-scrollbar" role="tablist" id="main-nav"></div>
+    </div>
+  </nav>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
+
+    <!-- ========================================================= -->
+    <!-- TAB 1: തുടക്കം (Start)                                     -->
+    <!-- ========================================================= -->
+    <section id="panel-home" class="tab-panel fade-up space-y-6">
+      <div class="bg-white rounded-3xl p-5 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-5">
+          <div class="space-y-2 max-w-2xl">
+            <span class="inline-block px-3 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200">ശാഫിഈ മദ്ഹബ് • ഫത്ഹുൽ മുഈൻ</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">കുട്ടികൾക്ക് എളുപ്പത്തിൽ ഫിഖ്ഹ് പഠിക്കാം!</h2>
+            <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+              <strong>ശയ്ഖ് സയ്നുദ്ദീൻ മഖ്ദൂം (റ)</strong> രചിച്ച <strong>ഫത്ഹുൽ മുഈൻ</strong> അടിസ്ഥാനമാക്കി വുളൂഅ്, നിസ്കാരം, ശുദ്ധി, നോമ്പ്, നല്ല മര്യാദകൾ എന്നിവ ലളിതമായ ഇൻഫോഗ്രാഫിക്സ് ആനിമേഷനുകളിലൂടെ പഠിക്കാം.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2.5 shrink-0">
+            <button onclick="switchTab('salah')" class="px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition">
+              🤲 നിസ്കാരം പഠിക്കാം
+            </button>
+            <button onclick="switchTab('wudu')" class="px-5 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-sm transition">
+              🧼 വുളൂഅ് പഠിക്കാം
+            </button>
+          </div>
+        </div>
+
+        <!-- 5 Daily Prayers -->
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-center">
+          <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200"><div class="text-lg">🌅</div><div class="font-bold text-slate-900 text-sm">സുബ്ഹ്</div><div class="text-xs text-emerald-700 font-bold">2 റക്അത്ത്</div></div>
+          <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200"><div class="text-lg">☀️</div><div class="font-bold text-slate-900 text-sm">ളുഹ്ർ</div><div class="text-xs text-emerald-700 font-bold">4 റക്അത്ത്</div></div>
+          <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200"><div class="text-lg">🌤️</div><div class="font-bold text-slate-900 text-sm">അസ്വർ</div><div class="text-xs text-emerald-700 font-bold">4 റക്അത്ത്</div></div>
+          <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200"><div class="text-lg">🌇</div><div class="font-bold text-slate-900 text-sm">മഗ്‌രിബ്</div><div class="text-xs text-emerald-700 font-bold">3 റക്അത്ത്</div></div>
+          <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200 col-span-2 sm:col-span-1"><div class="text-lg">🌙</div><div class="font-bold text-slate-900 text-sm">ഇശാഅ്</div><div class="text-xs text-emerald-700 font-bold">4 റക്അത്ത്</div></div>
+        </div>
+
+        <!-- Age 7 & Parents Duty -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="rounded-2xl p-5 bg-sky-50/70 border border-sky-200">
+            <span class="px-2.5 py-0.5 rounded-full bg-sky-600 text-white text-xs font-bold">7 വയസ്സ് മുതൽ പരിശീലനം</span>
+            <h3 class="font-bold text-slate-900 text-lg mt-2">കുട്ടികളുടെ നിസ്കാര പരിശീലനം</h3>
+            <p class="text-slate-600 text-sm mt-1 leading-relaxed">
+              വിവേകമുള്ള കുട്ടികൾക്ക് <strong>7 വയസ്സ്</strong> തികയുമ്പോൾ നിസ്കാരവും കഴിവനുസരിച്ച് നോമ്പും ശീലിപ്പിക്കണം. <strong>10 വയസ്സാകുമ്പോഴേക്കും</strong> കൃത്യമായി നിസ്കരിക്കുന്നവരായി വളരണമെന്ന് നബി (സ) പഠിപ്പിക്കുന്നു.
+            </p>
+          </div>
+          <div class="rounded-2xl p-5 bg-orange-50/70 border border-orange-200">
+            <span class="px-2.5 py-0.5 rounded-full bg-[#EF5A29] text-white text-xs font-bold">രക്ഷിതാക്കളുടെ പ്രഥമ ബാധ്യത</span>
+            <h3 class="font-bold text-slate-900 text-lg mt-2">നമ്മുടെ പ്രിയ നബി (സ)</h3>
+            <p class="text-slate-600 text-sm mt-1 leading-relaxed">
+              നിസ്കാരം പഠിപ്പിക്കുന്നതിനും മുമ്പ് ഓരോ കുട്ടിയും അറിയേണ്ടത്: നമ്മുടെ നബി <strong>മുഹമ്മദ് (സ)</strong> ജനിച്ചതും പ്രവാചകത്വം ലഭിച്ചതും <strong>മക്കയിലും</strong>, വഫാത്തായി മറവുചെയ്യപ്പെട്ടത് <strong>മദീനയിലുമാണ്</strong>.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5 Sharts -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xl font-extrabold text-slate-900">നിസ്കാരത്തിന്റെ 5 ശർത്തുകൾ</h2>
+          <span class="px-3 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">ഫർള്</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" id="sharts-grid"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 2: ശുദ്ധിയും നജസും (Purity & Najas)                    -->
+    <!-- ========================================================= -->
+    <section id="panel-purity" class="tab-panel hidden fade-up space-y-6">
+      <div class="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200 shadow-sm">
+        <span class="inline-block px-3 py-0.5 rounded-full bg-sky-100 text-sky-800 text-xs font-bold mb-2">ജലവിധി • ഫത്ഹുൽ മുഈൻ</span>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mb-4">ശുദ്ധജലവും രണ്ട് ഖുല്ലത്തും (~200 ലിറ്റർ)</h2>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-5 media-card p-5 flex flex-col items-center">
+            <svg viewBox="0 0 220 180" class="w-52 h-44" fill="none">
+              <rect x="40" y="20" width="140" height="122" rx="16" fill="#FFFFFF" stroke="#0284C7" stroke-width="3"/>
+              <rect x="44" y="54" width="132" height="84" rx="12" fill="#E0F2FE"/>
+              <path class="w-wave" d="M46 60 Q82 52 110 60 T174 60" stroke="#0284C7" stroke-width="3" fill="none"/>
+              <path class="w-wave" d="M46 80 Q82 72 110 80 T174 80" stroke="#38BDF8" stroke-width="2.5" fill="none"/>
+              <text x="110" y="108" text-anchor="middle" fill="#0369A1" font-size="18" font-weight="bold">≈ 200 ലിറ്റർ</text>
+              <text x="110" y="128" text-anchor="middle" fill="#0284C7" font-size="11" font-weight="bold">രണ്ട് ഖുല്ലത്ത്</text>
+              <text x="110" y="166" text-anchor="middle" fill="#0F766E" font-size="11" font-weight="bold">നിറം, മണം, രുചി മാറാത്ത ശുദ്ധജലം</text>
+            </svg>
+          </div>
+          <div class="lg:col-span-7 space-y-3 text-sm sm:text-base text-slate-700">
+            <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200">
+              <strong class="text-emerald-900">1. മാഉൻ മുത്‌ലഖ് (ശുദ്ധജലം):</strong> മഴവെള്ളം, കിണർവെള്ളം, പുഴവെള്ളം, കടൽവെള്ളം എന്നിവ ശുദ്ധജലമാണ്. പനിനീർ, ജ്യൂസ്, ചായ എന്നിവ കൊണ്ട് വുളൂഅ് ശരിയാകില്ല.
+            </div>
+            <div class="p-4 rounded-2xl bg-sky-50/70 border border-sky-200">
+              <strong class="text-sky-900">2. രണ്ട് ഖുല്ലത്ത് (≈ 200 ലിറ്റർ):</strong> 200 ലിറ്ററോ അതിലധികമോ ഉള്ള വെള്ളത്തിൽ ചെറിയ നജസ് വീണാലും <strong>നിറം, മണം, രുചി</strong> എന്നിവ മാറിയിട്ടില്ലെങ്കിൽ ആ വെള്ളം ശുദ്ധമായിരിക്കും.
+            </div>
+            <div class="p-4 rounded-2xl bg-orange-50/70 border border-orange-200 flex items-start gap-3">
+              <span class="text-2xl">🐱</span>
+              <div>
+                <strong class="text-slate-900">പൂച്ച കുടിച്ച വെള്ളം:</strong> പൂച്ചയുടെ വായിൽ നജസില്ലെങ്കിൽ, പൂച്ച കുടിച്ചതിന്റെ ബാക്കി വെള്ളം <strong>ശുദ്ധമാണ്</strong>!
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-orange-200 shadow-sm space-y-3">
+          <span class="px-3 py-0.5 rounded-full bg-orange-100 text-[#EF5A29] text-xs font-bold">നജസുകൾ</span>
+          <h3 class="text-lg font-bold text-slate-900">പ്രധാന നജസുകൾ</h3>
+          <ul class="space-y-2 text-sm text-slate-700">
+            <li>• <strong>മൂത്രവും കാഷ്ഠവും</strong> (മനുഷ്യരുടെയും മൃഗങ്ങളുടെയും).</li>
+            <li>• <strong>രക്തം, ചലം, ആമാശയത്തിൽ നിന്നുള്ള ഛർദ്ദി</strong>.</li>
+            <li>• <strong>ലഹരിദ്രാവകങ്ങൾ</strong> (മദ്യം).</li>
+            <li>• <strong>നായയും പന്നിയും</strong> (കഠിന നജസ്).</li>
+            <li>• <strong>ശവം</strong> — <span class="text-emerald-700 font-bold">(മനുഷ്യൻ, മത്സ്യം, വെട്ടുകിളി എന്നിവയുടെ ശവം നജസല്ല).</span></li>
+          </ul>
+        </div>
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-emerald-200 shadow-sm space-y-3">
+          <span class="px-3 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">ശുദ്ധീകരണം</span>
+          <h3 class="text-lg font-bold text-slate-900">നജസ് വൃത്തിയാക്കുന്ന വിധം</h3>
+          <div class="space-y-2.5 text-sm text-slate-700">
+            <div class="p-3 rounded-xl bg-emerald-50/60 border border-emerald-100"><strong>1. സാധാരണ നജസ്:</strong> നിറം, മണം, രുചി എന്നിവ മാറുന്നത് വരെ ശുദ്ധവെള്ളം ഒഴിച്ച് കഴുകുക.</div>
+            <div class="p-3 rounded-xl bg-emerald-50/60 border border-emerald-100"><strong>2. ഉണങ്ങിയ മൂത്രം:</strong> കാണാത്ത നജസാണെങ്കിൽ ഒരു തവണ ശുദ്ധവെള്ളം ഒലിപ്പിച്ചാൽ മതി.</div>
+            <div class="p-3 rounded-xl bg-orange-50/60 border border-orange-200"><strong>3. നായ/പന്നി നജസ്:</strong> <strong>7 തവണ</strong> കഴുകണം; അതിലൊന്ന് ശുദ്ധമായ <strong>മണ്ണ് കലക്കിയ വെള്ളം</strong> കൊണ്ടാവണം.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 3: വുളൂഉം കുളിയും (Wudu Clean White Card Player)       -->
+    <!-- ========================================================= -->
+    <section id="panel-wudu" class="tab-panel hidden fade-up space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">വുളൂഅ് ചെയ്യുന്ന വിധം (6 ഘട്ടങ്ങൾ)</h2>
+          <p class="text-xs sm:text-sm text-slate-500">കോറൽ-ഓറഞ്ച് നിറത്തിൽ കാണിക്കുന്ന ഭാഗങ്ങളാണ് കൃത്യമായി കഴുകേണ്ടത്.</p>
+        </div>
+        <div class="inline-flex rounded-xl bg-white p-1 border border-slate-200 shadow-sm self-start">
+          <button onclick="setCharacter('boy')" class="char-btn-boy px-3 py-1.5 rounded-lg text-xs font-bold transition">👦 ആൺകുട്ടി</button>
+          <button onclick="setCharacter('girl')" class="char-btn-girl px-3 py-1.5 rounded-lg text-xs font-bold transition">👧 പെൺകുട്ടി</button>
+        </div>
+      </div>
+
+      <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1" id="wudu-pills"></div>
+
+      <!-- Main Wudu Stage -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-7 space-y-3">
+          <div id="wudu-card" class="media-card aspect-[4/3] sm:aspect-[16/10] w-full flex items-center justify-center">
+            <video id="wudu-video" autoplay loop muted playsinline class="w-full h-full object-contain hidden"></video>
+            <img id="wudu-gif" alt="Wudu Animation" class="w-full h-full object-contain hidden" />
+            <div id="wudu-svg-wrap" class="w-full h-full flex items-center justify-center p-4"></div>
+
+            <!-- Circular Dark-Charcoal Play/Pause Button (Bottom-Right) -->
+            <button onclick="toggleMediaPlay('wudu')" id="wudu-play-btn" aria-label="Play or Pause"
+              class="absolute bottom-4 right-4 z-20 w-11 h-11 rounded-full bg-[#1E293B] hover:bg-slate-800 text-white flex items-center justify-center shadow-lg transition active:scale-95">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+            </button>
+          </div>
+
+          <!-- Student Controls Below Card -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="toggleMediaSpeed('wudu')" id="wudu-speed-btn" class="px-3.5 py-2 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-bold text-xs shadow-sm transition">
+                1x സാധാരണ
+              </button>
+              <button onclick="toggleMediaAuto('wudu')" id="wudu-auto-btn" class="px-3.5 py-2 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-bold text-xs shadow-sm transition">
+                🎬 ഓട്ടോ-പ്ലേ
+              </button>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="stepMedia('wudu', -1)" id="wudu-prev" class="px-3.5 py-2 rounded-full bg-white border border-slate-200 text-slate-700 font-bold text-xs disabled:opacity-40">←</button>
+              <span id="wudu-counter" class="text-xs font-bold text-slate-600 px-2">1 / 6</span>
+              <button onclick="stepMedia('wudu', 1)" id="wudu-next" class="px-3.5 py-2 rounded-full bg-emerald-600 text-white font-bold text-xs disabled:opacity-40">→</button>
+            </div>
+          </div>
+
+          <!-- Admin-Only Quick Controls (Hidden in Student Mode) -->
+          <div id="wudu-admin-controls" class="admin-only hidden bg-slate-50 border border-slate-200 rounded-2xl p-3 flex flex-wrap items-center gap-2">
+            <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition inline-flex items-center gap-1">
+              <span>📤 വീഡിയോ അപ്‌ലോഡ്</span>
+              <input type="file" accept="video/mp4,video/webm,image/gif" class="hidden" onchange="handleQuickUpload(event, 'wudu')" />
+            </label>
+            <button onclick="openCloudUrlModal('wudu')" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs transition">
+              🔗 ക്ലൗഡ് URL
+            </button>
+            <button onclick="openPromptModal('wudu')" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition">
+              ✨ Safe 3D പ്രോംപ്റ്റ്
+            </button>
+            <button onclick="deleteCurrentSlotMedia('wudu')" id="wudu-delete-btn" class="hidden px-3 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold text-xs transition ml-auto">
+              🗑️ നീക്കം ചെയ്യുക
+            </button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4" id="wudu-info"></div>
+      </div>
+
+      <!-- Wudu Dua + 4 Nullifiers + Ghusl & Tayammum -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-sky-200 shadow-sm text-center space-y-1.5">
+        <span class="inline-block px-3 py-0.5 rounded-full bg-sky-100 text-sky-800 text-xs font-bold">വുളൂഇന് ശേഷമുള്ള ശഹാദത്ത് &amp; ദുആ (സുന്നത്ത്)</span>
+        <p class="font-arabic text-xl sm:text-2xl text-slate-900 font-bold">أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ، اللَّهُمَّ اجْعَلْنِي مِنَ التَّوَّابِينَ وَاجْعَلْنِي مِنَ الْمُتَطَهِّرِينَ</p>
+        <p class="text-xs sm:text-sm text-slate-600"><strong>അർത്ഥം:</strong> അല്ലാഹുവല്ലാതെ ആരാധ്യനില്ലെന്നും മുഹമ്മദ് (സ) അവന്റെ ദൂതനാണെന്നും ഞാൻ സാക്ഷ്യം വഹിക്കുന്നു. അല്ലാഹുവേ, എന്നെ പശ്ചാത്തപിക്കുന്നവരിലും ശുദ്ധിയുള്ളവരിലും ഉൾപ്പെടുത്തേണമേ.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-white rounded-3xl p-5 border border-orange-200 shadow-sm space-y-2">
+          <span class="px-2.5 py-0.5 rounded-full bg-orange-100 text-[#EF5A29] text-xs font-bold">വുളൂഅ് മുറിയുന്ന 4 കാര്യങ്ങൾ</span>
+          <ul class="text-xs sm:text-sm text-slate-700 space-y-1.5 pt-1">
+            <li>1. മൂത്രം, മലം, കീഴ്‌വായു പുറത്തുവരൽ.</li>
+            <li>2. ഇരിപ്പുറപ്പിക്കാതെയുള്ള ഉറക്കം.</li>
+            <li>3. മറയില്ലാതെ കൈവെള്ള കൊണ്ട് ഗുഹ്യഭാഗം തൊടൽ.</li>
+            <li>4. അന്യ സ്ത്രീ-പുരുഷന്മാർ മറയില്ലാതെ തൊടൽ.</li>
+          </ul>
+        </div>
+        <div class="bg-white rounded-3xl p-5 border border-emerald-200 shadow-sm space-y-2">
+          <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">കുളി (ഗുസ്‌ൽ) — 2 ഫർളുകൾ</span>
+          <p class="text-xs sm:text-sm text-slate-700 leading-relaxed pt-1">
+            <strong>1. നിയ്യത്ത്:</strong> ദേഹത്ത് വെള്ളമൊഴിച്ചു തുടങ്ങുമ്പോൾ ഫർളായ കുളി വീട്ടുന്നു എന്ന് കരുതുക.<br>
+            <strong>2. ദേഹം മുഴുവൻ കഴുകൽ:</strong> മുടിയുടെ അകവും പുറവും നഖവും ഉൾപ്പെടെ ദേഹം മുഴുവൻ വെള്ളമെത്തിക്കുക.
+          </p>
+        </div>
+        <div class="bg-white rounded-3xl p-5 border border-sky-200 shadow-sm space-y-2">
+          <span class="px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 text-xs font-bold">തയമ്മും (വെള്ളമില്ലാത്തപ്പോൾ)</span>
+          <p class="text-xs sm:text-sm text-slate-700 leading-relaxed pt-1">
+            വെള്ളം ഇല്ലാതിരിക്കുകയോ ഉപയോഗിക്കാൻ പറ്റാത്ത രോഗമുണ്ടാവുകയോ ചെയ്താൽ ശുദ്ധമായ പൊടിമണ്ണിൽ കൈ അടിച്ച് നിയ്യത്തോടെ <strong>മുഖവും</strong>, രണ്ടാമതും അടിച്ച് <strong>രണ്ടു കൈകളും മുട്ടുൾപ്പെടെ</strong> തടവുക.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 4: നിസ്കാരം (Salah Clean White Card Player)            -->
+    <!-- ========================================================= -->
+    <section id="panel-salah" class="tab-panel hidden fade-up space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">നിസ്കരിക്കുന്ന രൂപം (8 ഘട്ടങ്ങൾ)</h2>
+          <p class="text-xs sm:text-sm text-slate-500">കോറൽ-ഓറഞ്ച് ഹൈലൈറ്റുകൾ ശ്രദ്ധിച്ച് ഓരോ ഘട്ടവും കൃത്യമായി പഠിക്കാം.</p>
+        </div>
+        <div class="inline-flex rounded-xl bg-white p-1 border border-slate-200 shadow-sm self-start">
+          <button onclick="setCharacter('boy')" class="char-btn-boy px-3 py-1.5 rounded-lg text-xs font-bold transition">👦 ആൺകുട്ടി</button>
+          <button onclick="setCharacter('girl')" class="char-btn-girl px-3 py-1.5 rounded-lg text-xs font-bold transition">👧 പെൺകുട്ടി</button>
+        </div>
+      </div>
+
+      <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1" id="salah-pills"></div>
+
+      <!-- Main Salah Stage -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-7 space-y-3">
+          <div id="salah-card" class="media-card aspect-[4/3] sm:aspect-[16/10] w-full flex items-center justify-center">
+            <video id="salah-video" autoplay loop muted playsinline class="w-full h-full object-contain hidden"></video>
+            <img id="salah-gif" alt="Salah Animation" class="w-full h-full object-contain hidden" />
+            <div id="salah-svg-wrap" class="w-full h-full flex items-center justify-center p-4"></div>
+
+            <!-- Circular Dark-Charcoal Play/Pause Button (Bottom-Right) -->
+            <button onclick="toggleMediaPlay('salah')" id="salah-play-btn" aria-label="Play or Pause"
+              class="absolute bottom-4 right-4 z-20 w-11 h-11 rounded-full bg-[#1E293B] hover:bg-slate-800 text-white flex items-center justify-center shadow-lg transition active:scale-95">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+            </button>
+          </div>
+
+          <!-- Student Controls Below Card -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="toggleMediaSpeed('salah')" id="salah-speed-btn" class="px-3.5 py-2 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-bold text-xs shadow-sm transition">
+                1x സാധാരണ
+              </button>
+              <button onclick="toggleMediaAuto('salah')" id="salah-auto-btn" class="px-3.5 py-2 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-bold text-xs shadow-sm transition">
+                🎬 ഓട്ടോ-പ്ലേ
+              </button>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="stepMedia('salah', -1)" id="salah-prev" class="px-3.5 py-2 rounded-full bg-white border border-slate-200 text-slate-700 font-bold text-xs disabled:opacity-40">←</button>
+              <span id="salah-counter" class="text-xs font-bold text-slate-600 px-2">1 / 8</span>
+              <button onclick="stepMedia('salah', 1)" id="salah-next" class="px-3.5 py-2 rounded-full bg-emerald-600 text-white font-bold text-xs disabled:opacity-40">→</button>
+            </div>
+          </div>
+
+          <!-- Admin-Only Quick Controls (Hidden in Student Mode) -->
+          <div id="salah-admin-controls" class="admin-only hidden bg-slate-50 border border-slate-200 rounded-2xl p-3 flex flex-wrap items-center gap-2">
+            <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition inline-flex items-center gap-1">
+              <span>📤 വീഡിയോ അപ്‌ലോഡ്</span>
+              <input type="file" accept="video/mp4,video/webm,image/gif" class="hidden" onchange="handleQuickUpload(event, 'salah')" />
+            </label>
+            <button onclick="openCloudUrlModal('salah')" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs transition">
+              🔗 ക്ലൗഡ് URL
+            </button>
+            <button onclick="openPromptModal('salah')" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition">
+              ✨ Safe 3D പ്രോംപ്റ്റ്
+            </button>
+            <button onclick="deleteCurrentSlotMedia('salah')" id="salah-delete-btn" class="hidden px-3 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold text-xs transition ml-auto">
+              🗑️ നീക്കം ചെയ്യുക
+            </button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4" id="salah-info"></div>
+      </div>
+
+      <!-- Do's & Don'ts -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+        <h3 class="text-lg font-extrabold text-slate-900">നിസ്കാരത്തിലെ ശരിയും തെറ്റും (Do's &amp; Don'ts)</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+          <div class="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200 space-y-1.5">
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-xs font-bold">✅ ശരിയായ രൂപം</span>
+            <p class="text-slate-700">• <strong>റുകൂഇൽ:</strong> മുതുകും തലയും ഒരു പലക പോലെ 90° നേരെ പിടിക്കുക.</p>
+            <p class="text-slate-700">• <strong>സുജൂദിൽ:</strong> 7 അവയവങ്ങളും നിലത്തുവെച്ച് കൈമുട്ടുകൾ ഉയർത്തിപ്പിടിക്കുക.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-orange-50/60 border border-orange-200 space-y-1.5">
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#EF5A29] text-white text-xs font-bold">❌ ഒഴിവാക്കേണ്ട തെറ്റുകൾ</span>
+            <p class="text-slate-700">• <strong>റുകൂഇൽ:</strong> മുതുക് വളയ്ക്കുകയോ തല മുകളിലേക്കോ താഴേക്കോ ചായ്ക്കുകയോ ചെയ്യരുത്.</p>
+            <p class="text-slate-700">• <strong>സുജൂദിൽ:</strong> കൈമുട്ടുകൾ നിലത്തു പരത്തിവെക്കുകയോ കാൽപാദങ്ങൾ ഉയർത്തുകയോ ചെയ്യരുത്.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Collapsible 14 Fards Checklist -->
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+        <button onclick="document.getElementById('fards-14-body').classList.toggle('hidden')" class="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-slate-50 transition">
+          <h3 class="text-base sm:text-lg font-extrabold text-slate-900">നിസ്കാരത്തിന്റെ 14 ഫർളുകൾ (ഫത്ഹുൽ മുഈൻ)</h3>
+          <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">കാണുക ▾</span>
+        </button>
+        <div id="fards-14-body" class="px-5 pb-5 pt-1 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 text-xs sm:text-sm">
+          <div class="p-2.5 rounded-xl bg-emerald-50/60 border border-emerald-100"><strong>1.</strong> നിയ്യത്ത്</div>
+          <div class="p-2.5 rounded-xl bg-emerald-50/60 border border-emerald-100"><strong>2.</strong> തക്ബീറത്തുൽ ഇഹ്റാം</div>
+          <div class="p-2.5 rounded-xl bg-emerald-50/60 border border-emerald-100"><strong>3.</strong> ഫർളിൽ നിൽക്കൽ</div>
+          <div class="p-2.5 rounded-xl bg-emerald-50/60 border border-emerald-100"><strong>4.</strong> ഫാതിഹ ഓതൽ</div>
+          <div class="p-2.5 rounded-xl bg-emerald-50/60 border border-emerald-100"><strong>5.</strong> റുകൂഅ്</div>
+          <div class="p-2.5 rounded-xl bg-emerald-50/60 border border-emerald-100"><strong>6.</strong> ഇഅ്തിദാൽ</div>
+          <div class="p-2.5 rounded-xl bg-emerald-50/60 border border-emerald-100"><strong>7.</strong> 2 സുജൂദ്</div>
+          <div class="p-2.5 rounded-xl bg-emerald-50/60 border border-emerald-100"><strong>8.</strong> ഇടയിലെ ഇരുത്തം</div>
+          <div class="p-2.5 rounded-xl bg-emerald-50/60 border border-emerald-100"><strong>9.</strong> തുമഅ്‌നീനത്ത്</div>
+          <div class="p-2.5 rounded-xl bg-emerald-50/60 border border-emerald-100"><strong>10.</strong> അവസാന അത്തഹിയ്യാത്ത്</div>
+          <div class="p-2.5 rounded-xl bg-emerald-50/60 border border-emerald-100"><strong>11.</strong> നബി(സ)യുടെ മേൽ സ്വലാത്ത്</div>
+          <div class="p-2.5 rounded-xl bg-emerald-50/60 border border-emerald-100"><strong>12.</strong> അവസാന ഇരുത്തം</div>
+          <div class="p-2.5 rounded-xl bg-emerald-50/60 border border-emerald-100"><strong>13.</strong> ഒന്നാം സലാം വീട്ടൽ</div>
+          <div class="p-2.5 rounded-xl bg-emerald-50/60 border border-emerald-100"><strong>14.</strong> ക്രമം പാലിക്കൽ</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 5: ജമാഅത്തും ജുമുഅയും (Jama'ah & Jumu'ah)              -->
+    <!-- ========================================================= -->
+    <section id="panel-jamaah" class="tab-panel hidden fade-up space-y-6">
+      <div class="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200 shadow-sm space-y-4">
+        <span class="inline-block px-3 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">ജമാഅത്ത് നിസ്കാരം</span>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">ഒരുമിച്ച് നിസ്കരിച്ചാൽ 27 ഇരട്ടി പ്രതിഫലം!</h2>
+        <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+          തനിച്ച് നിസ്കരിക്കുന്നതിനേക്കാൾ ഇമാമിനോടൊപ്പം <strong>ജമാഅത്തായി നിസ്കരിക്കുന്നതിന് 27 ഇരട്ടി പ്രതിഫലം</strong> ലഭിക്കും. ഇമാം നിസ്കാരം തുടങ്ങുമ്പോൾ തന്നെ ഒപ്പം കൂടാൻ ശ്രമിക്കുക.
+        </p>
+      </div>
+
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="px-3 py-0.5 rounded-full bg-sky-100 text-sky-800 text-xs font-bold">ജുമുഅ ദിനം</span>
+            <h3 class="text-xl font-extrabold text-slate-900 mt-1">വെള്ളിയാഴ്ച സുന്നത്ത് ചെക്ക്‌ലിസ്റ്റ് ✅</h3>
+          </div>
+          <span id="friday-count" class="px-3 py-1 rounded-full bg-sky-50 text-sky-800 border border-sky-200 font-bold text-xs">0 / 7 പൂർത്തിയായി</span>
+        </div>
+        <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+          <div id="friday-progress" class="bg-sky-600 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5" id="friday-checklist"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 6: നോമ്പ് (Fasting)                                    -->
+    <!-- ========================================================= -->
+    <section id="panel-fasting" class="tab-panel hidden fade-up space-y-6">
+      <div class="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200 shadow-sm space-y-5">
+        <div>
+          <span class="px-3 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">നോമ്പ് (സ്വൗമ്)</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-2">റമളാൻ നോമ്പിന്റെ അടിസ്ഥാന നിയമങ്ങൾ</h2>
+        </div>
+
+        <!-- Dawn to Sunset Visual -->
+        <div class="media-card p-5 flex flex-col items-center bg-gradient-to-r from-indigo-50 via-amber-50 to-orange-50">
+          <svg viewBox="0 0 360 110" class="w-full max-w-md h-28" fill="none">
+            <path d="M30 85 Q180 5 330 85" stroke="#F59E0B" stroke-width="3" stroke-dasharray="6 5" fill="none"/>
+            <circle cx="48" cy="76" r="14" fill="#312E81"/>
+            <text x="48" y="102" text-anchor="middle" fill="#1E293B" font-size="11" font-weight="bold">സുബ്ഹ് (അത്താഴം)</text>
+            <circle cx="180" cy="36" r="16" fill="#F59E0B"/>
+            <text x="180" y="72" text-anchor="middle" fill="#92400E" font-size="11" font-weight="bold">പകൽ മുഴുവൻ നോമ്പ്</text>
+            <circle cx="312" cy="76" r="14" fill="#EF5A29"/>
+            <text x="312" y="102" text-anchor="middle" fill="#1E293B" font-size="11" font-weight="bold">മഗ്‌രിബ് (നോമ്പുതുറ)</text>
+          </svg>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm text-slate-700">
+          <div class="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-100"><strong>2 ഫർളുകൾ:</strong> 1) രാത്രിയിൽ തന്നെ നിയ്യത്ത് ചെയ്യുക. 2) സുബ്ഹ് മുതൽ മഗ്‌രിബ് വരെ ഭക്ഷണപാനീയങ്ങളിൽ നിന്ന് വിട്ടുനിൽക്കുക.</div>
+          <div class="p-4 rounded-2xl bg-orange-50/60 border border-orange-200"><strong>നോമ്പ് മുറിയുന്നവ:</strong> അറിഞ്ഞുകൊണ്ട് തിന്നുക/കുടിക്കുക, മനഃപൂർവ്വം ഛർദ്ദിക്കുക, ച്യൂയിംഗം നീര് ഇറക്കുക.</div>
+          <div class="p-4 rounded-2xl bg-sky-50/60 border border-sky-100"><strong>മുറിയാത്തത് &amp; സുന്നത്ത്:</strong> <strong>മറന്നുകൊണ്ട്</strong> തിന്നാൽ നോമ്പ് മുറിയില്ല! അത്താഴം കഴിക്കലും കാരക്ക/വെള്ളം കൊണ്ട് തുറക്കലും സുന്നത്താണ്.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 7: സകാത്ത്, ഹജ്ജ് & മര്യാദകൾ (Zakat, Hajj & Adab)     -->
+    <!-- ========================================================= -->
+    <section id="panel-adab" class="tab-panel hidden fade-up space-y-6">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-3">
+          <span class="px-3 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">സകാത്തും ഹജ്ജും</span>
+          <h3 class="text-lg font-extrabold text-slate-900">പങ്കുവെക്കലും പരിശുദ്ധ ഹജ്ജും</h3>
+          <div class="media-card p-3 flex justify-center">
+            <svg viewBox="0 0 220 180" class="w-44 h-36" fill="none">
+              <circle cx="110" cy="90" r="64" stroke="#E2E8F0" stroke-width="2" stroke-dasharray="5 5"/>
+              <rect x="86" y="66" width="48" height="48" rx="6" fill="#0F172A"/>
+              <rect x="86" y="76" width="48" height="6" fill="#F59E0B"/>
+              <g class="anim-tawaf">
+                <circle cx="174" cy="90" r="7" fill="#EF5A29"/>
+                <circle cx="46" cy="90" r="6" fill="#059669"/>
+              </g>
+              <text x="110" y="170" text-anchor="middle" fill="#475569" font-size="11" font-weight="bold">കഅ്ബ ത്വവാഫ് (7 തവണ)</text>
+            </svg>
+          </div>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            <strong>സകാത്ത്:</strong> ധനികർ പാവപ്പെട്ടവർക്ക് നൽകുന്ന നിർബന്ധ ദാനം. റമളാൻ അവസാനം നൽകുന്നതാണ് <strong>ഫിത്വർ സകാത്ത്</strong>.<br>
+            <strong>ഹജ്ജിന്റെ 6 അർകാനുകൾ:</strong> ഇഹ്റാം, അറഫയിൽ നിൽക്കൽ, കഅ്ബ ത്വവാഫ് (7 തവണ), സ്വഫാ-മർവ സഅ്‌യ്, മുടി വെട്ടൽ, ക്രമം പാലിക്കൽ.
+          </p>
+        </div>
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-3">
+          <span class="px-3 py-0.5 rounded-full bg-sky-100 text-sky-800 text-xs font-bold">നല്ല മര്യാദകൾ (അദബ്)</span>
+          <h3 class="text-lg font-extrabold text-slate-900">സലാം, തുമ്മൽ, മുസ്‌ഹഫ് ബഹുമാനം</h3>
+          <ul class="text-sm text-slate-600 space-y-2.5 pt-1">
+            <li class="p-3 rounded-xl bg-slate-50 border border-slate-100">• <strong>സലാം:</strong> പറയൽ സുന്നത്തും, "വഅലൈകുമുസ്സലാം" എന്ന് മടക്കൽ ഫർളുമാണ്.</li>
+            <li class="p-3 rounded-xl bg-slate-50 border border-slate-100">• <strong>തുമ്മിയാൽ:</strong> "അൽഹംദുലില്ലാഹ്" പറയുക; കേട്ടയാൾ "യർഹമുകല്ലാഹ്" പറയുക.</li>
+            <li class="p-3 rounded-xl bg-slate-50 border border-slate-100">• <strong>മുസ്‌ഹഫ്:</strong> വുളൂഓടെ മാത്രം തൊടുക; ഖുർആനിന് നേരെ കാൽ നീട്ടരുത്.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 8: കുഞ്ഞു ക്വിസ് (12-Question Quiz & Certificate)      -->
+    <!-- ========================================================= -->
+    <section id="panel-quiz" class="tab-panel hidden fade-up">
+      <div class="bg-white rounded-3xl p-5 sm:p-8 border border-slate-200 shadow-sm max-w-2xl mx-auto relative overflow-hidden">
+        <div id="confetti-layer" class="pointer-events-none absolute inset-0 overflow-hidden"></div>
+
+        <div id="quiz-active" class="space-y-5 relative z-10">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-bold text-[#EF5A29] uppercase">കുഞ്ഞു ഫിഖ്ഹ് ക്വിസ്</span>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">12 ചോദ്യങ്ങൾ • സർട്ടിഫിക്കറ്റ് നേടാം!</h2>
+            </div>
+            <div class="flex items-center gap-1.5 bg-amber-50 text-amber-700 px-3.5 py-1.5 rounded-xl border border-amber-200 font-bold">
+              <span>⭐</span><span id="quiz-score">0</span>
+            </div>
+          </div>
+
+          <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+            <div id="quiz-progress" class="bg-emerald-600 h-2.5 rounded-full transition-all duration-300" style="width: 8%"></div>
+          </div>
+
+          <div class="space-y-4">
+            <p class="text-xs font-bold text-slate-500" id="quiz-qnum">ചോദ്യം 1 / 12</p>
+            <h3 class="text-lg sm:text-xl font-bold text-slate-900" id="quiz-qtext"></h3>
+            <div class="space-y-2.5" id="quiz-opts"></div>
+          </div>
+
+          <div id="quiz-fb" class="hidden rounded-2xl p-4 text-sm sm:text-base"></div>
+
+          <div class="flex justify-end">
+            <button id="quiz-next-btn" onclick="nextQuizQ()" class="hidden px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-sm transition">
+              അടുത്ത ചോദ്യം →
+            </button>
+          </div>
+        </div>
+
+        <div id="quiz-result" class="hidden text-center py-4 space-y-5 relative z-10 fade-up">
+          <div class="space-y-2">
+            <label for="child-name-input" class="block text-sm font-bold text-slate-700">സർട്ടിഫിക്കറ്റിൽ ചേർക്കാൻ നിന്റെ പേര് എഴുതൂ:</label>
+            <input id="child-name-input" type="text" placeholder="ഉദാ: അഹ്മദ് / ആയിഷ" oninput="updateCertName()"
+              class="w-full max-w-xs mx-auto px-4 py-2.5 rounded-xl border-2 border-emerald-300 focus:border-emerald-600 focus:outline-none text-center font-bold text-slate-800" />
+          </div>
+
+          <div id="certificate-card" class="bg-gradient-to-br from-emerald-50 via-white to-orange-50 border-4 border-emerald-500 rounded-3xl p-6 sm:p-8 shadow-md space-y-3">
+            <div class="text-5xl">🏆</div>
+            <span class="inline-block px-3.5 py-1 rounded-full bg-emerald-600 text-white text-xs font-bold">കുഞ്ഞു ഫിഖ്ഹ് സ്റ്റാർ സർട്ടിഫിക്കറ്റ്</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900" id="cert-name-display">പ്രിയ കുഞ്ഞു കൂട്ടുകാരൻ</h2>
+            <p class="text-slate-600 text-sm sm:text-base" id="quiz-res-sub"></p>
+            <div class="inline-flex items-center gap-2 bg-white px-6 py-2.5 rounded-2xl border border-slate-200 text-xl font-extrabold text-emerald-800 shadow-sm">
+              <span>ലഭിച്ച സ്കോർ:</span>
+              <span id="quiz-final-score" class="text-[#EF5A29]"></span>
+            </div>
+            <p class="text-xs text-slate-500 pt-2">ഫത്ഹുൽ മുഈൻ ലളിത പഠനവേദി • കുഞ്ഞു ഫിഖ്ഹ്</p>
+          </div>
+
+          <div class="flex flex-wrap justify-center gap-3">
+            <button onclick="window.print()" class="px-5 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold shadow-md transition">
+              🖨️ സർട്ടിഫിക്കറ്റ് പ്രിന്റ് / സേവ് ചെയ്യാം
+            </button>
+            <button onclick="restartQuiz()" class="px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-md transition">
+              🔄 വീണ്ടും കളിക്കാം
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- 1. Admin Login Modal -->
+  <div id="modal-login" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-200 space-y-5 fade-up">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xl font-extrabold text-slate-900">🔐 അഡ്മിൻ ലോഗിൻ</h3>
+        <button onclick="closeModal('modal-login')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+      </div>
+      <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
+        <strong>ഡെമോ ലോഗിൻ വിവരങ്ങൾ:</strong><br>
+        യൂസർനെയിം: <code class="bg-white px-1.5 py-0.5 rounded font-bold">admin</code> • പാസ്‌വേഡ്: <code class="bg-white px-1.5 py-0.5 rounded font-bold">123456</code>
+      </div>
+      <form onsubmit="submitAdminLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">യൂസർനെയിം (Username)</label>
+          <input id="login-user" type="text" required value="admin"
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-600 focus:outline-none text-sm font-semibold" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">പാസ്‌വേഡ് (Password)</label>
+          <input id="login-pass" type="password" required placeholder="••••••"
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-600 focus:outline-none text-sm font-semibold" />
+        </div>
+        <p id="login-error" class="hidden text-xs font-bold text-rose-600"></p>
+        <button type="submit" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition">
+          ലോഗിൻ ചെയ്യുക →
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. Full Admin Video Manager Dashboard Modal -->
+  <div id="modal-manager" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden fade-up">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-3">
+        <div>
+          <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">🎬 അഡ്മിൻ വീഡിയോ മാനേജർ</h3>
+          <p class="text-xs text-slate-500">ഓരോ ഘട്ടത്തിനും MP4 / WebM / GIF അപ്‌ലോഡ് ചെയ്യുകയോ ക്ലൗഡ് URL ചേർക്കുകയോ ചെയ്യാം.</p>
+        </div>
+        <button onclick="closeModal('modal-manager')" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+      </div>
+
+      <!-- Manager Controls -->
+      <div class="px-5 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex rounded-xl bg-white p-1 border border-slate-200">
+            <button onclick="setMgrKind('salah')" id="mgr-tab-salah" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">🤲 നിസ്കാരം (8)</button>
+            <button onclick="setMgrKind('wudu')" id="mgr-tab-wudu" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">🧼 വുളൂഅ് (6)</button>
+          </div>
+          <div class="inline-flex rounded-xl bg-white p-1 border border-slate-200">
+            <button onclick="setMgrGender('boy')" id="mgr-gen-boy" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">👦 ആൺകുട്ടി</button>
+            <button onclick="setMgrGender('girl')" id="mgr-gen-girl" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">👧 പെൺകുട്ടി</button>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="exportVideoConfig()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 font-bold text-xs">⬇️ Export JSON</button>
+          <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 font-bold text-xs">
+            ⬆️ Import JSON
+            <input type="file" accept="application/json" class="hidden" onchange="importVideoConfig(event)" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Info Box -->
+      <div class="px-5 pt-3">
+        <div class="p-3 rounded-2xl bg-sky-50 border border-sky-200 text-xs text-sky-900 leading-relaxed">
+          <strong>💡 സ്റ്റോറേജ് വിവരം:</strong> നേരിട്ട് അപ്‌ലോഡ് ചെയ്യുന്ന വീഡിയോകൾ ഈ ബ്രൗസറിലെ <strong>IndexedDB</strong>-യിൽ സ്ഥിരമായി സേവ് ആകും (റീലോഡ് ചെയ്താലും നഷ്ടപ്പെടില്ല). <strong>ക്ലൗഡ് URL</strong> (ഉദാ: Cloudflare R2 / GitHub / Cloudinary) നൽകിയാൽ അത് ക്ലൗഡിൽ സിങ്ക് ചെയ്ത് ലോകത്തെവിടെയുമുള്ള വിദ്യാർത്ഥികൾക്കും കാണാൻ കഴിയും.
+        </div>
+      </div>
+
+      <!-- Slots List -->
+      <div id="mgr-slots-list" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- 3. Cloud URL Quick Modal -->
+  <div id="modal-cloud-url" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4 fade-up">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-slate-900">🔗 ക്ലൗഡ് വീഡിയോ URL ചേർക്കുക</h3>
+        <button onclick="closeModal('modal-cloud-url')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+      </div>
+      <p id="cloud-url-label" class="text-xs font-bold text-emerald-700"></p>
+      <input id="cloud-url-input" type="url" placeholder="https://example.com/videos/salah_03_ruku.mp4"
+        class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-sky-600 focus:outline-none text-sm" />
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal('modal-cloud-url')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs">റദ്ദാക്കുക</button>
+        <button onclick="saveQuickCloudUrl()" class="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs">സേവ് ചെയ്യുക</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Safe 3D Prompt Modal -->
+  <div id="modal-prompt" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 text-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-700 space-y-4 fade-up">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-emerald-400">✨ Safe 3D AI വീഡിയോ പ്രോംപ്റ്റ്</h3>
+        <button onclick="closeModal('modal-prompt')" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold">✕</button>
+      </div>
+      <p class="text-xs text-slate-300">ഫയൽ പാത്ത്: <code id="prompt-modal-path" class="bg-slate-800 px-2 py-0.5 rounded text-emerald-300"></code></p>
+      <div id="prompt-modal-text" class="font-mono text-xs leading-relaxed text-slate-200 bg-slate-800 p-4 rounded-2xl select-all"></div>
+      <div class="flex justify-end gap-2">
+        <button onclick="copyPromptModal()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs">📋 പ്രോംപ്റ്റ് കോപ്പി ചെയ്യുക</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. Admin Settings Modal -->
+  <div id="modal-settings" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-5 fade-up">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-slate-900">⚙️ അഡ്മിൻ സെറ്റിംഗ്സ്</h3>
+        <button onclick="closeModal('modal-settings')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+      </div>
+      <form onsubmit="changeAdminPassword(event)" class="space-y-3">
+        <label class="block text-xs font-bold text-slate-700">പുതിയ അഡ്മിൻ പാസ്‌വേഡ് നൽകുക</label>
+        <input id="new-admin-pass" type="password" required minlength="4" placeholder="കുറഞ്ഞത് 4 അക്ഷരങ്ങൾ"
+          class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-600 focus:outline-none text-sm" />
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs">പാസ്‌വേഡ് മാറ്റുക</button>
+      </form>
+      <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-1">
+        <p class="font-bold text-slate-800">🚀 വെബ്സൈറ്റ് ലൈവ് ആക്കാനുള്ള കുറിപ്പ്:</p>
+        <p>വീഡിയോകൾ <code class="bg-white px-1 rounded">videos/boy/</code>, <code class="bg-white px-1 rounded">videos/girl/</code> ഫോൾഡറുകളിൽ ഇട്ട് GitHub + Vercel/Cloudflare Pages വഴി ഹോസ്റ്റ് ചെയ്യാം, അല്ലെങ്കിൽ വീഡിയോ മാനേജറിൽ ക്ലൗഡ് URL നൽകാം.</p>
+      </div>
+    </div>
+  </div>
+
+  <footer class="mt-auto bg-white border-t border-slate-200 py-5 px-4 text-center text-xs sm:text-sm text-slate-500">
+    <p class="font-bold text-slate-800">കുഞ്ഞു ഫിഖ്ഹ് (Kunju Fiqh)</p>
+    <p class="mt-0.5">ശയ്ഖ് സയ്നുദ്ദീൻ മഖ്ദൂം (റ) രചിച്ച 'ഫത്ഹുൽ മുഈൻ' (ശാഫിഈ മദ്ഹബ്) അടിസ്ഥാനമാക്കി കുട്ടികൾക്കായി നിർമ്മിച്ചത്.</p>
+  </footer>
+
+  <!-- ==================== FIREBASE + APP SCRIPT ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // Optional Firebase Cloud Sync (graceful fallback when offline/standalone)
+    window.cloudSync = {
+      enabled: false,
+      saveCloudUrls: async () => {},
+      saveAdminPass: async () => {},
+    };
+
+    async function initFirebase() {
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) return;
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'kunju-fiqh-app';
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        const fbUser = auth.currentUser;
+        if (!fbUser) return;
+
+        const videosDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'kunju_fiqh_config', 'videos');
+        const settingsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'kunju_fiqh_config', 'settings');
+
+        window.cloudSync.enabled = true;
+        window.cloudSync.saveCloudUrls = async (urlsObj) => {
+          if (!auth.currentUser) return;
+          await setDoc(videosDocRef, { urls: urlsObj, updatedAt: Date.now() }, { merge: true });
+        };
+        window.cloudSync.saveAdminPass = async (pass) => {
+          if (!auth.currentUser) return;
+          await setDoc(settingsDocRef, { adminPass: pass, updatedAt: Date.now() }, { merge: true });
+        };
+
+        onSnapshot(videosDocRef, (snap) => {
+          if (snap.exists() && snap.data().urls) {
+            window.applyCloudUrlsFromFirestore(snap.data().urls);
+          }
+        }, (err) => console.warn('Firestore videos listener:', err));
+
+        const setSnap = await getDoc(settingsDocRef);
+        if (setSnap.exists() && setSnap.data().adminPass) {
+          window.applyAdminPassFromFirestore(setSnap.data().adminPass);
+        }
+
+        const badge = document.getElementById('admin-sync-badge');
+        if (badge) badge.textContent = '☁️ ക്ലൗഡ് സിങ്ക് സജീവം';
+      } catch (e) {
+        console.warn('Running in local IndexedDB mode:', e.message);
+      }
+    }
+    initFirebase();
+  </script>
+
+  <script>
+    // =========================================================
+    // INDEXEDDB STORAGE (KunjuFiqhVideosDB)
+    // =========================================================
+    const IDB_NAME = 'KunjuFiqhVideosDB';
+    const IDB_STORE = 'videos';
+    let idb = null;
+    const localBlobUrls = {}; // key -> { url, type, size, name }
+    let cloudUrls = {};       // key -> https://...
+    let isAdmin = sessionStorage.getItem('kf_admin_logged_in') === '1';
+    let adminPassword = localStorage.getItem('kf_admin_pass') || '123456';
+
+    try {
+      const savedCloud = localStorage.getItem('kf_cloud_urls');
+      if (savedCloud) cloudUrls = JSON.parse(savedCloud);
+    } catch (e) {}
+
+    function openVideoDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) {
+            db.createObjectStore(IDB_STORE, { keyPath: 'key' });
+          }
+        };
+        req.onsuccess = (e) => { idb = e.target.result; resolve(idb); };
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    function idbPut(key, file) {
+      return new Promise((resolve, reject) => {
+        if (!idb) return reject(new Error('DB not ready'));
+        const tx = idb.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put({ key, blob: file, type: file.type, size: file.size, name: file.name });
+        tx.oncomplete = () => resolve();
+        tx.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    function idbDelete(key) {
+      return new Promise((resolve, reject) => {
+        if (!idb) return resolve();
+        const tx = idb.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).delete(key);
+        tx.oncomplete = () => resolve();
+        tx.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    function idbLoadAll() {
+      return new Promise((resolve) => {
+        if (!idb) return resolve();
+        const tx = idb.transaction(IDB_STORE, 'readonly');
+        const req = tx.objectStore(IDB_STORE).getAll();
+        req.onsuccess = () => {
+          (req.result || []).forEach(rec => {
+            if (localBlobUrls[rec.key]) URL.revokeObjectURL(localBlobUrls[rec.key].url);
+            localBlobUrls[rec.key] = {
+              url: URL.createObjectURL(rec.blob),
+              type: rec.type || 'video/mp4',
+              size: rec.size || 0,
+              name: rec.name || 'video.mp4'
+            };
+          });
+          resolve();
+        };
+        req.onerror = () => resolve();
+      });
+    }
+
+    window.applyCloudUrlsFromFirestore = (urlsObj) => {
+      cloudUrls = { ...cloudUrls, ...urlsObj };
+      try { localStorage.setItem('kf_cloud_urls', JSON.stringify(cloudUrls)); } catch (e) {}
+      updateAdminCount();
+      renderMedia('wudu');
+      renderMedia('salah');
+      if (!document.getElementById('modal-manager').classList.contains('hidden')) renderManagerList();
+    };
+
+    window.applyAdminPassFromFirestore = (pass) => {
+      adminPassword = pass;
+      try { localStorage.setItem('kf_admin_pass', pass); } catch (e) {}
+    };
+
+    // =========================================================
+    // GLOBAL UI STATE & NAVIGATION
+    // =========================================================
+    let charType = 'boy';
+    let activeTab = 'home';
+    let mgrKind = 'salah';
+    let mgrGender = 'boy';
+    let quickCloudTarget = null;
+
+    const state = {
+      wudu: { idx: 0, paused: false, slow: false, auto: null },
+      salah: { idx: 0, paused: false, slow: false, auto: null },
+    };
+
+    const navTabs = [
+      { id: 'home', icon: '🕌', label: 'തുടക്കം' },
+      { id: 'purity', icon: '💧', label: 'ശുദ്ധിയും നജസും' },
+      { id: 'wudu', icon: '🧼', label: 'വുളൂഉം കുളിയും' },
+      { id: 'salah', icon: '🤲', label: 'നിസ്കാരം' },
+      { id: 'jamaah', icon: '🤝', label: 'ജമാഅത്തും ജുമുഅയും' },
+      { id: 'fasting', icon: '🌙', label: 'നോമ്പ്' },
+      { id: 'adab', icon: '🌟', label: 'സകാത്ത്, ഹജ്ജ് & മര്യാദകൾ' },
+      { id: 'quiz', icon: '⭐', label: 'കുഞ്ഞു ക്വിസ്' },
+    ];
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.add('hidden'), 2800);
+    }
+
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    function renderNav() {
+      document.getElementById('main-nav').innerHTML = navTabs.map(t => `
+        <button onclick="switchTab('${t.id}')" role="tab" aria-selected="${t.id === activeTab}"
+          class="shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm transition ${
+            t.id === activeTab
+              ? 'bg-slate-900 text-white shadow-sm'
+              : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+          }">
+          <span>${t.icon}</span><span>${t.label}</span>
+        </button>
+      `).join('');
+    }
+
+    function switchTab(id) {
+      activeTab = id;
+      stopAuto('wudu');
+      stopAuto('salah');
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('panel-' + id).classList.remove('hidden');
+      renderNav();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setCharacter(type) {
+      charType = type;
+      document.querySelectorAll('.char-btn-boy').forEach(b => {
+        b.className = `char-btn-boy px-3 py-1.5 rounded-lg text-xs font-bold transition ${type === 'boy' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'}`;
+      });
+      document.querySelectorAll('.char-btn-girl').forEach(b => {
+        b.className = `char-btn-girl px-3 py-1.5 rounded-lg text-xs font-bold transition ${type === 'girl' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'}`;
+      });
+      renderMedia('wudu');
+      renderMedia('salah');
+    }
+
+    // =========================================================
+    // ADMIN AUTH & MODE MANAGEMENT
+    // =========================================================
+    function updateAdminUI() {
+      const bar = document.getElementById('admin-bar');
+      const mBtn = document.getElementById('admin-btn-mobile');
+      const dBtn = document.getElementById('admin-btn-desktop');
+      if (isAdmin) {
+        bar.classList.remove('hidden');
+        mBtn.textContent = '🛡️ അഡ്മിൻ';
+        dBtn.textContent = '🛡️ അഡ്മിൻ';
+        document.querySelectorAll('.admin-only').forEach(el => el.classList.remove('hidden'));
+      } else {
+        bar.classList.add('hidden');
+        mBtn.textContent = '🔐 അഡ്മിൻ';
+        dBtn.textContent = '🔐 അഡ്മിൻ';
+        document.querySelectorAll('.admin-only').forEach(el => el.classList.add('hidden'));
+      }
+      updateAdminCount();
+      renderMedia('wudu');
+      renderMedia('salah');
+    }
+
+    function handleAdminHeaderClick() {
+      if (isAdmin) {
+        openVideoManager();
+      } else {
+        document.getElementById('login-error').classList.add('hidden');
+        document.getElementById('login-pass').value = '';
+        openModal('modal-login');
+      }
+    }
+
+    function submitAdminLogin(e) {
+      e.preventDefault();
+      const u = document.getElementById('login-user').value.trim();
+      const p = document.getElementById('login-pass').value;
+      const err = document.getElementById('login-error');
+      if (u === 'admin' && p === adminPassword) {
+        isAdmin = true;
+        sessionStorage.setItem('kf_admin_logged_in', '1');
+        closeModal('modal-login');
+        updateAdminUI();
+        showToast('അഡ്മിൻ മോഡ് സജീവമായി! 🛡️');
+      } else {
+        err.textContent = 'തെറ്റായ യൂസർനെയിം അല്ലെങ്കിൽ പാസ്‌വേഡ്. വീണ്ടും ശ്രമിക്കുക.';
+        err.classList.remove('hidden');
+      }
+    }
+
+    function logoutAdmin() {
+      isAdmin = false;
+      sessionStorage.removeItem('kf_admin_logged_in');
+      closeModal('modal-manager');
+      closeModal('modal-settings');
+      updateAdminUI();
+      showToast('അഡ്മിൻ ലോഗ് ഔട്ട് ചെയ്തു.');
+    }
+
+    function openAdminSettings() {
+      document.getElementById('new-admin-pass').value = '';
+      openModal('modal-settings');
+    }
+
+    async function changeAdminPassword(e) {
+      e.preventDefault();
+      const np = document.getElementById('new-admin-pass').value.trim();
+      if (np.length < 4) return;
+      adminPassword = np;
+      try { localStorage.setItem('kf_admin_pass', np); } catch (err) {}
+      if (window.cloudSync && window.cloudSync.enabled) {
+        await window.cloudSync.saveAdminPass(np).catch(() => {});
+      }
+      closeModal('modal-settings');
+      showToast('അഡ്മിൻ പാസ്‌വേഡ് വിജയകരമായി മാറ്റി! ✅');
+    }
+
+    function updateAdminCount() {
+      const keys = new Set([...Object.keys(localBlobUrls), ...Object.keys(cloudUrls).filter(k => cloudUrls[k])]);
+      const el = document.getElementById('admin-video-count');
+      if (el) el.textContent = `${keys.size} / 28 വീഡിയോകൾ ചേർത്തു`;
+    }
+
+    // =========================================================
+    // 5 SHARTS DATA
+    // =========================================================
+    const shartsData = [
+      { num: 1, icon: '💧', title: 'ത്വഹാറത്ത് (ശുദ്ധിയാവുക)', desc: 'വുളൂഅ് ചെയ്തും വലിയ അശുദ്ധിയുണ്ടെങ്കിൽ കുളിച്ചും ശുദ്ധിയാവുക.' },
+      { num: 2, icon: '✨', title: 'നജസ് നീക്കുക', desc: 'ദേഹം, വസ്ത്രം, നിസ്കരിക്കുന്ന സ്ഥലം എന്നിവ നജസിൽ നിന്ന് വൃത്തിയാവുക.' },
+      { num: 3, icon: '👕', title: 'ഔറത്ത് മറയ്ക്കുക', desc: 'ആൺകുട്ടികൾ പൊക്കിൾ മുതൽ മുട്ട് വരെയും, പെൺകുട്ടികൾ മുഖവും മുൻകൈകളും ഒഴികെ മുഴുവനും മറയ്ക്കുക.' },
+      { num: 4, icon: '⏰', title: 'സമയം അറിയുക', desc: 'നിസ്കാരത്തിന്റെ സമയം ആയെന്ന് ഉറപ്പുവരുത്തുക.' },
+      { num: 5, icon: '🕋', title: 'ഖിബ്‌ലയ്ക്ക് മുന്നിടുക', desc: 'നെഞ്ച് കൊണ്ട് പരിശുദ്ധ കഅ്ബയുടെ (ഖിബ്‌ല) നേരെ തിരിഞ്ഞു നിൽക്കുക.' },
+    ];
+    function renderSharts() {
+      document.getElementById('sharts-grid').innerHTML = shartsData.map(s => `
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <span class="w-10 h-10 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center text-xl">${s.icon}</span>
+            <span class="w-7 h-7 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center">${s.num}</span>
+          </div>
+          <h3 class="font-bold text-slate-900">${s.title}</h3>
+          <p class="text-slate-600 text-sm leading-relaxed">${s.desc}</p>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================
+    // 3/4 CARTOON SVG HELPERS (Coral #EF5A29 Focus Highlights)
+    // =========================================================
+    function floorShadow(cx = 180, cy = 204, rx = 62) {
+      return `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="8" fill="#0F172A" opacity="0.08"/>`;
+    }
+
+    function headFront(cx, cy, highlightFace = false) {
+      const cap = charType === 'girl'
+        ? `<path d="M${cx - 24} ${cy + 20} Q${cx - 26} ${cy - 28} ${cx} ${cy - 28} Q${cx + 26} ${cy - 28} ${cx + 24} ${cy + 20} Z" fill="#F1F5F9" stroke="#1E293B" stroke-width="2.2"/>`
+        : `<path d="M${cx - 19} ${cy - 9} Q${cx - 18} ${cy - 26} ${cx} ${cy - 26} Q${cx + 18} ${cy - 26} ${cx + 19} ${cy - 9} Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.2"/>`;
+      return `
+        ${cap}
+        <circle cx="${cx}" cy="${cy}" r="19" fill="${highlightFace ? '#FDBA74' : '#F3C6A5'}" stroke="${highlightFace ? '#EF5A29' : '#1E293B'}" stroke-width="${highlightFace ? '3' : '2.2'}"/>
+        ${highlightFace ? `<circle class="coral-glow" cx="${cx}" cy="${cy}" r="19" fill="#EF5A29" opacity="0.45"/>` : ''}
+        <circle cx="${cx - 6.5}" cy="${cy - 1}" r="2.4" fill="#1E293B"/>
+        <circle cx="${cx + 6.5}" cy="${cy - 1}" r="2.4" fill="#1E293B"/>
+        <path d="M${cx - 4} ${cy + 8} Q${cx} ${cy + 11} ${cx + 4} ${cy + 8}" stroke="#1E293B" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+      `;
+    }
+
+    function headSide(cx, cy) {
+      if (charType === 'girl') {
+        return `
+          <path d="M${cx - 20} ${cy + 18} Q${cx - 22} ${cy - 22} ${cx + 2} ${cy - 22} Q${cx + 18} ${cy - 22} ${cx + 16} ${cy + 16} Z" fill="#F1F5F9" stroke="#1E293B" stroke-width="2.2"/>
+          <circle cx="${cx + 4}" cy="${cy}" r="16" fill="#F3C6A5" stroke="#1E293B" stroke-width="2"/>
+          <circle cx="${cx + 11}" cy="${cy - 1}" r="2.3" fill="#1E293B"/>
+        `;
+      }
+      return `
+        <circle cx="${cx}" cy="${cy}" r="18" fill="#F3C6A5" stroke="#1E293B" stroke-width="2.2"/>
+        <path d="M${cx - 17} ${cy - 8} Q${cx - 15} ${cy - 23} ${cx} ${cy - 23} Q${cx + 15} ${cy - 23} ${cx + 16} ${cy - 8} Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.2"/>
+        <circle cx="${cx + 9}" cy="${cy - 1}" r="2.3" fill="#1E293B"/>
+      `;
+    }
+
+    // =========================================================
+    // WUDU (6 STEPS) & SALAH (8 STEPS) WITH SAFE 3D PROMPTS
+    // =========================================================
+    const wuduSteps = [
+      {
+        id: 'wudu_01_niyyah', num: 1, short: 'നിയ്യത്തും മുഖവും', badge: 'ഫർള്', badgeType: 'farl',
+        file: 'wudu_01_niyyah.mp4',
+        title: '1. നിയ്യത്തും മുഖം കഴുകലും',
+        desc: 'മുഖം കഴുകിത്തുടങ്ങുമ്പോൾ <strong>"വുളൂഇന്റെ ഫർള് ഞാൻ വീട്ടുന്നു"</strong> എന്ന് മനസ്സിൽ കരുതുക. നെറ്റിയിൽ മുടി മുളയ്ക്കുന്ന ഭാഗം മുതൽ താടിയെല്ലിന്റെ അറ്റം വരെയും, ഇരു ചെവികൾക്കിടയിലുള്ള ഭാഗവും വെള്ളം ഒലിപ്പിച്ച് കഴുകുക.',
+        tip: 'വെള്ളം മുഖത്തിലൂടെ ഒഴുകിയിറങ്ങണം; വെറും നനച്ചാൽ മാത്രം പോരാ (ഫത്ഹുൽ മുഈൻ).',
+        prompt: 'Clean minimalist 3D animated young adult {CHAR} wearing crisp white modest prayer attire, 3/4 view, isolated on pure solid white studio background, soft even lighting. Gently splashing clear water onto the face for Wudu. Subtle glowing coral-orange (#EF5A29) highlight overlay showing the exact face boundary from hairline to chin and ear to ear. Educational fitness-app diagram loop, smooth motion, no text, no UI icons.',
+        svg: () => `<svg viewBox="0 0 360 225" class="w-full h-full max-w-[360px]" fill="none">
+          ${floorShadow(180, 206, 56)}
+          <path d="M142 132 H218 L210 200 H150 Z" fill="#F8FAFC" stroke="#1E293B" stroke-width="2.2"/>
+          ${headFront(180, 88, true)}
+          <path class="w-drop-1" d="M164 82 C164 82 159 89 159 93 a5 5 0 0 0 10 0 c0-4-5-11-5-11Z" fill="#0284C7"/>
+          <path class="w-drop-2" d="M180 76 C180 76 175 83 175 87 a5 5 0 0 0 10 0 c0-4-5-11-5-11Z" fill="#38BDF8"/>
+          <path class="w-drop-3" d="M196 82 C196 82 191 89 191 93 a5 5 0 0 0 10 0 c0-4-5-11-5-11Z" fill="#0284C7"/>
+        </svg>`
+      },
+      {
+        id: 'wudu_02_arms', num: 2, short: 'കൈകൾ', badge: 'ഫർള്', badgeType: 'farl',
+        file: 'wudu_02_arms.mp4',
+        title: '2. രണ്ടു കൈകളും മുട്ടുൾപ്പെടെ കഴുകൽ',
+        desc: 'രണ്ടു കൈകളും വിരലറ്റം മുതൽ <strong>കൈമുട്ട് ഉൾപ്പെടെ</strong> വെള്ളം ഒലിപ്പിച്ച് കഴുകുക. ആദ്യം വലതു കൈയും പിന്നെ ഇടതു കൈയും കഴുകൽ സുന്നത്താണ്.',
+        tip: 'നഖത്തിനടിയിൽ വെള്ളം ചേരുന്നത് തടയുന്ന അഴുക്കില്ലെന്ന് ഉറപ്പുവരുത്തുക.',
+        prompt: 'Clean minimalist 3D animated young adult {CHAR} wearing crisp white modest prayer attire, 3/4 view, isolated on pure solid white studio background, soft even lighting. Washing arms with clear water from fingertips up past the elbow for Wudu. Glowing coral-orange (#EF5A29) highlight zone covering the hand, forearm, and elbow. Educational fitness-app diagram loop, smooth motion, no text, no UI icons.',
+        svg: () => `<svg viewBox="0 0 360 225" class="w-full h-full max-w-[360px]" fill="none">
+          ${floorShadow(180, 206, 70)}
+          <path d="M90 154 L180 112 L258 72" stroke="#F3C6A5" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="coral-glow" d="M90 154 L180 112 L258 72" stroke="#EF5A29" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+          <path d="M90 154 L180 112 L258 72" stroke="#1E293B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <path class="w-wave" d="M90 154 L180 112 L258 72" stroke="#0284C7" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="180" cy="112" r="18" stroke="#EF5A29" stroke-width="3" stroke-dasharray="5 4" fill="none"/>
+          <path class="w-drop-1" d="M148 76 C148 76 143 83 143 87 a5 5 0 0 0 10 0 c0-4-5-11-5-11Z" fill="#0284C7"/>
+          <path class="w-drop-2" d="M212 104 C212 104 207 111 207 115 a5 5 0 0 0 10 0 c0-4-5-11-5-11Z" fill="#38BDF8"/>
+        </svg>`
+      },
+      {
+        id: 'wudu_03_head', num: 3, short: 'തല തടവൽ', badge: 'ഫർള്', badgeType: 'farl',
+        file: 'wudu_03_head.mp4',
+        title: '3. തല തടവൽ (മസ്ഹ്)',
+        desc: 'തലയുടെ പരിധിയിൽ നിന്ന് അൽപമെങ്കിലും നനഞ്ഞ കൈകൊണ്ട് തടവുക (ഫർള്). തല മുഴുവൻ മുന്നിൽ നിന്ന് പിന്നിലേക്കും തിരിച്ചു മുന്നിലേക്കും തടവലാണ് സുന്നത്ത്.',
+        tip: 'തല തടവിയ ശേഷം ചെവികളുടെ അകവും പുറവും തടവൽ സുന്നത്താണ്.',
+        prompt: 'Clean minimalist 3D animated young adult {CHAR} wearing crisp white modest prayer attire, 3/4 view, isolated on pure solid white studio background, soft even lighting. Smoothly wiping wet hands over the head (Masah) for Wudu. Glowing coral-orange (#EF5A29) highlight on the front hairline and crown of the head. Educational fitness-app diagram loop, smooth motion, no text, no UI icons.',
+        svg: () => `<svg viewBox="0 0 360 225" class="w-full h-full max-w-[360px]" fill="none">
+          ${floorShadow(180, 206, 56)}
+          <path d="M142 146 H218 L210 200 H150 Z" fill="#F8FAFC" stroke="#1E293B" stroke-width="2.2"/>
+          ${headFront(180, 108, false)}
+          <path class="coral-glow" d="M158 92 Q180 68 202 92" stroke="#EF5A29" stroke-width="10" stroke-linecap="round" fill="none"/>
+          <g class="anim-wipe">
+            <rect x="160" y="64" width="40" height="14" rx="7" fill="#EF5A29" stroke="#1E293B" stroke-width="2"/>
+          </g>
+        </svg>`
+      },
+      {
+        id: 'wudu_04_feet', num: 4, short: 'കാലുകൾ', badge: 'ഫർള്', badgeType: 'farl',
+        file: 'wudu_04_feet.mp4',
+        title: '4. രണ്ടു കാലുകളും ഞെരിയാണി ഉൾപ്പെടെ കഴുകൽ',
+        desc: 'രണ്ടു കാലുകളും <strong>ഞെരിയാണി (കണങ്കാലിലെ ഇരുവശത്തുമുള്ള മുഴ) ഉൾപ്പെടെ</strong> വെള്ളം ഒലിപ്പിച്ച് കഴുകുക.',
+        tip: 'ഇടതു കൈയുടെ ചെറുവിരൽ കൊണ്ട് കാൽവിരലുകൾക്കിടയിൽ ഉരച്ചുകഴുകൽ സുന്നത്താണ്.',
+        prompt: 'Clean minimalist 3D animated young adult {CHAR} wearing crisp white modest prayer attire, 3/4 view, isolated on pure solid white studio background, soft even lighting. Washing the foot up past the ankle with clear water for Wudu. Glowing coral-orange (#EF5A29) highlight covering the entire foot and ankle bone. Educational fitness-app diagram loop, smooth motion, no text, no UI icons.',
+        svg: () => `<svg viewBox="0 0 360 225" class="w-full h-full max-w-[360px]" fill="none">
+          ${floorShadow(180, 204, 68)}
+          <path d="M156 54 V134 Q156 154 176 154 H228 Q238 154 238 164 Q238 174 226 174 H154 Q134 174 134 150 V54 Z" fill="#F3C6A5" stroke="#1E293B" stroke-width="2.4"/>
+          <path class="coral-glow" d="M156 112 V134 Q156 154 176 154 H228 Q238 154 238 164 Q238 174 226 174 H154 Q134 174 134 150 V112 Z" fill="#EF5A29" opacity="0.5"/>
+          <path class="w-wave" d="M145 106 V150 Q145 164 172 164 H228" stroke="#0284C7" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="146" cy="134" r="8" fill="#EF5A29" stroke="#FFF" stroke-width="2"/>
+        </svg>`
+      },
+      {
+        id: 'wudu_05_mouth_nose', num: 5, short: 'വായയും മൂക്കും', badge: 'സുന്നത്ത്', badgeType: 'sunnat',
+        file: 'wudu_05_mouth_nose.mp4',
+        title: '5. സുന്നത്ത്: വായയും മൂക്കും കഴുകൽ',
+        desc: 'മുഖം കഴുകുന്നതിന് മുമ്പ് <strong>മൂന്നു കോരൽ വെള്ളം</strong> കൊണ്ട് വായിൽ വെള്ളം കൊപ്ലിച്ചു തുപ്പലും മൂക്കിൽ വെള്ളം കയറ്റി ചീറ്റലും സുന്നത്താണ്.',
+        tip: 'ഇത് ചെയ്യുന്നതിന് മുമ്പ് ബിസ്‌മി ചൊല്ലലും പല്ലുതേക്കലും (മിസ്‌വാക്ക്) പ്രബലമായ സുന്നത്താണ്.',
+        prompt: 'Clean minimalist 3D animated young adult {CHAR} wearing crisp white modest prayer attire, 3/4 view, isolated on pure solid white studio background, soft even lighting. Rinsing mouth and nose gently with clear water from cupped right hand for Wudu. Subtle glowing coral-orange (#EF5A29) highlight around mouth and nose area. Educational fitness-app diagram loop, smooth motion, no text, no UI icons.',
+        svg: () => `<svg viewBox="0 0 360 225" class="w-full h-full max-w-[360px]" fill="none">
+          ${floorShadow(180, 206, 56)}
+          <path d="M142 138 H218 L210 200 H150 Z" fill="#F8FAFC" stroke="#1E293B" stroke-width="2.2"/>
+          ${headFront(180, 94, false)}
+          <ellipse class="coral-glow" cx="180" cy="100" rx="11" ry="8" fill="#EF5A29" opacity="0.7"/>
+          <path class="w-drop-1" d="M174 106 C174 106 169 113 169 117 a5 5 0 0 0 10 0 c0-4-5-11-5-11Z" fill="#0284C7"/>
+          <path class="w-drop-2" d="M188 106 C188 106 183 113 183 117 a5 5 0 0 0 10 0 c0-4-5-11-5-11Z" fill="#38BDF8"/>
+        </svg>`
+      },
+      {
+        id: 'wudu_06_tartib', num: 6, short: 'തർത്തീബ്', badge: 'ഫർള്', badgeType: 'farl',
+        file: 'wudu_06_tartib.mp4',
+        title: '6. തർത്തീബ് (ക്രമം പാലിക്കൽ)',
+        desc: 'ആദ്യം <strong>മുഖം</strong> (നിയ്യത്തോടെ), പിന്നെ <strong>കൈകൾ</strong>, പിന്നെ <strong>തല</strong>, ഒടുവിൽ <strong>കാലുകൾ</strong> എന്ന കൃത്യമായ ക്രമത്തിൽ തന്നെ വുളൂഅ് ചെയ്യൽ ഫർളാണ്.',
+        tip: 'ക്രമം തെറ്റിയാൽ (ഉദാ: മുഖത്തിന് മുമ്പ് കൈ കഴുകിയാൽ) അത് ഫർളായി പരിഗണിക്കില്ല.',
+        prompt: 'Clean minimalist 3D animated infographic on pure solid white studio background showing the 4-step Wudu sequence (Face -> Arms -> Head -> Feet) lighting up sequentially in glowing coral-orange (#EF5A29). Educational fitness-app diagram loop, smooth motion, no text, no UI icons.',
+        svg: () => `<svg viewBox="0 0 360 225" class="w-full h-full max-w-[360px]" fill="none">
+          <rect x="44" y="42" width="110" height="54" rx="14" fill="#FFF7ED" stroke="#EF5A29" stroke-width="2.5"/>
+          <text x="99" y="75" text-anchor="middle" fill="#9A3412" font-size="14" font-weight="bold">1. മുഖം</text>
+          <path d="M160 69 H198" stroke="#EF5A29" stroke-width="3" stroke-linecap="round"/>
+          <rect x="204" y="42" width="110" height="54" rx="14" fill="#FFF7ED" stroke="#EF5A29" stroke-width="2.5"/>
+          <text x="259" y="75" text-anchor="middle" fill="#9A3412" font-size="14" font-weight="bold">2. കൈകൾ</text>
+          <path d="M259 102 V126" stroke="#EF5A29" stroke-width="3" stroke-linecap="round"/>
+          <rect x="204" y="132" width="110" height="54" rx="14" fill="#FFF7ED" stroke="#EF5A29" stroke-width="2.5"/>
+          <text x="259" y="165" text-anchor="middle" fill="#9A3412" font-size="14" font-weight="bold">3. തല</text>
+          <path d="M198 159 H160" stroke="#EF5A29" stroke-width="3" stroke-linecap="round"/>
+          <rect class="coral-glow" x="44" y="132" width="110" height="54" rx="14" fill="#EF5A29"/>
+          <text x="99" y="165" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="bold">4. കാലുകൾ</text>
+        </svg>`
+      }
+    ];
+
+    const salahSteps = [
+      {
+        id: 'salah_01_takbir', num: 1, short: 'തക്ബീർ', badge: 'ഫർള്', badgeType: 'farl',
+        file: 'salah_01_takbir.mp4',
+        title: '1. നിയ്യത്തും തക്ബീറത്തുൽ ഇഹ്റാമും',
+        desc: 'ഖിബ്‌ലയ്ക്ക് നേരെ നിന്ന് മനസ്സിൽ നിയ്യത്ത് ചെയ്ത്, രണ്ടു കൈകളും ചുമലുകൾക്കും ചെവികൾക്കും നേരെ ഉയർത്തി (സുന്നത്ത്) <strong>"അല്ലാഹു അക്ബർ"</strong> എന്ന് പറയുക.',
+        arabic: 'اللَّهُ أَكْبَرُ',
+        pron: 'അല്ലാഹു അക്ബർ',
+        meaning: 'അല്ലാഹു ഏറ്റവും വലിയവനാണ്.',
+        tip: 'തള്ളവിരലുകൾ ചെവിത്തൊട്ടിക്കു നേരെയും ഉള്ളംകൈകൾ ഖിബ്‌ലയ്ക്ക് നേരെയുമാകൽ സുന്നത്താണ്.',
+        prompt: 'Clean minimalist 3D animated young adult {CHAR} wearing crisp white modest prayer attire, standing on a plain white prayer mat, 3/4 front-side view, isolated on pure solid white studio background, soft even lighting. Standing upright, smoothly raising both open palms parallel to shoulders and ears for Takbiratul Ihram, pausing briefly, then lowering. Subtle glowing coral-orange (#EF5A29) highlight on raised hands and shoulders. Educational fitness-app diagram loop, smooth motion, no text, no UI icons.',
+        svg: () => `<svg viewBox="0 0 360 225" class="w-full h-full max-w-[360px]" fill="none">
+          ${floorShadow(180, 206, 50)}
+          <rect x="164" y="164" width="12" height="36" rx="6" fill="#334155"/>
+          <rect x="184" y="164" width="12" height="36" rx="6" fill="#334155"/>
+          <path d="M154 96 H206 L212 172 H148 Z" fill="#F8FAFC" stroke="#1E293B" stroke-width="2.2"/>
+          <g class="anim-takbeer-l">
+            <path d="M158 104 L132 104 L132 76" stroke="#F8FAFC" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M158 104 L132 104 L132 76" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <ellipse class="coral-glow" cx="132" cy="68" rx="8" ry="10" fill="#EF5A29" stroke="#1E293B" stroke-width="2"/>
+          </g>
+          <g class="anim-takbeer-r">
+            <path d="M202 104 L228 104 L228 76" stroke="#F8FAFC" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M202 104 L228 104 L228 76" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <ellipse class="coral-glow" cx="228" cy="68" rx="8" ry="10" fill="#EF5A29" stroke="#1E293B" stroke-width="2"/>
+          </g>
+          ${headFront(180, 72, false)}
+        </svg>`
+      },
+      {
+        id: 'salah_02_qiyam', num: 2, short: 'ഖിയാം', badge: 'ഫർള്', badgeType: 'farl',
+        file: 'salah_02_qiyam.mp4',
+        title: '2. ഖിയാമും സൂറത്തുൽ ഫാതിഹയും',
+        desc: 'നേരെ നിന്ന് വലതു കൈകൊണ്ട് ഇടതു കൈയുടെ മണിബന്ധം പിടിച്ച് <strong>നെഞ്ചിന് താഴെയും പൊക്കിളിന് മുകളിലുമായി</strong> വെക്കുക. ബിസ്‌മിയോടെ സൂറത്തുൽ ഫാതിഹ ഓതുക.',
+        arabic: 'بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ ۝ الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ',
+        pron: 'ബിസ്‌മില്ലാഹിർറഹ്‌മാനിർറഹീം. അൽഹംദുലില്ലാഹി റബ്ബിൽ ആലമീൻ...',
+        meaning: 'പരമകാരുണികനും കരുണാനിധിയുമായ അല്ലാഹുവിന്റെ നാമത്തിൽ. സർവ്വസ്തുതിയും ലോകരക്ഷിതാവായ അല്ലാഹുവിനാണ്.',
+        tip: 'സുജൂദ് ചെയ്യുന്ന സ്ഥലത്തേക്ക് ശാന്തമായി നോക്കി നിൽക്കൽ സുന്നത്താണ്.',
+        prompt: 'Clean minimalist 3D animated young adult {CHAR} wearing crisp white modest prayer attire, standing on a plain white prayer mat, 3/4 front-side view, isolated on pure solid white studio background, soft even lighting. Standing upright in Qiyam with right hand resting over left wrist below chest and above navel, eyes looking calmly downward toward prayer spot. Subtle glowing coral-orange (#EF5A29) highlight on folded hands. Educational fitness-app diagram loop, subtle breathing motion, no text, no UI icons.',
+        svg: () => `<svg viewBox="0 0 360 225" class="w-full h-full max-w-[360px]" fill="none">
+          ${floorShadow(180, 206, 50)}
+          <rect x="164" y="164" width="12" height="36" rx="6" fill="#334155"/>
+          <rect x="184" y="164" width="12" height="36" rx="6" fill="#334155"/>
+          <g class="anim-breathe">
+            <path d="M154 96 H206 L212 172 H148 Z" fill="#F8FAFC" stroke="#1E293B" stroke-width="2.2"/>
+            <path d="M156 106 L146 128 L176 128" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+            <path d="M204 106 L214 128 L184 128" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+            <rect class="coral-glow" x="164" y="121" width="32" height="14" rx="7" fill="#EF5A29" stroke="#1E293B" stroke-width="2"/>
+            ${headFront(180, 72, false)}
+          </g>
+        </svg>`
+      },
+      {
+        id: 'salah_03_ruku', num: 3, short: 'റുകൂഅ്', badge: 'ഫർള്', badgeType: 'farl',
+        file: 'salah_03_ruku.mp4',
+        title: '3. റുകൂഅ് (90° കുനിയൽ)',
+        desc: 'കൈകൾ കാൽമുട്ടുകളിൽ അമർത്തിപ്പിടിച്ച് <strong>മുതുകും പിരടിയും 90° നേരെ</strong> കുനിയുക. അൽപനേരം അടങ്ങി നിൽക്കുക (തുമഅ്‌നീനത്ത്).',
+        arabic: 'سُبْحَانَ رَبِّيَ الْعَظِيمِ وَبِحَمْدِهِ',
+        pron: 'സുബ്‌ഹാന റബ്ബിയൽ അളീമി വബിഹംദിഹി (3 തവണ)',
+        meaning: 'അത്യുന്നതനായ എന്റെ രക്ഷിതാവിനെ സ്തുതിക്കുന്നതോടൊപ്പം അവന്റെ പരിശുദ്ധിയെ ഞാൻ വാഴ്ത്തുന്നു.',
+        tip: 'കാൽമുട്ടുകൾ വളയ്ക്കാതെ നേരെ നിർത്തുകയും വിരലുകൾ മിതമായി അകത്തി കാൽമുട്ടിൽ പിടിക്കുകയും ചെയ്യുക.',
+        prompt: 'Clean minimalist 3D animated young adult {CHAR} wearing crisp white modest prayer attire, standing on a plain white prayer mat, 3/4 side view, isolated on pure solid white studio background, soft even lighting. Smooth continuous loop: from standing upright, bends cleanly at the hips into a strict 90-degree L-shaped Ruku posture with a completely flat horizontal back and neck like a tabletop, palms firmly gripping kneecaps, holds briefly, then smoothly returns upright. Straight glowing coral-orange (#EF5A29) alignment bar along the flat back and hands. Educational fitness-app diagram loop, no text, no UI icons.',
+        svg: () => `<svg viewBox="0 0 360 225" class="w-full h-full max-w-[360px]" fill="none">
+          ${floorShadow(174, 206, 62)}
+          <path d="M148 146 V198 H164" stroke="#334155" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+          <g class="anim-ruku">
+            <rect x="138" y="116" width="84" height="34" rx="15" fill="#F8FAFC" stroke="#1E293B" stroke-width="2.3"/>
+            <line class="coral-glow" x1="146" y1="116" x2="218" y2="116" stroke="#EF5A29" stroke-width="7" stroke-linecap="round"/>
+            <path d="M208 136 L158 172" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>
+            <circle class="coral-glow" cx="156" cy="174" r="8" fill="#EF5A29" stroke="#1E293B" stroke-width="2"/>
+            ${headSide(236, 132)}
+          </g>
+        </svg>`
+      },
+      {
+        id: 'salah_04_itidal', num: 4, short: 'ഇഅ്തിദാൽ', badge: 'ഫർള്', badgeType: 'farl',
+        file: 'salah_04_itidal.mp4',
+        title: '4. ഇഅ്തിദാൽ (നിവർന്നു നിൽക്കൽ)',
+        desc: 'റുകൂഇൽ നിന്ന് പൂർണ്ണമായി നിവർന്നു നിൽക്കുക. ഉയരുമ്പോൾ കൈകൾ ചുമൽ നേരെ ഉയർത്തി (സുന്നത്ത്) പിന്നീട് താഴ്ത്തിയിട്ട് അൽപനേരം അടങ്ങി നിൽക്കുക.',
+        arabic: 'سَمِعَ اللَّهُ لِمَنْ حَمِدَهُ — رَبَّنَا لَكَ الْحَمْدُ',
+        pron: 'സമിഅല്ലാഹു ലിമൻ ഹമിദഹ് — റബ്ബനാ ലകൽ ഹംദ്',
+        meaning: 'അല്ലാഹുവിനെ സ്തുതിച്ചവന്റെ സ്തുതി അവൻ സ്വീകരിക്കട്ടെ — ഞങ്ങളുടെ രക്ഷിതാവേ, നിനക്കാണ് സർവ്വസ്തുതിയും.',
+        tip: 'റുകൂഇൽ നിന്ന് ശരിക്ക് നിവർന്ന് അടങ്ങി നിൽക്കൽ (തുമഅ്‌നീനത്ത്) ഫർളാണ്.',
+        prompt: 'Clean minimalist 3D animated young adult {CHAR} wearing crisp white modest prayer attire, standing on a plain white prayer mat, 3/4 side view, isolated on pure solid white studio background, soft even lighting. Smoothly rising from Ruku bow into a completely straight upright standing posture (Itidal), arms relaxing by sides with calm stillness. Subtle glowing coral-orange (#EF5A29) highlight along the straight vertical spine. Educational fitness-app diagram loop, no text, no UI icons.',
+        svg: () => `<svg viewBox="0 0 360 225" class="w-full h-full max-w-[360px]" fill="none">
+          ${floorShadow(170, 206, 52)}
+          <path d="M162 146 V198 H176" stroke="#334155" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+          <g class="anim-itidal">
+            <rect x="148" y="92" width="32" height="62" rx="14" fill="#F8FAFC" stroke="#1E293B" stroke-width="2.2"/>
+            <line class="coral-glow" x1="152" y1="98" x2="152" y2="148" stroke="#EF5A29" stroke-width="6" stroke-linecap="round"/>
+            <path d="M164 102 V154" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>
+            ${headSide(164, 70)}
+          </g>
+        </svg>`
+      },
+      {
+        id: 'salah_05_sujud', num: 5, short: 'സുജൂദ്', badge: 'ഫർള്', badgeType: 'farl',
+        file: 'salah_05_sujud.mp4',
+        title: '5. സുജൂദ് (7 അവയവങ്ങൾ നിലത്തുവെക്കൽ)',
+        desc: 'ഓരോ റക്അത്തിലും 2 സുജൂദ് നിർബന്ധമാണ്. <strong>നെറ്റി, 2 കൈവെള്ളകൾ, 2 കാൽമുട്ടുകൾ, 2 കാൽവിരലുകളുടെ ഉൾഭാഗം</strong> (ആകെ 7 അവയവങ്ങൾ) നിലത്തു മുട്ടിക്കുക.',
+        arabic: 'سُبْحَانَ رَبِّيَ الْأَعْلَى وَبِحَمْدِهِ',
+        pron: 'സുബ്‌ഹാന റബ്ബിയൽ അഅ്‌ലാ വബിഹംദിഹി (3 തവണ)',
+        meaning: 'അത്യുന്നതനായ എന്റെ രക്ഷിതാവിനെ സ്തുതിക്കുന്നതോടൊപ്പം അവന്റെ പരിശുദ്ധിയെ ഞാൻ വാഴ്ത്തുന്നു.',
+        tip: 'കൈമുട്ടുകൾ നിലത്തുനിന്ന് ഉയർത്തിപ്പിടിക്കലും മൂക്കും നിലത്തുവെക്കലും സുന്നത്താണ്.',
+        prompt: 'Clean minimalist 3D animated young adult {CHAR} wearing crisp white modest prayer attire, on a plain white prayer mat, 3/4 side view, isolated on pure solid white studio background, soft even lighting. Smoothly prostrating into Sujood with elbows lifted off the floor. Vibrant glowing coral-orange (#EF5A29) highlights on all 7 contact points: forehead, both palms, both knees, and toes of both feet. Educational fitness-app diagram loop, no text, no UI icons.',
+        svg: () => `<svg viewBox="0 0 360 225" class="w-full h-full max-w-[360px]" fill="none">
+          ${floorShadow(180, 204, 96)}
+          <path d="M96 196 L112 176 L160 196" stroke="#334155" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+          <g class="anim-sujood">
+            <path d="M160 192 L150 148 Q190 134 226 180" stroke="#F8FAFC" stroke-width="26" stroke-linecap="round"/>
+            <path d="M160 192 L150 148 Q190 134 226 180" stroke="#1E293B" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+            <path d="M204 158 L210 176 L226 196" stroke="#1E293B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="246" cy="186" r="16" fill="#F3C6A5" stroke="#1E293B" stroke-width="2.2"/>
+          </g>
+          <circle class="coral-glow" cx="96" cy="198" r="7" fill="#EF5A29" stroke="#FFF" stroke-width="2"/>
+          <circle class="coral-glow" cx="160" cy="198" r="7" fill="#EF5A29" stroke="#FFF" stroke-width="2"/>
+          <circle class="coral-glow" cx="226" cy="198" r="7" fill="#EF5A29" stroke="#FFF" stroke-width="2"/>
+          <circle class="coral-glow" cx="254" cy="198" r="7" fill="#EF5A29" stroke="#FFF" stroke-width="2"/>
+        </svg>`
+      },
+      {
+        id: 'salah_06_jalsa', num: 6, short: 'ജൽസ', badge: 'ഫർള്', badgeType: 'farl',
+        file: 'salah_06_jalsa.mp4',
+        title: '6. ഇരു സുജൂദുകൾക്കിടയിലെ ഇരുത്തം (ജൽസ)',
+        desc: 'ഒന്നാം സുജൂദിൽ നിന്ന് ഉയർന്ന് ശാന്തമായി ഇരിക്കുക. ഇടതു കാൽപാദം പരത്തി അതിന്മേൽ ഇരിക്കുകയും വലതു കാൽ കുത്തിനിർത്തുകയും (ഇഫ്തിറാശ്) ചെയ്യുക.',
+        arabic: 'رَبِّ اغْفِرْ لِي وَارْحَمْنِي وَاجْبُرْنِي وَارْفَعْنِي وَارْزُقْنِي وَاهْدِنِي وَعَافِنِي',
+        pron: 'റബ്ബിഗ്‌ഫിർലീ വർഹംനീ വജ്ബുർനീ വർഫഅ്നീ വർസുഖ്നീ വഹ്ദിനീ വആഫിനീ',
+        meaning: 'എന്റെ രക്ഷിതാവേ, എനിക്ക് പൊറുത്തുതരികയും കരുണ ചെയ്യുകയും കുറവുകൾ പരിഹരിക്കുകയും ഉയർത്തുകയും ഭക്ഷണം നൽകുകയും സന്മാർഗ്ഗത്തിലാക്കുകയും സൗഖ്യം നൽകുകയും ചെയ്യേണമേ.',
+        tip: 'ഇരു കൈകളും കാൽമുട്ടുകൾക്കടുത്തായി തുടകളിൽ നിവർത്തി വെക്കുക.',
+        prompt: 'Clean minimalist 3D animated young adult {CHAR} wearing crisp white modest prayer attire, on a plain white prayer mat, 3/4 side view, isolated on pure solid white studio background, soft even lighting. Smoothly rising from Sujood into upright Iftirash sitting (Jalsa) with both palms resting flat on thighs. Subtle glowing coral-orange (#EF5A29) highlight on upright back and palms on thighs. Educational fitness-app diagram loop, no text, no UI icons.',
+        svg: () => `<svg viewBox="0 0 360 225" class="w-full h-full max-w-[360px]" fill="none">
+          ${floorShadow(175, 204, 68)}
+          <path d="M126 196 H212" stroke="#334155" stroke-width="16" stroke-linecap="round"/>
+          <g class="anim-jalsa">
+            <rect x="136" y="112" width="38" height="74" rx="15" fill="#F8FAFC" stroke="#1E293B" stroke-width="2.3"/>
+            <path d="M158 128 L184 166 L208 172" stroke="#1E293B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <ellipse class="coral-glow" cx="212" cy="173" rx="9" ry="5" fill="#EF5A29" stroke="#1E293B" stroke-width="2"/>
+            ${headSide(156, 88)}
+          </g>
+        </svg>`
+      },
+      {
+        id: 'salah_07_tashahhud', num: 7, short: 'അത്തഹിയ്യാത്ത്', badge: 'ഫർള്', badgeType: 'farl',
+        file: 'salah_07_tashahhud.mp4',
+        title: '7. അവസാന അത്തഹിയ്യാത്തും സ്വലാത്തും',
+        desc: 'അവസാന ഇരുത്തത്തിൽ (തവർറുഖ്) ഇരുന്ന് <strong>അത്തഹിയ്യാത്തും</strong> ശേഷം <strong>നബി (സ)യുടെ മേൽ സ്വലാത്തും</strong> ചൊല്ലുക. "ഇല്ലല്ലാഹ്" പറയുമ്പോൾ വലതു ചൂണ്ടുവിരൽ ഉയർത്തുക.',
+        arabic: 'التَّحِيَّاتُ الْمُبَارَكَاتُ الصَّلَوَاتُ الطَّيِّبَاتُ لِلَّهِ... اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ',
+        pron: 'അത്തഹിയ്യാത്തുൽ മുബാറകാത്തു... അല്ലാഹുമ്മ സ്വല്ലി അലാ മുഹമ്മദ്',
+        meaning: 'എല്ലാ അഭിവാദ്യങ്ങളും ബറകത്തുകളും അല്ലാഹുവിനാണ്... അല്ലാഹുവേ, മുഹമ്മദ് നബി (സ)യുടെ മേൽ അനുഗ്രഹം വർഷിക്കേണമേ.',
+        tip: 'ചൂണ്ടുവിരൽ ഉയർത്തിയാൽ സലാം വീട്ടുന്നത് വരെ അത് താഴ്ത്താതിരിക്കലും അതിലേക്ക് നോക്കലും സുന്നത്താണ്.',
+        prompt: 'Clean minimalist 3D animated young adult {CHAR} wearing crisp white modest prayer attire, on a plain white prayer mat, 3/4 side view, isolated on pure solid white studio background, soft even lighting. Seated in Tawarruk for final Tashahhud, smoothly raising the right index finger while keeping eyes focused on it. Glowing coral-orange (#EF5A29) highlight on the raised right index finger. Educational fitness-app diagram loop, no text, no UI icons.',
+        svg: () => `<svg viewBox="0 0 360 225" class="w-full h-full max-w-[360px]" fill="none">
+          ${floorShadow(175, 204, 68)}
+          <path d="M126 196 H212" stroke="#334155" stroke-width="16" stroke-linecap="round"/>
+          <g class="anim-breathe">
+            <rect x="136" y="112" width="38" height="74" rx="15" fill="#F8FAFC" stroke="#1E293B" stroke-width="2.3"/>
+            <path d="M158 128 L184 166 L206 170" stroke="#1E293B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="208" cy="170" r="7" fill="#F3C6A5" stroke="#1E293B" stroke-width="2"/>
+            <g class="anim-finger">
+              <path d="M212 168 L232 156" stroke="#EF5A29" stroke-width="5.5" stroke-linecap="round"/>
+              <circle class="coral-glow" cx="234" cy="154" r="8" stroke="#EF5A29" stroke-width="2.5" fill="none"/>
+            </g>
+            ${headSide(156, 88)}
+          </g>
+        </svg>`
+      },
+      {
+        id: 'salah_08_salam', num: 8, short: 'സലാം', badge: 'ഫർള്', badgeType: 'farl',
+        file: 'salah_08_salam.mp4',
+        title: '8. സലാം വീട്ടൽ',
+        desc: 'ആദ്യം <strong>വലതു ഭാഗത്തേക്ക്</strong> മുഖം തിരിച്ച് സലാം പറയുക (ഫർള്). പിന്നെ <strong>ഇടതു ഭാഗത്തേക്ക്</strong> മുഖം തിരിച്ച് രണ്ടാമതും സലാം പറയുക (സുന്നത്ത്).',
+        arabic: 'السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ',
+        pron: 'അസ്സലാമു അലൈകും വറഹ്മതുല്ലാഹ്',
+        meaning: 'നിങ്ങൾക്ക് അല്ലാഹുവിന്റെ രക്ഷയും കാരുണ്യവും ഉണ്ടാവട്ടെ.',
+        tip: 'ഖിബ്‌ലയ്ക്ക് നേരെ സലാം തുടങ്ങി മുഖം തിരിക്കൽ പൂർത്തിയാവുന്നതോടെ സലാം അവസാനിപ്പിക്കുക.',
+        prompt: 'Clean minimalist 3D animated young adult {CHAR} wearing crisp white modest prayer attire, on a plain white prayer mat, 3/4 front view, isolated on pure solid white studio background, soft even lighting. Seated calmly, smoothly turning head to the right for the first Salam, pausing, then smoothly turning head to the left for the second Salam. Subtle glowing coral-orange (#EF5A29) highlight showing gentle head turn direction. Educational fitness-app diagram loop, no text, no UI icons.',
+        svg: () => `<svg viewBox="0 0 360 225" class="w-full h-full max-w-[360px]" fill="none">
+          ${floorShadow(180, 204, 62)}
+          <path d="M134 196 H226" stroke="#334155" stroke-width="16" stroke-linecap="round"/>
+          <path d="M150 112 H210 L216 192 H144 Z" fill="#F8FAFC" stroke="#1E293B" stroke-width="2.2"/>
+          <g class="anim-salam">${headFront(180, 84, false)}</g>
+          <path class="coral-glow" d="M134 84 H114 M120 78 L114 84 L120 90" stroke="#EF5A29" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="coral-glow" d="M226 84 H246 M240 78 L246 84 L240 90" stroke="#EF5A29" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>`
+      }
+    ];
+
+    // =========================================================
+    // UNIFIED MEDIA CARD RENDERER (IndexedDB -> Cloud URL -> Static -> SVG)
+    // =========================================================
+    function getList(kind) { return kind === 'wudu' ? wuduSteps : salahSteps; }
+    function getSlotKey(gender, stepId) { return `${gender}_${stepId}`; }
+
+    function renderMedia(kind) {
+      const list = getList(kind);
+      const st = state[kind];
+      const item = list[st.idx];
+      const key = getSlotKey(charType, item.id);
+      const staticPath = `videos/${charType}/${item.file}`;
+
+      // Pills
+      document.getElementById(`${kind}-pills`).innerHTML = list.map((it, i) => `
+        <button onclick="goMedia('${kind}', ${i})"
+          class="shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold transition ${
+            i === st.idx ? 'bg-slate-900 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+          }">${it.num}. ${it.short}</button>
+      `).join('');
+
+      document.getElementById(`${kind}-counter`).textContent = `${item.num} / ${list.length}`;
+      document.getElementById(`${kind}-prev`).disabled = st.idx === 0;
+      document.getElementById(`${kind}-next`).disabled = st.idx === list.length - 1;
+
+      const videoEl = document.getElementById(`${kind}-video`);
+      const gifEl = document.getElementById(`${kind}-gif`);
+      const svgWrap = document.getElementById(`${kind}-svg-wrap`);
+      const delBtn = document.getElementById(`${kind}-delete-btn`);
+
+      svgWrap.innerHTML = item.svg();
+      videoEl.classList.add('hidden');
+      gifEl.classList.add('hidden');
+      svgWrap.classList.remove('hidden');
+
+      const localRec = localBlobUrls[key];
+      const cloudUrl = cloudUrls[key];
+      const hasCustom = Boolean(localRec || cloudUrl);
+      if (delBtn) delBtn.classList.toggle('hidden', !hasCustom);
+
+      const resolvedUrl = localRec ? localRec.url : (cloudUrl || staticPath);
+      const isGif = (localRec && localRec.type === 'image/gif') || (!localRec && cloudUrl && /\.gif(\?|$)/i.test(cloudUrl));
+
+      if (isGif) {
+        gifEl.onload = () => {
+          gifEl.classList.remove('hidden');
+          svgWrap.classList.add('hidden');
+        };
+        gifEl.onerror = () => {
+          gifEl.classList.add('hidden');
+          svgWrap.classList.remove('hidden');
+        };
+        gifEl.src = resolvedUrl;
+      } else {
+        videoEl.onloadeddata = () => {
+          videoEl.classList.remove('hidden');
+          svgWrap.classList.add('hidden');
+          videoEl.playbackRate = st.slow ? 0.5 : 1;
+          if (st.paused) videoEl.pause(); else videoEl.play().catch(() => {});
+        };
+        videoEl.onerror = () => {
+          videoEl.classList.add('hidden');
+          svgWrap.classList.remove('hidden');
+        };
+        videoEl.src = resolvedUrl;
+      }
+
+      // Info Panel
+      const badgeCls = item.badgeType === 'sunnat' ? 'bg-sky-600' : 'bg-emerald-600';
+      const dhikrHtml = item.arabic ? `
+        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-1">
+          <span class="text-xs font-bold text-sky-700">ചൊല്ലേണ്ട ദിക്ർ:</span>
+          <p class="font-arabic text-xl sm:text-2xl font-bold text-slate-900 text-right">${item.arabic}</p>
+          <p class="text-xs sm:text-sm text-emerald-700 font-bold">${item.pron}</p>
+          <p class="text-xs sm:text-sm text-slate-600"><strong>അർത്ഥം:</strong> ${item.meaning}</p>
+        </div>
+      ` : '';
+
+      document.getElementById(`${kind}-info`).innerHTML = `
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-0.5 rounded-full ${badgeCls} text-white text-xs font-bold">${item.badge}</span>
+          <span class="text-xs font-bold text-slate-400">ഘട്ടം ${item.num} / ${list.length}</span>
+        </div>
+        <h3 class="text-xl font-extrabold text-slate-900">${item.title}</h3>
+        <p class="text-slate-600 text-sm sm:text-base leading-relaxed">${item.desc}</p>
+        ${dhikrHtml}
+        <div class="p-3.5 rounded-2xl bg-orange-50/70 border border-orange-200 text-xs sm:text-sm text-slate-800">
+          <strong class="text-[#EF5A29]">💡 ശ്രദ്ധിക്കാൻ:</strong> ${item.tip}
+        </div>
+      `;
+    }
+
+    function goMedia(kind, i) { state[kind].idx = i; renderMedia(kind); }
+    function stepMedia(kind, d) {
+      const len = getList(kind).length;
+      const n = state[kind].idx + d;
+      if (n >= 0 && n < len) { state[kind].idx = n; renderMedia(kind); }
+    }
+
+    function toggleMediaPlay(kind) {
+      const st = state[kind];
+      st.paused = !st.paused;
+      const card = document.getElementById(`${kind}-card`);
+      const video = document.getElementById(`${kind}-video`);
+      const btn = document.getElementById(`${kind}-play-btn`);
+
+      card.classList.toggle('paused', st.paused);
+      if (!video.classList.contains('hidden')) {
+        if (st.paused) video.pause(); else video.play().catch(() => {});
+      }
+      btn.innerHTML = st.paused
+        ? '<svg class="w-5 h-5 translate-x-0.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>'
+        : '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+    }
+
+    function toggleMediaSpeed(kind) {
+      const st = state[kind];
+      st.slow = !st.slow;
+      document.getElementById(`${kind}-card`).classList.toggle('slow-mo', st.slow);
+      document.getElementById(`${kind}-video`).playbackRate = st.slow ? 0.5 : 1;
+      document.getElementById(`${kind}-speed-btn`).textContent = st.slow ? '0.5x സ്ലോ മോഷൻ' : '1x സാധാരണ';
+    }
+
+    function toggleMediaAuto(kind) {
+      const st = state[kind];
+      if (st.auto) { stopAuto(kind); }
+      else {
+        document.getElementById(`${kind}-auto-btn`).textContent = '⏹ നിർത്തുക';
+        st.auto = setInterval(() => {
+          st.idx = (st.idx + 1) % getList(kind).length;
+          renderMedia(kind);
+        }, st.slow ? 6000 : 4000);
+      }
+    }
+
+    function stopAuto(kind) {
+      const st = state[kind];
+      if (st.auto) {
+        clearInterval(st.auto);
+        st.auto = null;
+        const b = document.getElementById(`${kind}-auto-btn`);
+        if (b) b.textContent = '🎬 ഓട്ടോ-പ്ലേ';
+      }
+    }
+
+    // =========================================================
+    // ADMIN QUICK ACTIONS (Inline Upload, Cloud URL, Safe Prompt, Delete)
+    // =========================================================
+    async function saveFileToSlot(key, file) {
+      try {
+        await idbPut(key, file);
+        if (localBlobUrls[key]) URL.revokeObjectURL(localBlobUrls[key].url);
+        localBlobUrls[key] = {
+          url: URL.createObjectURL(file),
+          type: file.type || 'video/mp4',
+          size: file.size,
+          name: file.name
+        };
+        updateAdminCount();
+        renderMedia('wudu');
+        renderMedia('salah');
+        if (!document.getElementById('modal-manager').classList.contains('hidden')) renderManagerList();
+        showToast('വീഡിയോ വിജയകരമായി സേവ് ചെയ്തു! ✅');
+      } catch (e) {
+        showToast('അപ്‌ലോഡ് ചെയ്യുന്നതിൽ പിശക് സംഭവിച്ചു.');
+      }
+    }
+
+    function handleQuickUpload(e, kind) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const item = getList(kind)[state[kind].idx];
+      saveFileToSlot(getSlotKey(charType, item.id), file);
+      e.target.value = '';
+    }
+
+    function openCloudUrlModal(kind) {
+      const item = getList(kind)[state[kind].idx];
+      const key = getSlotKey(charType, item.id);
+      quickCloudTarget = key;
+      document.getElementById('cloud-url-label').textContent = `${item.title} (${charType === 'boy' ? 'ആൺകുട്ടി' : 'പെൺകുട്ടി'})`;
+      document.getElementById('cloud-url-input').value = cloudUrls[key] || '';
+      openModal('modal-cloud-url');
+    }
+
+    async function saveCloudUrlForKey(key, url) {
+      const clean = url.trim();
+      if (clean) cloudUrls[key] = clean;
+      else delete cloudUrls[key];
+      try { localStorage.setItem('kf_cloud_urls', JSON.stringify(cloudUrls)); } catch (e) {}
+      if (window.cloudSync && window.cloudSync.enabled) {
+        await window.cloudSync.saveCloudUrls(cloudUrls).catch(() => {});
+      }
+      updateAdminCount();
+      renderMedia('wudu');
+      renderMedia('salah');
+      if (!document.getElementById('modal-manager').classList.contains('hidden')) renderManagerList();
+    }
+
+    async function saveQuickCloudUrl() {
+      if (!quickCloudTarget) return;
+      const val = document.getElementById('cloud-url-input').value.trim();
+      await saveCloudUrlForKey(quickCloudTarget, val);
+      closeModal('modal-cloud-url');
+      showToast(val ? 'ക്ലൗഡ് URL സേവ് ചെയ്തു! ☁️' : 'ക്ലൗഡ് URL നീക്കം ചെയ്തു.');
+    }
+
+    async function deleteSlotMedia(key) {
+      await idbDelete(key);
+      if (localBlobUrls[key]) {
+        URL.revokeObjectURL(localBlobUrls[key].url);
+        delete localBlobUrls[key];
+      }
+      if (cloudUrls[key]) {
+        delete cloudUrls[key];
+        try { localStorage.setItem('kf_cloud_urls', JSON.stringify(cloudUrls)); } catch (e) {}
+        if (window.cloudSync && window.cloudSync.enabled) {
+          await window.cloudSync.saveCloudUrls(cloudUrls).catch(() => {});
+        }
+      }
+      updateAdminCount();
+      renderMedia('wudu');
+      renderMedia('salah');
+      if (!document.getElementById('modal-manager').classList.contains('hidden')) renderManagerList();
+      showToast('വീഡിയോ നീക്കം ചെയ്തു; ഡിഫോൾട്ട് ആനിമേഷൻ സജീവമാക്കി.');
+    }
+
+    function deleteCurrentSlotMedia(kind) {
+      const item = getList(kind)[state[kind].idx];
+      deleteSlotMedia(getSlotKey(charType, item.id));
+    }
+
+    function openPromptModal(kind) {
+      const item = getList(kind)[state[kind].idx];
+      const charText = charType === 'boy'
+        ? 'male character (white thobe & white skullcap)'
+        : 'female character (white modest prayer garment & hijab)';
+      document.getElementById('prompt-modal-path').textContent = `videos/${charType}/${item.file}`;
+      document.getElementById('prompt-modal-text').textContent = item.prompt.replace('{CHAR}', charText);
+      openModal('modal-prompt');
+    }
+
+    function copyPromptModal() {
+      const text = document.getElementById('prompt-modal-text').textContent;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Safe 3D പ്രോംപ്റ്റ് കോപ്പി ചെയ്തു! ✅');
+    }
+
+    // =========================================================
+    // FULL ADMIN VIDEO MANAGER DASHBOARD
+    // =========================================================
+    function openVideoManager() {
+      if (!isAdmin) return openModal('modal-login');
+      renderManagerTabs();
+      renderManagerList();
+      openModal('modal-manager');
+    }
+
+    function setMgrKind(k) { mgrKind = k; renderManagerTabs(); renderManagerList(); }
+    function setMgrGender(g) { mgrGender = g; renderManagerTabs(); renderManagerList(); }
+
+    function renderManagerTabs() {
+      document.getElementById('mgr-tab-salah').className = `px-3 py-1.5 rounded-lg text-xs font-bold transition ${mgrKind === 'salah' ? 'bg-slate-900 text-white' : 'text-slate-600'}`;
+      document.getElementById('mgr-tab-wudu').className = `px-3 py-1.5 rounded-lg text-xs font-bold transition ${mgrKind === 'wudu' ? 'bg-slate-900 text-white' : 'text-slate-600'}`;
+      document.getElementById('mgr-gen-boy').className = `px-3 py-1.5 rounded-lg text-xs font-bold transition ${mgrGender === 'boy' ? 'bg-emerald-600 text-white' : 'text-slate-600'}`;
+      document.getElementById('mgr-gen-girl').className = `px-3 py-1.5 rounded-lg text-xs font-bold transition ${mgrGender === 'girl' ? 'bg-emerald-600 text-white' : 'text-slate-600'}`;
+    }
+
+    function formatBytes(b) {
+      if (!b) return '';
+      return b < 1048576 ? `${(b / 1024).toFixed(0)} KB` : `${(b / 1048576).toFixed(1)} MB`;
+    }
+
+    function renderManagerList() {
+      const list = getList(mgrKind);
+      document.getElementById('mgr-slots-list').innerHTML = list.map(item => {
+        const key = getSlotKey(mgrGender, item.id);
+        const localRec = localBlobUrls[key];
+        const cUrl = cloudUrls[key];
+        let badge = '<span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-bold">🎨 ഡിഫോൾട്ട് ആനിമേഷൻ</span>';
+        let previewHtml = '';
+
+        if (localRec) {
+          badge = `<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">✅ അപ്‌ലോഡ് ചെയ്തു (Local • ${formatBytes(localRec.size)})</span>`;
+          previewHtml = localRec.type === 'image/gif'
+            ? `<img src="${localRec.url}" class="w-24 h-16 rounded-xl object-contain bg-white border border-slate-200 shrink-0" />`
+            : `<video src="${localRec.url}" autoplay loop muted playsinline class="w-24 h-16 rounded-xl object-contain bg-white border border-slate-200 shrink-0"></video>`;
+        } else if (cUrl) {
+          badge = '<span class="px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[11px] font-bold">☁️ ക്ലൗഡ് URL</span>';
+          previewHtml = /\.gif(\?|$)/i.test(cUrl)
+            ? `<img src="${cUrl}" class="w-24 h-16 rounded-xl object-contain bg-white border border-slate-200 shrink-0" />`
+            : `<video src="${cUrl}" autoplay loop muted playsinline class="w-24 h-16 rounded-xl object-contain bg-white border border-slate-200 shrink-0"></video>`;
+        }
+
+        return `
+          <div class="p-4 rounded-2xl border border-slate-200 bg-white space-y-3"
+               ondragover="event.preventDefault(); this.classList.add('border-emerald-500','bg-emerald-50/30')"
+               ondragleave="this.classList.remove('border-emerald-500','bg-emerald-50/30')"
+               ondrop="handleMgrDrop(event, '${key}', this)">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                ${previewHtml}
+                <div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-extrabold text-slate-900 text-sm">${item.title}</span>
+                    ${badge}
+                  </div>
+                  <p class="text-[11px] text-slate-500 font-mono mt-0.5">videos/${mgrGender}/${item.file}</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs">
+                  📤 അപ്‌ലോഡ്
+                  <input type="file" accept="video/mp4,video/webm,image/gif" class="hidden" onchange="handleMgrFile(event, '${key}')" />
+                </label>
+                ${(localRec || cUrl) ? `<button onclick="deleteSlotMedia('${key}')" class="px-3 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold text-xs">🗑️</button>` : ''}
+              </div>
+            </div>
+            <div class="flex gap-2">
+              <input id="mgr-url-${key}" type="url" value="${cUrl || ''}" placeholder="ക്ലൗഡ് MP4/WebM URL ഇവിടെ പേസ്റ്റ് ചെയ്യാം..."
+                class="flex-1 px-3 py-1.5 rounded-xl border border-slate-200 text-xs focus:border-sky-500 focus:outline-none" />
+              <button onclick="saveMgrUrl('${key}')" class="px-3.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs shrink-0">സേവ്</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function handleMgrFile(e, key) {
+      const f = e.target.files[0];
+      if (f) saveFileToSlot(key, f);
+      e.target.value = '';
+    }
+
+    function handleMgrDrop(e, key, el) {
+      e.preventDefault();
+      el.classList.remove('border-emerald-500', 'bg-emerald-50/30');
+      const f = e.dataTransfer.files[0];
+      if (f) saveFileToSlot(key, f);
+    }
+
+    async function saveMgrUrl(key) {
+      const val = document.getElementById(`mgr-url-${key}`).value.trim();
+      await saveCloudUrlForKey(key, val);
+      showToast(val ? 'ക്ലൗഡ് URL സേവ് ചെയ്തു! ☁️' : 'ക്ലൗഡ് URL നീക്കം ചെയ്തു.');
+    }
+
+    function exportVideoConfig() {
+      const blob = new Blob([JSON.stringify({ cloudUrls }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'kunju-fiqh-videos-config.json';
+      a.click();
+      showToast('JSON കോൺഫിഗ് ഡൗൺലോഡ് ചെയ്തു! ⬇️');
+    }
+
+    function importVideoConfig(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (parsed && parsed.cloudUrls) {
+            cloudUrls = { ...cloudUrls, ...parsed.cloudUrls };
+            try { localStorage.setItem('kf_cloud_urls', JSON.stringify(cloudUrls)); } catch (err) {}
+            if (window.cloudSync && window.cloudSync.enabled) {
+              await window.cloudSync.saveCloudUrls(cloudUrls).catch(() => {});
+            }
+            updateAdminCount();
+            renderManagerList();
+            renderMedia('wudu');
+            renderMedia('salah');
+            showToast('JSON കോൺഫിഗ് ഇമ്പോർട്ട് ചെയ്തു! ✅');
+          }
+        } catch (err) {
+          showToast('സാധുവായ JSON ഫയൽ അല്ല.');
+        }
+      };
+      reader.readAsText(f);
+      e.target.value = '';
+    }
+
+    // =========================================================
+    // FRIDAY CHECKLIST
+    // =========================================================
+    const fridayItems = [
+      'ജുമുഅയ്ക്ക് വേണ്ടി കുളിക്കുക', 'നഖം വെട്ടി വൃത്തിയാക്കുക', 'നല്ല വെളുത്ത വസ്ത്രം ധരിക്കുക',
+      'സുഗന്ധം (അത്തർ) ഉപയോഗിക്കുക', 'നേരത്തെ പള്ളിയിലേക്ക് പോകുക', 'സൂറത്തുൽ കഹ്ഫ് ഓതുക', 'സ്വലാത്ത് വർദ്ധിപ്പിക്കുക'
+    ];
+    const fridayChecked = new Set();
+
+    function renderFriday() {
+      document.getElementById('friday-checklist').innerHTML = fridayItems.map((t, i) => {
+        const on = fridayChecked.has(i);
+        return `
+          <button onclick="toggleFriday(${i})" class="flex items-center gap-3 p-3.5 rounded-2xl border-2 text-left transition ${
+            on ? 'bg-emerald-50 border-emerald-400 text-emerald-950' : 'bg-white border-slate-200 hover:border-sky-300 text-slate-700'
+          }">
+            <span class="w-6 h-6 rounded-lg flex items-center justify-center text-sm font-bold shrink-0 ${on ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-400'}">${on ? '✓' : ''}</span>
+            <span class="font-semibold text-xs sm:text-sm">${t}</span>
+          </button>`;
+      }).join('');
+      document.getElementById('friday-count').textContent = `${fridayChecked.size} / ${fridayItems.length} പൂർത്തിയായി`;
+      document.getElementById('friday-progress').style.width = `${(fridayChecked.size / fridayItems.length) * 100}%`;
+    }
+    function toggleFriday(i) { fridayChecked.has(i) ? fridayChecked.delete(i) : fridayChecked.add(i); renderFriday(); }
+
+    // =========================================================
+    // 12-QUESTION QUIZ & STAR CERTIFICATE
+    // =========================================================
+    const quizQs = [
+      { q: 'എത്ര വയസ്സാകുമ്പോഴാണ് കുട്ടികളോട് നിസ്കരിക്കാൻ കൽപ്പിക്കേണ്ടത്?', opts: ['5 വയസ്സ്', '7 വയസ്സ്', '12 വയസ്സ്'], ans: 1, exp: '7 വയസ്സ് തികയുമ്പോൾ തന്നെ നിസ്കരിക്കാൻ കൽപ്പിക്കണം.' },
+      { q: 'രണ്ട് ഖുല്ലത്ത് വെള്ളം എന്നാൽ ഏകദേശം എത്ര ലിറ്ററാണ്?', opts: ['20 ലിറ്റർ', '50 ലിറ്റർ', '200 ലിറ്റർ'], ans: 2, exp: 'രണ്ട് ഖുല്ലത്ത് എന്നാൽ ഏകദേശം 200 ലിറ്റർ വെള്ളമാണ്.' },
+      { q: 'പൂച്ച കുടിച്ചതിന്റെ ബാക്കി വെള്ളം ശുദ്ധമാണോ?', opts: ['അതെ, ശുദ്ധമാണ്', 'അല്ല, നജസാണ്', 'കുടിക്കാൻ മാത്രം പറ്റും'], ans: 0, exp: 'പൂച്ചയുടെ വായിൽ നജസില്ലെങ്കിൽ അത് കുടിച്ച ബാക്കി വെള്ളം ശുദ്ധമാണ്.' },
+      { q: 'താഴെ പറയുന്നവയിൽ ശവമായാലും നജസല്ലാത്ത ജീവി ഏത്?', opts: ['കോഴി', 'മത്സ്യം', 'ആട്'], ans: 1, exp: 'മനുഷ്യൻ, മത്സ്യം, വെട്ടുകിളി എന്നിവയുടെ ശവം നജസല്ല.' },
+      { q: 'വുളൂഇന്റെ ഫർളുകൾ എത്രയാണ്?', opts: ['4 എണ്ണം', '6 എണ്ണം', '8 എണ്ണം'], ans: 1, exp: 'നിയ്യത്ത്, മുഖം, കൈകൾ, തല, കാലുകൾ, ക്രമം എന്നിങ്ങനെ 6 ഫർളുകളാണ്.' },
+      { q: 'വെള്ളം ഇല്ലാത്തപ്പോൾ പൊടിമണ്ണുകൊണ്ട് ചെയ്യുന്ന ശുദ്ധീകരണം?', opts: ['തയമ്മും', 'ഇഅ്തിദാൽ', 'തശഹ്ഹുദ്'], ans: 0, exp: 'വെള്ളമില്ലാത്തപ്പോൾ ശുദ്ധമായ പൊടിമണ്ണുകൊണ്ട് തയമ്മും ചെയ്യാം.' },
+      { q: 'കുളിയുടെ (ഗുസ്‌ൽ) ഫർളുകൾ എത്രയാണ്?', opts: ['2 എണ്ണം', '4 എണ്ണം', '6 എണ്ണം'], ans: 0, exp: 'നിയ്യത്തും ദേഹം മുഴുവൻ വെള്ളമെത്തിക്കലും എന്നിങ്ങനെ 2 ഫർളുകളാണ്.' },
+      { q: 'സുജൂദിൽ എത്ര അവയവങ്ങൾ നിലത്തു മുട്ടിക്കണം?', opts: ['5 അവയവങ്ങൾ', '7 അവയവങ്ങൾ', '3 അവയവങ്ങൾ'], ans: 1, exp: 'നെറ്റി, 2 കൈവെള്ളകൾ, 2 കാൽമുട്ടുകൾ, 2 കാൽവിരലുകളുടെ ഉൾഭാഗം (ആകെ 7).' },
+      { q: 'ജമാഅത്ത് നിസ്കാരത്തിന് ഒറ്റയ്ക്ക് നിസ്കരിക്കുന്നതിനേക്കാൾ എത്ര ഇരട്ടി പ്രതിഫലമുണ്ട്?', opts: ['10 ഇരട്ടി', '27 ഇരട്ടി', '50 ഇരട്ടി'], ans: 1, exp: 'ജമാഅത്ത് നിസ്കാരത്തിന് 27 ഇരട്ടി പ്രതിഫലമുണ്ട്.' },
+      { q: 'നോമ്പുകാരൻ മറന്നുകൊണ്ട് ഭക്ഷണം കഴിച്ചാൽ നോമ്പ് മുറിയുമോ?', opts: ['മുറിയും', 'മുറിയില്ല', 'വെള്ളം കുടിച്ചാൽ മാത്രം മുറിയും'], ans: 1, exp: 'മറന്നുകൊണ്ട് തിന്നുകയോ കുടിക്കുകയോ ചെയ്താൽ നോമ്പ് മുറിയില്ല.' },
+      { q: 'കഅ്ബയ്ക്ക് ചുറ്റും 7 തവണ പ്രദക്ഷിണം വെക്കുന്നതിന് എന്ത് പറയുന്നു?', opts: ['സഅ്‌യ്', 'ത്വവാഫ്', 'ഇഹ്റാം'], ans: 1, exp: 'കഅ്ബയ്ക്ക് ചുറ്റും 7 തവണ പ്രദക്ഷിണം വെക്കുന്നതിനാണ് ത്വവാഫ് എന്ന് പറയുന്നത്.' },
+      { q: 'തുമ്മിയയാൾ "അൽഹംദുലില്ലാഹ്" പറഞ്ഞാൽ കേൾക്കുന്നയാൾ എന്ത് പറയണം?', opts: ['യർഹമുകല്ലാഹ്', 'സുബ്‌ഹാനല്ലാഹ്', 'അല്ലാഹു അക്ബർ'], ans: 0, exp: 'കേൾക്കുന്നയാൾ "യർഹമുകല്ലാഹ്" എന്ന് പ്രാർത്ഥിക്കണം.' },
+    ];
+
+    let qIdx = 0, qScore = 0, qLocked = false;
+
+    function renderQuiz() {
+      qLocked = false;
+      const item = quizQs[qIdx];
+      document.getElementById('quiz-qnum').textContent = `ചോദ്യം ${qIdx + 1} / ${quizQs.length}`;
+      document.getElementById('quiz-qtext').textContent = item.q;
+      document.getElementById('quiz-progress').style.width = `${((qIdx + 1) / quizQs.length) * 100}%`;
+      document.getElementById('quiz-opts').innerHTML = item.opts.map((o, i) => `
+        <button onclick="pickOpt(${i})" id="qopt-${i}"
+          class="w-full text-left px-4 py-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-emerald-400 hover:bg-emerald-50/40 font-bold text-slate-800 transition flex items-center justify-between">
+          <span>${o}</span><span class="q-ico text-lg"></span>
+        </button>
+      `).join('');
+      document.getElementById('quiz-fb').className = 'hidden rounded-2xl p-4 text-sm sm:text-base';
+      document.getElementById('quiz-next-btn').classList.add('hidden');
+    }
+
+    function pickOpt(i) {
+      if (qLocked) return;
+      qLocked = true;
+      const item = quizQs[qIdx];
+      const ok = i === item.ans;
+      if (ok) { qScore++; document.getElementById('quiz-score').textContent = qScore; }
+      item.opts.forEach((_, idx) => {
+        const b = document.getElementById(`qopt-${idx}`);
+        b.disabled = true;
+        if (idx === item.ans) { b.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-900'); b.querySelector('.q-ico').textContent = '✅'; }
+        else if (idx === i && !ok) { b.classList.add('border-orange-400', 'bg-orange-50', 'text-orange-900'); b.querySelector('.q-ico').textContent = '❌'; }
+      });
+      const fb = document.getElementById('quiz-fb');
+      fb.classList.remove('hidden');
+      fb.classList.add(ok ? 'bg-emerald-50' : 'bg-orange-50', 'border', ok ? 'border-emerald-200' : 'border-orange-200', ok ? 'text-emerald-900' : 'text-orange-900');
+      fb.innerHTML = ok ? `<strong>⭐ ശരിയുത്തരം!</strong> ${item.exp}` : `<strong>സാരമില്ല, പഠിക്കാം!</strong> ${item.exp}`;
+      const nb = document.getElementById('quiz-next-btn');
+      nb.textContent = qIdx === quizQs.length - 1 ? 'സർട്ടിഫിക്കറ്റ് കാണാം 🏆' : 'അടുത്ത ചോദ്യം →';
+      nb.classList.remove('hidden');
+    }
+
+    function nextQuizQ() {
+      if (qIdx < quizQs.length - 1) { qIdx++; renderQuiz(); }
+      else {
+        document.getElementById('quiz-active').classList.add('hidden');
+        document.getElementById('quiz-result').classList.remove('hidden');
+        document.getElementById('quiz-final-score').textContent = `${qScore} / ${quizQs.length} ⭐`;
+        document.getElementById('quiz-res-sub').textContent = qScore >= 10
+          ? 'അസാധ്യം! നീ ഒരു യഥാർത്ഥ കുഞ്ഞു ഫിഖ്ഹ് സ്റ്റാർ ആണ്!'
+          : 'വളരെ നന്നായി ചെയ്തു! പാഠങ്ങൾ ഒരിക്കൽ കൂടി കണ്ടു മുഴുവൻ നക്ഷത്രങ്ങളും നേടാം.';
+        const layer = document.getElementById('confetti-layer');
+        const cols = ['#059669', '#0284C7', '#EF5A29', '#F59E0B', '#10B981'];
+        layer.innerHTML = Array.from({ length: 28 }).map((_, i) => `<div class="confetti-bit absolute top-0 w-2.5 h-4 rounded-sm" style="left:${Math.random()*100}%;background:${cols[i%5]};animation-delay:${(Math.random()*0.6).toFixed(2)}s;"></div>`).join('');
+      }
+    }
+
+    function updateCertName() {
+      const val = document.getElementById('child-name-input').value.trim();
+      document.getElementById('cert-name-display').textContent = val || 'പ്രിയ കുഞ്ഞു കൂട്ടുകാരൻ';
+    }
+
+    function restartQuiz() {
+      qIdx = 0; qScore = 0;
+      document.getElementById('quiz-score').textContent = '0';
+      document.getElementById('confetti-layer').innerHTML = '';
+      document.getElementById('quiz-result').classList.add('hidden');
+      document.getElementById('quiz-active').classList.remove('hidden');
+      renderQuiz();
+    }
+
+    // =========================================================
+    // INIT
+    // =========================================================
+    window.addEventListener('DOMContentLoaded', async () => {
+      renderNav();
+      renderSharts();
+      renderFriday();
+      renderQuiz();
+      await openVideoDB().catch(() => {});
+      await idbLoadAll().catch(() => {});
+      setCharacter('boy');
+      updateAdminUI();
+    });
+  </script>
+</body>
+</html>
+```
