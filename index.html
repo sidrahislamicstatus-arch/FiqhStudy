@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="ml">
 <head>
@@ -3199,6 +3200,230 @@ if (typeof __firebase_config !== 'undefined' && __firebase_config) {
     }
   };
 }
+</script>
+
+<!-- el-fiqh.EC upgrade. Paste just before </body>, BELOW all other add-ons. -->
+<style>
+  body #panel-home > div:first-child { color:#fff; padding:40px 20px; border-radius:120px 120px 24px 24px;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' fill='none' stroke='%23E8C468' stroke-opacity='.22'%3E%3Cpath d='M12 12h24v24H12zM24 7l17 17-17 17L7 24z'/%3E%3C/svg%3E"), #0F4C49 !important; }
+  body #panel-home > div:first-child :is(h2,p) { color:#fff; }
+  body.elf-teen :is(#home-mascot-svg,#header-mascot-mini,.kf-buddy), .elf-hide { display:none !important; }
+  body #kf-next { background:#E8C468; color:#132A29; box-shadow:0 6px 0 #A57F2A; }
+  .elf-btn { padding:10px 16px; border-radius:14px; background:#0F5E59; color:#fff; font-weight:800; font-size:14px; }
+  .elf-card { background:#fff; border-radius:20px; padding:16px; margin-top:12px; border-inline-start:4px solid #C9962B; }
+  #elf-modal { position:fixed; inset:0; z-index:95; display:none; align-items:center; justify-content:center; padding:16px; background:rgba(5,15,20,.7); }
+  #elf-modal > div { width:100%; max-width:440px; max-height:88vh; overflow:auto; background:#fff; color:#0F172A; border-radius:24px; padding:20px; }
+  .elf-in { display:block; width:100%; margin:8px 0; padding:12px; border:2px solid #CBD5E1; border-radius:14px; background:transparent; color:inherit; }
+  #elf-report { position:fixed; z-index:96; display:none; left:50%; translate:-50% 0; bottom:110px; background:#B45309; }
+
+  html.dark { color-scheme:dark; }
+  html.dark body { background:#0B171C !important; color:#E5EEF0; }
+  html.dark :is(.bg-white,.bg-slate-50,.bg-slate-100,.bg-emerald-50,.bg-sky-50,.bg-orange-50,.bg-amber-50,[class*="bg-emerald-50/"],[class*="bg-sky-50/"],[class*="bg-orange-50/"],[class*="bg-slate-50/"],.media-card,.elf-card,.kf-name,#elf-modal>div,#kf-check .box,#kf-login form) { background-color:#14262D !important; background-image:none !important; }
+  html.dark body > nav { background:#102026 !important; }
+  html.dark :is([class*="text-slate-"],[class*="-800"],[class*="-900"],[class*="-950"],[class*="-700"],.kf-name) { color:#E5EEF0 !important; }
+  html.dark [class*="border"] { border-color:#2B444D !important; }
+</style>
+<div id="elf-modal"><div></div></div>
+<button id="elf-report" class="elf-btn">⚠️ തെറ്റ് റിപ്പോർട്ട് ചെയ്യുക</button>
+
+<script>
+(function () {
+  const $ = s => document.querySelector(s);
+  const el = (tag, text = '', cls = '') => Object.assign(document.createElement(tag), { textContent: text, className: cls });
+
+  /* Dark / light */
+  const theme = el('button', '', 'px-3 py-2 rounded-xl bg-white border border-slate-200 font-bold text-xs');
+  const setTheme = dark => {
+    document.documentElement.classList.toggle('dark', dark);
+    theme.textContent = dark ? '☀️ ലൈറ്റ്' : '🌙 ഡാർക്ക്';
+  };
+  let saved; try { saved = localStorage.getItem('elf_theme'); } catch (e) {}
+  setTheme(saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches);
+  theme.onclick = () => {
+    const dark = !document.documentElement.classList.contains('dark');
+    setTheme(dark);
+    try { localStorage.setItem('elf_theme', dark ? 'dark' : 'light'); } catch (e) {}
+  };
+  $('#mute-btn').before(theme);
+
+  /* Name */
+  document.title = 'el-fiqh.EC — ഫിഖ്ഹ് പഠനവേദി';
+  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n; (n = walk.nextNode());) {
+    if (n.parentElement.closest('script,style')) continue;
+    n.nodeValue = n.nodeValue.replace('(Kunju Fiqh)', '')
+      .replace(/കുഞ്ഞു ഫിഖ്ഹ്( \(Kunju Fiqh\))?/g, 'el-fiqh.EC').replace(/കുഞ്ഞു കഥകൾ/g, 'കഥകൾ');
+  }
+
+  /* Third age choice: 15+ (uses the advanced lessons, without mascots) */
+  const bigBtn = $('#m-age-big');
+  bigBtn.textContent = '📚 വലിയ കുട്ടികൾ (9–14)';
+  const teenBtn = el('button', '🎓 15 വയസ്സും അതിനു മുകളിലും');
+  teenBtn.type = 'button'; teenBtn.id = 'm-age-teen';
+  bigBtn.after(teenBtn);
+  let modalTeen = !!profile.teen;
+
+  const choices = window.renderProfileModalChoices;
+  window.renderProfileModalChoices = function () {
+    choices();
+    const style = on => 'p-3 rounded-2xl border-2 text-xs font-bold transition ' +
+      (on ? 'border-emerald-500 bg-emerald-50 text-emerald-900' : 'border-slate-200 text-slate-600');
+    teenBtn.className = 'col-span-2 ' + style(modalTeen);
+    if (modalTeen) bigBtn.className = style(false);
+    $('#mascot-picker').parentElement.classList.toggle('elf-hide', modalTeen);
+  };
+  const pick = window.selectModalAge;
+  window.selectModalAge = a => { modalTeen = a === 'teen'; pick(modalTeen ? 'big' : a); };
+  teenBtn.onclick = () => selectModalAge('teen');
+  const open = window.openProfileModal;
+  window.openProfileModal = () => { modalTeen = !!profile.teen; open(); };
+  const save = window.saveProfileModal;
+  window.saveProfileModal = () => { profile.teen = modalTeen; save(); };
+
+  const apply = window.applyProfileUI;
+  window.applyProfileUI = function () {
+    apply();
+    document.body.classList.toggle('elf-teen', !!profile.teen);
+    if (!profile.teen) return;
+    $('#home-greeting-text').textContent = `അസ്സലാമു അലൈകും${profile.name ? ', ' + profile.name : ''}`;
+    $('#home-greeting-sub').textContent = 'ശാഫിഈ ഫിഖ്ഹ് പഠിക്കാം, സംശയങ്ങൾ ചോദിക്കാം.';
+  };
+
+  /* More stories */
+  storiesData.push(
+    { title: 'ഉറങ്ങിപ്പോയ ളുഹ്ർ', emoji: '⏰', bg: 'from-amber-50 to-white', text: 'പരീക്ഷയ്ക്ക് രാത്രി മുഴുവൻ പഠിച്ച ഫാരിസ് ഉച്ചയ്ക്ക് ഉറങ്ങിപ്പോയി. ഉണർന്നപ്പോൾ അസ്വർ ആയിരുന്നു. ഉസ്താദ് പറഞ്ഞു: "ഉറക്കം കൊണ്ടോ മറവി കൊണ്ടോ നഷ്ടപ്പെട്ട നിസ്കാരം ഓർമ്മ വന്ന ഉടനെ ഖളാഅ് വീട്ടുക."' },
+    { title: 'ബാംഗ്ലൂർ യാത്ര', emoji: '🚌', bg: 'from-sky-50 to-white', text: 'ആദ്യമായി ദൂരയാത്ര പോകുന്ന ഹിബയോട് ഉപ്പ പറഞ്ഞു: "അനുവദനീയമായ ദീർഘയാത്രയിൽ നാട്ടിന്റെ അതിർത്തി കടന്നാൽ നാല് റക്അത്തുള്ള നിസ്കാരം രണ്ടാക്കി ചുരുക്കാം. തക്ബീറത്തുൽ ഇഹ്റാമിൽ ഖസ്‌റിന്റെ നിയ്യത്ത് വേണം."' },
+    { title: 'മൂന്നോ നാലോ?', emoji: '🤔', bg: 'from-emerald-50 to-white', text: 'ഇശാ നിസ്കാരത്തിനിടെ മൂന്നാണോ നാലാണോ എന്ന് സിനാന് സംശയമായി. അവൻ ഉറപ്പുള്ള മൂന്ന് കണക്കാക്കി ഒരു റക്അത്ത് കൂടി നിസ്കരിച്ചു, സലാമിന് മുമ്പ് സഹ്‌വിന്റെ സുജൂദും ചെയ്തു.' }
+  );
+
+  /* Ask mas'ala page */
+  const masalas = [
+    ['വുളൂഅ് ഉണ്ടോ എന്ന് സംശയിച്ചാൽ?', 'വുളൂഅ് ചെയ്തെന്ന് ഉറപ്പുണ്ടെങ്കിൽ, മുറിഞ്ഞോ എന്ന സംശയം പരിഗണിക്കേണ്ടതില്ല.'],
+    ['ഇരുന്നുറങ്ങിയാൽ വുളൂഅ് മുറിയുമോ?', 'ഇരിപ്പിടം ഉറപ്പിച്ചാണ് ഉറങ്ങിയതെങ്കിൽ മുറിയില്ല.'],
+    ['ഭാര്യാഭർത്താക്കന്മാർ തൊട്ടാൽ?', 'മറയില്ലാതെ തൊലി തമ്മിൽ തൊട്ടാൽ ശാഫിഈ മദ്ഹബിൽ വുളൂഅ് മുറിയും.'],
+    ['ഛർദ്ദിച്ചാൽ വുളൂഅ് മുറിയുമോ?', 'മുറിയില്ല. എന്നാൽ ഛർദ്ദി നജസായതിനാൽ വായ കഴുകണം.'],
+    ['നെയിൽ പോളിഷ് ഇട്ട് വുളൂഅ്?', 'വെള്ളം ചേരുന്നത് തടയുന്നതിനാൽ ശരിയാവില്ല; നീക്കം ചെയ്യണം.'],
+    ['കുളി നിർബന്ധമാകുന്നത് എപ്പോൾ?', 'ജനാബത്ത്, ആർത്തവം അവസാനിക്കൽ, പ്രസവം, പ്രസവരക്തം അവസാനിക്കൽ, മരണം.'],
+    ['മറന്ന് ഭക്ഷണം കഴിച്ചാൽ നോമ്പ്?', 'മുറിയില്ല. ഓർമ്മ വന്നാൽ ഉടനെ നിർത്തി നോമ്പ് തുടരുക.'],
+    ['ഇമാമിനെ റുകൂഇൽ കിട്ടിയാൽ?', 'ഇമാമിനോടൊപ്പം റുകൂഇൽ അടങ്ങിനിൽക്കാൻ (തുമഅ്‌നീനത്ത്) കിട്ടിയാൽ ആ റക്അത്ത് ലഭിച്ചു.']
+  ];
+  const card = ([q, a]) => {
+    const d = el('details', '', 'elf-card');
+    d.append(el('summary', q, 'font-extrabold'), el('p', a, 'mt-2'));
+    return d;
+  };
+  const page = el('section', '', 'tab-panel hidden'); page.id = 'panel-masala';
+  const ask = el('button', '❓ മസ്അല ചോദിക്കുക', 'elf-btn w-full');
+  const answers = el('div');
+  page.append(ask, answers, ...masalas.map(card));
+  $('main').append(page);
+  window.elfAnswers = list => answers.replaceChildren(...list.map(x => card([x.q, x.a])));
+
+  /* One form for questions, reports and forgotten PIN */
+  const modal = $('#elf-modal'), box = modal.firstElementChild;
+  function form(type, title, fields, quote = '') {
+    box.replaceChildren(el('h3', title, 'font-extrabold text-lg'));
+    if (quote) box.append(el('p', '“' + quote + '”', 'elf-card'));
+    const inputs = fields.map(hint => Object.assign(el('textarea', '', 'elf-in'), { placeholder: hint, rows: 2, maxLength: 500 }));
+    const send = el('button', 'അയക്കുക', 'elf-btn w-full');
+    const close = el('button', 'അടയ്ക്കുക', 'w-full mt-3 underline');
+    close.onclick = () => modal.style.display = 'none';
+    send.onclick = async () => {
+      const text = inputs.map(i => i.value.trim());
+      if (!text[0]) return showToast('ആദ്യത്തെ കള്ളി പൂരിപ്പിക്കൂ');
+      send.disabled = true;
+      try {
+        await window.elf.send({ type, text: text.join(' | '), quote, at: Date.now() });
+        modal.style.display = 'none';
+        showToast('അഡ്മിന് അയച്ചു ✅');
+      } catch (e) { send.disabled = false; showToast('അയക്കാൻ പറ്റിയില്ല. വീണ്ടും ശ്രമിക്കൂ.'); }
+    };
+    box.append(...inputs, send, close);
+    modal.style.display = 'flex';
+  }
+  ask.onclick = () => form('question', 'മസ്അല ചോദിക്കുക', ['നിങ്ങളുടെ ചോദ്യം']);
+  const forgot = el('button', 'PIN മറന്നോ? അഡ്മിനെ അറിയിക്കുക');
+  forgot.type = 'button';
+  forgot.onclick = () => { $('#kf-login').style.display = 'none'; form('password', 'PIN മറന്നു', ['യൂസർനെയിം', 'നിങ്ങളുടെ ഫോൺ / WhatsApp നമ്പർ']); };
+  $('#kf-login form').append(forgot);
+
+  /* Select text to report a mistake */
+  const report = $('#elf-report'); let picked = '';
+  document.addEventListener('selectionchange', () => {
+    const s = String(getSelection()).trim();
+    if (s) picked = s.slice(0, 300);
+    report.style.display = s && modal.style.display !== 'flex' ? 'block' : 'none';
+  });
+  report.onpointerdown = e => e.preventDefault();
+  report.onclick = () => { report.style.display = 'none'; form('report', 'തെറ്റ് റിപ്പോർട്ട്', ['എന്താണ് തെറ്റ്?'], picked); };
+
+  /* Admin inbox */
+  const inbox = el('button', '📥 ഇൻബോക്സ്', 'elf-btn');
+  $('#admin-bar > div').append(inbox);
+  inbox.onclick = async () => {
+    try {
+      const items = await window.elf.inbox();
+      const close = el('button', 'അടയ്ക്കുക', 'w-full mt-3 underline');
+      close.onclick = () => modal.style.display = 'none';
+      box.replaceChildren(el('h3', `ഇൻബോക്സ് (${items.length})`, 'font-extrabold text-lg'));
+      items.forEach(m => {
+        const d = el('div', '', 'elf-card');
+        d.append(el('b', { question: 'ചോദ്യം', report: 'തെറ്റ്', password: 'PIN' }[m.type] || m.type), el('p', m.text), el('p', m.quote));
+        const reply = Object.assign(el('textarea', '', 'elf-in'), { placeholder: 'ഉത്തരം (എല്ലാവർക്കും കാണാം)' });
+        const done = el('button', m.type === 'question' ? 'പ്രസിദ്ധീകരിക്കുക' : 'പരിഹരിച്ചു', 'elf-btn');
+        done.onclick = async () => {
+          if (m.type === 'question' && !reply.value.trim()) return showToast('ഉത്തരം എഴുതൂ');
+          try { await window.elf.close(m, reply.value.trim()); d.remove(); }
+          catch (e) { showToast('സേവ് ആയില്ല'); }
+        };
+        if (m.type === 'question') d.append(reply);
+        d.append(done); box.append(d);
+      });
+      box.append(close); modal.style.display = 'flex';
+    } catch (e) { showToast('ഇൻബോക്സ് തുറക്കാൻ പറ്റിയില്ല (Rules പരിശോധിക്കൂ)'); }
+  };
+
+  /* Bottom bar */
+  window.renderNav = () => {
+    $('#main-nav').innerHTML = [['home','🏠','വീട്'],['masala','❓','മസ്അല'],['stories','📖','കഥകൾ'],['games','🎮','കളി'],['quiz','⭐','ക്വിസ്']]
+      .map(([id, i, l]) => `<button onclick="switchTab('${id}')" role="tab" aria-selected="${id === activeTab}"><span>${i}</span><span>${l}</span></button>`).join('');
+  };
+})();
+</script>
+
+<script type="module">
+const base = 'https://www.gstatic.com/firebasejs/11.6.1/';
+const { getApp } = await import(base + 'firebase-app.js');
+const F = await import(base + 'firebase-firestore.js');
+const S = await import(base + 'firebase-storage.js');
+const db = F.getFirestore(getApp()), storage = S.getStorage(getApp());
+const col = name => F.collection(db, 'artifacts', 'kunju-fiqh-app', 'public', 'data', name);
+
+window.elf = {
+  send: data => F.addDoc(col('el_fiqh_inbox'), data),
+  inbox: async () => (await F.getDocs(col('el_fiqh_inbox'))).docs.map(d => ({ id: d.id, ...d.data() })),
+  close: async (m, a) => {
+    if (a) await F.addDoc(col('el_fiqh_answers'), { q: m.text, a, at: Date.now() });
+    await F.deleteDoc(F.doc(col('el_fiqh_inbox'), m.id));
+  }
+};
+F.onSnapshot(col('el_fiqh_answers'), s => window.elfAnswers(s.docs.map(d => d.data())), () => {});
+
+/* Direct video upload that every student can see */
+window.saveFileToSlot = async (key, file) => {
+  if (file.size > 50 * 1024 * 1024) return showToast('50 MB-ൽ താഴെയുള്ള ഫയൽ തിരഞ്ഞെടുക്കൂ');
+  try {
+    const target = S.ref(storage, `el-fiqh/${key}/${Date.now()}_${file.name}`);
+    const task = S.uploadBytesResumable(target, file, { contentType: file.type });
+    task.on('state_changed', t => showToast(`അപ്‌ലോഡ്: ${Math.round(100 * t.bytesTransferred / t.totalBytes)}%`));
+    await task;
+    cloudUrls[key] = await S.getDownloadURL(target);
+    await window.fbAdmin.saveConfig({ cloudUrls });
+    await idbDelete(key); delete localMedia[key];
+    updateAdminCount(); renderMedia('wudu'); renderMedia('salah');
+    showToast('വീഡിയോ എല്ലാവർക്കുമായി സേവ് ചെയ്തു ✅');
+  } catch (e) { showToast('അപ്‌ലോഡ് പരാജയപ്പെട്ടു: ' + (e.code || e.message)); }
+};
 </script>
 </body>
 </html>
