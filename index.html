@@ -2494,5 +2494,162 @@ window.saveFileToSlot = async (key, file) => {
   });
 })();
 </script>
+  <!-- el-fiqh: kids/adult two designs + age-filtered mas'alas + study guide. Paste just before </body>. -->
+<style>
+  /* 15-ന് താഴെയുള്ളവർക്ക് (5–8, 9–14): പഴയ ആകാശം-പള്ളി കാർഡും പച്ച ബട്ടണും */
+  body:not(.elf-teen) #panel-home > div:first-child {
+    color: #0F172A;
+    padding: 24px 20px 80px;
+    border-radius: 24px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 70'%3E%3Cpath fill='%2334D399' d='M0 70V55h60V30l6-12 6 12v25h50V40h30a50 34 0 0 1 100 0h30v15h46V30l6-12 6 12v25h60v15z'/%3E%3C/svg%3E") bottom / 100% auto no-repeat,
+      linear-gradient(#BAE6FD, #FEF9C3) !important;
+  }
+  body:not(.elf-teen) #panel-home > div:first-child h2 { color: #0F172A; }
+  body:not(.elf-teen) #panel-home > div:first-child p { color: #334155; }
+  body:not(.elf-teen) #kf-next { background: #047857; color: #fff; box-shadow: 0 6px 0 #064E3B; }
+  html.dark body:not(.elf-teen) #panel-home > div:first-child { background: #14262D !important; }
+  html.dark body:not(.elf-teen) #panel-home > div:first-child :is(h2, p) { color: #E5EEF0 !important; }
+
+  /* Children (below 15): bright, round, big */
+  body:not(.elf-teen) main { font-size: 17px; }
+  body:not(.elf-teen) main h2 { color: #5B21B6; }
+  body:not(.elf-teen) .kfm-topic > summary { border-radius: 999px; box-shadow: 0 5px 0 rgba(0,0,0,.18); }
+
+  /* Adults (15+): calm, compact, book-like */
+  body.elf-teen { background: #F5F7F6; }
+  body.elf-teen main { max-width: 760px; }
+  body.elf-teen main .rounded-3xl { border-radius: 12px; box-shadow: none !important; border: 1px solid #D5DEDB !important; }
+  body.elf-teen :is(.anim-float, .animate-bounce) { animation: none; }
+  body.elf-teen .kfm-topic > summary { background: #0F4C49 !important; border-radius: 10px; }
+
+  /* Study guide & age filtering */
+  .kfm-topic { margin-top: 14px; }
+  .kfm-topic > summary { cursor: pointer; padding: 14px 20px; background: var(--c); color: #fff; font-weight: 800; }
+  .kfm-q { background: #fff; color: #0F172A; border: 1px solid #E2E8F0; border-left: 6px solid var(--c); border-radius: 14px; padding: 14px; margin-top: 10px; }
+  .kfm-q summary { cursor: pointer; font-weight: 800; }
+  .kfm-q p { margin: 8px 0; line-height: 1.8; }
+  .kfm-q label { font-size: 14px; font-weight: 700; display: flex; gap: 8px; align-items: center; min-height: 40px; }
+  .kfm-a { display: none; }
+  body.elf-teen .kfm-a { display: block; }
+  body.elf-little .kfm-mid { display: none; }
+  html.dark body.elf-teen { background: #0B171C; }
+  html.dark .kfm-q { background: #14262D; color: #E5EEF0; border-color: #2B444D; }
+  html.dark main h2 { color: #E5EEF0 !important; }
+</style>
+
+<script>
+(function () {
+  /* പ്രായം അനുസരിച്ച് നിലവിലുള്ള മസ്അല കാർഡുകൾ വേർതിരിക്കുക */
+  const prevApply = window.applyProfileUI;
+  window.applyProfileUI = function () {
+    prevApply();
+    document.body.classList.toggle('elf-little', profile.ageLevel === 'little');
+  };
+
+  document.querySelectorAll('#panel-masala > details.elf-card').forEach(d => {
+    const t = d.querySelector('summary')?.textContent || '';
+    if (t.includes('ഭാര്യാഭർത്താക്കന്മാർ') || t.includes('കുളി നിർബന്ധമാകുന്നത്')) {
+      d.classList.add('kfm-a');
+    } else {
+      d.classList.add('kfm-mid');
+    }
+  });
+
+  // [question, answer, 1 = shown to 15+ only]
+  const topics = [
+    ['💧 ശുദ്ധിയും വുളൂഉം', '#0369A1', [
+      ['കഴുകിയിട്ടും നജസിന്റെ നിറമോ മണമോ പോകുന്നില്ലെങ്കിൽ?', 'രുചി നീങ്ങണം. നീക്കാൻ പ്രയാസമായി നിറമോ മണമോ ഒന്നു മാത്രം ശേഷിച്ചാൽ വിരോധമില്ല. രണ്ടും ഒരുമിച്ച് ശേഷിച്ചാൽ ശുദ്ധിയാവില്ല.'],
+      ['ഉറങ്ങി എണീറ്റാൽ വെള്ളപ്പാത്രത്തിൽ കൈ ഇടാമോ?', 'കൈ ശുദ്ധമാണെന്ന് ഉറപ്പില്ലെങ്കിൽ ആദ്യം മൂന്ന് തവണ കഴുകുക. കഴുകാതെ ഇടുന്നത് കറാഹത്താണ്.'],
+      ['വുളൂഇൽ ഓരോ അവയവവും എത്ര തവണ കഴുകണം?', 'ഒരു തവണ നിർബന്ധം. മൂന്ന് തവണ സുന്നത്ത്.'],
+      ['മിസ്‌വാക്ക് ചെയ്യൽ എന്താണ്?', 'സുന്നത്താണ്. വുളൂഇന്റെയും നിസ്കാരത്തിന്റെയും സമയത്ത് പ്രത്യേകം സുന്നത്തുണ്ട്.'],
+      ['വുളൂഅ് ഇല്ലാതെ മുസ്ഹഫ് തൊടാമോ?', 'പാടില്ല. എന്നാൽ വകതിരിവുള്ള കുട്ടിക്ക് പഠനാവശ്യത്തിന് ഇളവുണ്ട്.'],
+      ['രണ്ട് ഖുല്ലത്തിൽ കുറഞ്ഞ വെള്ളത്തിൽ നജസ് വീണാൽ?', 'പകർച്ച ഇല്ലെങ്കിലും വെള്ളം നജസാകും. വിട്ടുവീഴ്ചയുള്ള ചില നജസുകൾ ഇതിൽ നിന്ന് ഒഴിവാണ്.', 1],
+      ['മുസ്തഅ്മലായ വെള്ളം എന്താണ്?', 'ഫർളായ ശുദ്ധീകരണത്തിന് ഉപയോഗിച്ച, രണ്ട് ഖുല്ലത്തിൽ കുറഞ്ഞ വെള്ളം. അത് ശുദ്ധമാണ്, പക്ഷേ വീണ്ടും ശുദ്ധീകരണത്തിന് പറ്റില്ല.', 1]
+    ]],
+    ['🤲 നിസ്കാരം', '#047857', [
+      ['നിസ്കാരത്തിൽ മറയ്ക്കേണ്ട ഭാഗം (ഔറത്ത്) ഏത്?', 'ആണിന് പൊക്കിളിനും മുട്ടിനും ഇടയിലുള്ളത്. പെണ്ണിന് മുഖവും മുൻകൈയും ഒഴികെ ശരീരം മുഴുവൻ.'],
+      ['ഫാതിഹയിൽ ബിസ്മി ഓതണോ?', 'ഓതണം. ബിസ്മി ഫാതിഹയിലെ ഒരു ആയത്താണ്.'],
+      ['ഇമാമിന്റെ പിന്നിൽ ഫാതിഹ ഓതണോ?', 'ഓതണം. റുകൂഇൽ എത്തിച്ചേരുന്ന മസ്ബൂഖിനെപ്പോലുള്ളവർക്ക് ഇളവുണ്ട്.'],
+      ['നിൽക്കാൻ കഴിയാത്തവൻ എങ്ങനെ നിസ്കരിക്കും?', 'ഇരുന്ന് നിസ്കരിക്കുക. അതിനും കഴിയില്ലെങ്കിൽ ചെരിഞ്ഞു കിടന്ന്.'],
+      ['ഒരു സുജൂദ് മറന്നത് പിന്നീട് ഓർമ്മ വന്നാൽ?', 'അടുത്ത റക്അത്തിലെ അതേ സ്ഥാനത്ത് എത്തിയിട്ടില്ലെങ്കിൽ മടങ്ങി ചെയ്യണം. എത്തിയെങ്കിൽ അത് മറന്നതിന് പകരമാകും, ഒരു റക്അത്ത് കൂടി നിസ്കരിക്കണം.', 1],
+      ['കാരണമില്ലാത്ത സുന്നത്ത് നിസ്കാരം പാടില്ലാത്ത സമയങ്ങൾ?', 'സുബ്ഹ് നിസ്കരിച്ച ശേഷം, സൂര്യൻ ഉദിച്ചുയരുന്നതു വരെ, നട്ടുച്ച (വെള്ളിയാഴ്ച ഒഴികെ), അസ്വർ നിസ്കരിച്ച ശേഷം അസ്തമയം വരെ. മക്കയിലെ ഹറമിൽ ഈ വിലക്കില്ല.', 1],
+      ['ജുമുഅ ആർക്കാണ് നിർബന്ധം?', 'പ്രായപൂർത്തിയും ബുദ്ധിയുമുള്ള, സ്ഥിരതാമസക്കാരനായ, തടസ്സമില്ലാത്ത പുരുഷന്.', 1]
+    ]],
+    ['🌙 നോമ്പും സകാത്തും', '#6D28D9', [
+      ['നോമ്പുള്ളപ്പോൾ ഉമിനീർ ഇറക്കിയാൽ?', 'മറ്റൊന്നും കലരാത്ത ശുദ്ധമായ സ്വന്തം ഉമിനീർ വായിൽ നിന്ന് ഇറക്കിയാൽ നോമ്പ് മുറിയില്ല.'],
+      ['നോമ്പുകാരന് ഉച്ചയ്ക്ക് ശേഷം മിസ്‌വാക്ക് ചെയ്യാമോ?', 'ചെയ്താൽ നോമ്പ് മുറിയില്ല, പക്ഷേ കറാഹത്താണ്.', 1],
+      ['ഫിത്വർ സകാത്ത് ആർക്കാണ് നിർബന്ധം?', 'പെരുന്നാൾ രാവിലും പകലിലും തനിക്കും ചെലവ് കൊടുക്കേണ്ടവർക്കും വേണ്ടത് കഴിച്ച് മിച്ചമുള്ളവന്.', 1]
+    ]],
+    ['😊 നല്ല മര്യാദകൾ', '#BE185D', [
+      ['ഭക്ഷണം എങ്ങനെ തുടങ്ങണം?', 'ബിസ്മി ചൊല്ലി വലതുകൈ കൊണ്ട് കഴിക്കുക.'],
+      ['തുമ്മിയാൽ എന്ത് പറയണം?', 'തുമ്മിയവൻ "അൽഹംദുലില്ലാഹ്" എന്നും കേട്ടവൻ "യർഹമുകല്ലാഹ്" എന്നും പറയുക.']
+    ]]
+  ];
+
+  const pages = { 'നിറമോ മണമോ': '90', 'മുസ്ഹഫ്': '77', 'നജസ് വീണാൽ': '59', 'മുസ്തഅ്മലായ': '56',
+    'ബിസ്മി ഓതണോ': '110', 'ഇമാമിന്റെ പിന്നിൽ': '110', 'പാടില്ലാത്ത സമയങ്ങൾ': '101 (ഭാഗികം)',
+    'ജുമുഅ ആർക്കാണ്': '200', 'ഫിത്വർ സകാത്ത്': '242 (ഭാഗികം)' };
+  const source = q => {
+    const key = Object.keys(pages).find(k => q.includes(k));
+    return key ? 'ഫത്ഹുൽ മുഈൻ പരിഭാഷ, പേജ് ' + pages[key] : 'പുസ്തകവുമായി ഒത്തുനോക്കിയിട്ടില്ല';
+  };
+
+  let done = [];
+  try { done = JSON.parse(localStorage.getItem('elf_learnt')) || []; } catch (e) {}
+
+  let page = document.getElementById('panel-masala');
+  if (!page) {
+    page = document.createElement('section');
+    page.id = 'panel-masala';
+    page.className = 'tab-panel';
+    document.querySelector('main').append(page);
+  }
+  const make = (tag, text, cls) => Object.assign(document.createElement(tag), { textContent: text || '', className: cls || '' });
+  page.append(make('h2', 'വിഷയം തിരിച്ചുള്ള പഠനം', 'text-xl font-extrabold pt-4'));
+
+  topics.forEach(([title, colour, items]) => {
+    const group = make('details', '', 'kfm-topic');
+    group.style.setProperty('--c', colour);
+    group.append(make('summary', title));
+    items.forEach(([q, a, adult]) => {
+      const card = make('details', '', 'kfm-q' + (adult ? ' kfm-a' : ''));
+      const label = make('label');
+      const box = make('input');
+      box.type = 'checkbox';
+      box.checked = done.includes(q);
+      box.onchange = () => {
+        done = box.checked ? [...done, q] : done.filter(x => x !== q);
+        try { localStorage.setItem('elf_learnt', JSON.stringify(done)); } catch (e) {}
+      };
+      label.append(box, 'പഠിച്ചു');
+      card.append(make('summary', q), make('p', a), make('small', source(q)), label);
+      group.append(card);
+    });
+    page.append(group);
+  });
+})();
+</script>
+  <!-- el-fiqh: najis note (p.90) + name fix. Paste just before </body>, BELOW everything else. -->
+<script>
+(function () {
+  const note = 'കഴുകാൻ പ്രയാസമായി നിറമോ മണമോ ഒന്നു മാത്രം ശേഷിച്ചാൽ വിരോധമില്ല. രുചി നീങ്ങണം; നിറവും മണവും ഒരുമിച്ച് ശേഷിക്കരുത് (പേജ് 90).';
+
+  // Purity lesson card
+  const card = [...document.querySelectorAll('#panel-purity p')].find(p => p.textContent.includes('നിറം, മണം, രുചി എന്നിവ പോകുന്നത്'));
+  if (card) card.append(' ' + note);
+
+  // Quiz explanation
+  const q = baseQuizQs.find(x => x.q.startsWith('സാധാരണ നജസ്'));
+  if (q) q.exp += ' ' + note;
+
+  // Old name still written by the quiz result
+  const next = window.nextQuizQ;
+  window.nextQuizQ = function () {
+    next();
+    const sub = document.getElementById('quiz-res-sub');
+    sub.textContent = sub.textContent.replace('കുഞ്ഞു ഫിഖ്ഹ്', 'el-fiqh.EC');
+  };
+})();
+</script>
 </body>
 </html>
