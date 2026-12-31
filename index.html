@@ -3559,6 +3559,27 @@ window.saveFileToSlot = async (key, file) => {
   });
 })();
 </script>
+  <!-- el-fiqh: najis note (p.90) + name fix. Paste just before </body>, BELOW everything else. -->
+<script>
+(function () {
+  const note = 'കഴുകാൻ പ്രയാസമായി നിറമോ മണമോ ഒന്നു മാത്രം ശേഷിച്ചാൽ വിരോധമില്ല. രുചി നീങ്ങണം; നിറവും മണവും ഒരുമിച്ച് ശേഷിക്കരുത് (പേജ് 90).';
+
+  // Purity lesson card
+  const card = [...document.querySelectorAll('#panel-purity p')].find(p => p.textContent.includes('നിറം, മണം, രുചി എന്നിവ പോകുന്നത്'));
+  if (card) card.append(' ' + note);
+
+  // Quiz explanation
+  const q = baseQuizQs.find(x => x.q.startsWith('സാധാരണ നജസ്'));
+  if (q) q.exp += ' ' + note;
+
+  // Old name still written by the quiz result
+  const next = window.nextQuizQ;
+  window.nextQuizQ = function () {
+    next();
+    const sub = document.getElementById('quiz-res-sub');
+    sub.textContent = sub.textContent.replace('കുഞ്ഞു ഫിഖ്ഹ്', 'el-fiqh.EC');
+  };
+})();
+</script>
 </body>
 </html>
-```
