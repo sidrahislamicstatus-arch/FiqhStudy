@@ -1184,6 +1184,244 @@ function stopAuto(kind) {
   if (st.auto) { clearInterval(st.auto); st.auto = null; const b = document.getElementById(`${kind}-auto-btn`); if (b) b.textContent = '🎬 ഓട്ടോ-പ്ലേ'; }
 }
 
+// ============================================================================
+// 8B. GITHUB DIRECT UPLOAD (Stores PAT only in admin browser localStorage)
+// ============================================================================
+const GH_CFG_KEY = 'elf_github_sync_cfg';
+const GH_DEFAULT_OWNER = 'sidrahislamicstatus-arch';
+const GH_DEFAULT_REPO = 'el-fiqh.EC';
+const GH_DEFAULT_BRANCH = 'main';
+const GH_MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
+const staticVideoAvailable = {};
+let firebaseUploadVideo = null;
+
+function loadGithubConfig() {
+  const defaults = { owner: GH_DEFAULT_OWNER, repo: GH_DEFAULT_REPO, branch: GH_DEFAULT_BRANCH, token: '' };
+  try {
+    const saved = JSON.parse(localStorage.getItem(GH_CFG_KEY) || '{}');
+    return {
+      owner: String(saved.owner || defaults.owner).trim(),
+      repo: String(saved.repo || defaults.repo).trim(),
+      branch: String(saved.branch || defaults.branch).trim() || 'main',
+      token: String(saved.token || '').trim()
+    };
+  } catch (e) {
+    return defaults;
+  }
+}
+
+function saveGithubConfig(cfg) {
+  try {
+    localStorage.setItem(GH_CFG_KEY, JSON.stringify(cfg));
+  } catch (e) {}
+}
+
+function hasGithubToken() {
+  return Boolean(loadGithubConfig().token);
+}
+
+function getVideoSlotMeta(key) {
+  const m = /^(boy|girl)_(.+)$/.exec(String(key || ''));
+  if (!m) return null;
+  const gender = m[1];
+  const stepId = m[2];
+  const item = [...wuduSteps, ...salahSteps].find(s => s.id === stepId);
+  if (!item) return null;
+  return { gender, item, path: `videos/${gender}/${item.file}` };
+}
+
+function setGithubUploadBanner(msg, tone = 'info') {
+  const el = document.getElementById('gh-upload-status');
+  if (!el) return;
+  if (!msg) {
+    el.classList.add('hidden');
+    el.textContent = '';
+    return;
+  }
+  const tones = {
+    info: 'bg-sky-50 border-sky-200 text-sky-900',
+    ok: 'bg-emerald-50 border-emerald-200 text-emerald-900',
+    err: 'bg-rose-50 border-rose-200 text-rose-800'
+  };
+  el.className = `px-5 py-2 border-b text-xs font-bold ${tones[tone] || tones.info}`;
+  el.textContent = msg;
+}
+
+function updateGithubStatusUI() {
+  const cfg = loadGithubConfig();
+  const dot = document.getElementById('gh-status-dot');
+  const txt = document.getElementById('gh-status-text');
+  const repoInput = document.getElementById('gh-repo-input');
+  const branchInput = document.getElementById('gh-branch-input');
+  const tokenInput = document.getElementById('gh-token-input');
+  if (repoInput && !repoInput.value) repoInput.value = `${cfg.owner}/${cfg.repo}`;
+  if (branchInput && !branchInput.value) branchInput.value = cfg.branch;
+  if (tokenInput && document.activeElement !== tokenInput) tokenInput.value = cfg.token;
+  if (dot) dot.className = `w-2 h-2 rounded-full ${cfg.token ? 'bg-emerald-400' : 'bg-slate-400'}`;
+  if (txt) {
+    txt.textContent = cfg.token
+      ? `🟢 GitHub കണക്റ്റഡ്: ${cfg.owner}/${cfg.repo} (${cfg.branch}) — അപ്‌ലോഡ് നേരിട്ട് ഫോൾഡറിൽ സേവ് ആകും.`
+      : '⚪ GitHub Token സെറ്റ് ചെയ്തിട്ടില്ല (ഫയലുകൾ താൽക്കാലികമായി മാത്രം സേവ് ആകും).';
+  }
+}
+
+function toggleGithubConfigPanel() {
+  const panel = document.getElementById('gh-config-panel');
+  if (!panel) return;
+  panel.classList.toggle('hidden');
+  updateGithubStatusUI();
+}
+
+function encodeGithubPath(path) {
+  return path.split('/').map(encodeURIComponent).join('/');
+}
+
+function githubErrorText(status, fallback) {
+  if (status === 401) return 'GitHub Token തെറ്റാണ് അല്ലെങ്കിൽ കാലാവധി കഴിഞ്ഞു (401).';
+  if (status === 403) return 'GitHub അനുമതിയില്ല (403). Token-ൽ Contents: Read and write നൽകുക.';
+  if (status === 404) return 'GitHub റെപ്പോ/ബ്രാഞ്ച് കണ്ടെത്തിയില്ല (404). പേരും Token അനുമതിയും പരിശോധിക്കുക.';
+  if (status === 422) return 'GitHub ഫയൽ സേവ് ചെയ്യാനായില്ല (422). ഫയൽ സൈസോ പേരോ പരിശോധിക്കുക.';
+  return fallback || `GitHub പിശക് (${status})`;
+}
+
+async function saveAndTestGithubConfig() {
+  const repoRaw = (document.getElementById('gh-repo-input')?.value || '').trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '').replace(/\/+$/, '');
+  const parts = repoRaw.split('/').filter(Boolean);
+  if (parts.length !== 2) return showToast('owner/repo എന്ന രൂപത്തിൽ നൽകുക (ഉദാ: sidrahislamicstatus-arch/el-fiqh.EC)');
+  const branch = (document.getElementById('gh-branch-input')?.value || '').trim() || 'main';
+  const token = (document.getElementById('gh-token-input')?.value || '').trim();
+  if (!token) return showToast('GitHub Token നൽകുക.');
+
+  const cfg = { owner: parts[0], repo: parts[1], branch, token };
+  setGithubUploadBanner('GitHub കണക്ഷൻ പരിശോധിക്കുന്നു...', 'info');
+  try {
+    const headers = { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' };
+    const repoRes = await fetch(`https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}`, { headers });
+    if (!repoRes.ok) throw new Error(githubErrorText(repoRes.status));
+    const repoData = await repoRes.json();
+    if (repoData.permissions && repoData.permissions.push === false) {
+      throw new Error('ഈ Token-ന് റെപ്പോയിലേക്ക് ഫയൽ സേവ് ചെയ്യാൻ (Contents: write) അനുമതിയില്ല.');
+    }
+    const brRes = await fetch(`https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/branches/${encodeURIComponent(cfg.branch)}`, { headers });
+    if (!brRes.ok) throw new Error(`'${cfg.branch}' ബ്രാഞ്ച് കണ്ടെത്തിയില്ല.`);
+
+    saveGithubConfig(cfg);
+    updateGithubStatusUI();
+    setGithubUploadBanner(`✅ GitHub കണക്റ്റ് ചെയ്തു! ഇനി അപ്‌ലോഡ് ചെയ്യുന്ന MP4/MP3 ഫയലുകൾ നേരിട്ട് ${cfg.owner}/${cfg.repo} (${cfg.branch}) ഫോൾഡറുകളിൽ സേവ് ആകും.`, 'ok');
+    showToast('GitHub കണക്റ്റ് ചെയ്തു! ✅');
+  } catch (e) {
+    setGithubUploadBanner(`❌ ${e.message || 'കണക്ഷൻ പരാജയപ്പെട്ടു.'}`, 'err');
+    showToast(e.message || 'GitHub കണക്ഷൻ പരാജയപ്പെട്ടു.');
+  }
+}
+
+function clearGithubConfig() {
+  try { localStorage.removeItem(GH_CFG_KEY); } catch (e) {}
+  const tokenInput = document.getElementById('gh-token-input');
+  if (tokenInput) tokenInput.value = '';
+  updateGithubStatusUI();
+  setGithubUploadBanner('GitHub Token ഈ ബ്രൗസറിൽ നിന്ന് നീക്കം ചെയ്തു.', 'info');
+  showToast('GitHub Token നീക്കം ചെയ്തു.');
+}
+
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = String(reader.result || '');
+      const idx = result.indexOf(',');
+      resolve(idx >= 0 ? result.slice(idx + 1) : result);
+    };
+    reader.onerror = () => reject(new Error('ഫയൽ വായിക്കാൻ കഴിഞ്ഞില്ല.'));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function githubGetFileSha(cfg, path) {
+  const url = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${encodeGithubPath(path)}?ref=${encodeURIComponent(cfg.branch)}`;
+  const res = await fetch(url, {
+    headers: { Authorization: `Bearer ${cfg.token}`, Accept: 'application/vnd.github+json' }
+  });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(githubErrorText(res.status));
+  const data = await res.json();
+  return data && data.sha ? data.sha : null;
+}
+
+async function githubPutFile(cfg, path, file, message, onProgress) {
+  if (file.size > GH_MAX_UPLOAD_BYTES) {
+    throw new Error('GitHub അപ്‌ലോഡിന് 25 MB-ൽ താഴെയുള്ള ഫയൽ തിരഞ്ഞെടുക്കൂ.');
+  }
+  const sha = await githubGetFileSha(cfg, path);
+  const content = await fileToBase64(file);
+  const url = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${encodeGithubPath(path)}`;
+  const body = JSON.stringify({ message, content, branch: cfg.branch, ...(sha ? { sha } : {}) });
+
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('PUT', url, true);
+    xhr.setRequestHeader('Authorization', `Bearer ${cfg.token}`);
+    xhr.setRequestHeader('Accept', 'application/vnd.github+json');
+    xhr.setRequestHeader('Content-Type', 'application/json');
+    if (xhr.upload && typeof onProgress === 'function') {
+      xhr.upload.onprogress = (ev) => {
+        if (ev.lengthComputable && ev.total > 0) {
+          onProgress(Math.min(99, Math.round((ev.loaded / ev.total) * 100)));
+        }
+      };
+    }
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        try { resolve(JSON.parse(xhr.responseText)); } catch (e) { resolve({}); }
+      } else {
+        let msg = '';
+        try { msg = JSON.parse(xhr.responseText).message || ''; } catch (e) {}
+        reject(new Error(githubErrorText(xhr.status, msg)));
+      }
+    };
+    xhr.onerror = () => reject(new Error('ഇന്റർനെറ്റ് പിശക് — GitHub-ലേക്ക് അപ്‌ലോഡ് ചെയ്യാനായില്ല.'));
+    xhr.send(body);
+  });
+}
+
+async function githubDeleteFile(cfg, path, message) {
+  const sha = await githubGetFileSha(cfg, path);
+  if (!sha) return false;
+  const url = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${encodeGithubPath(path)}`;
+  const res = await fetch(url, {
+    method: 'DELETE',
+    headers: {
+      Authorization: `Bearer ${cfg.token}`,
+      Accept: 'application/vnd.github+json',
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ message, sha, branch: cfg.branch })
+  });
+  if (!res.ok) throw new Error(githubErrorText(res.status));
+  return true;
+}
+
+async function probeStaticVideosForManager(kind, gender) {
+  if (typeof fetch !== 'function' || kind === 'audio') return;
+  const list = getList(kind);
+  let changed = false;
+  await Promise.all(list.map(async (item) => {
+    const key = getSlotKey(gender, item.id);
+    try {
+      const res = await fetch(`videos/${gender}/${item.file}`, { method: 'HEAD' });
+      const exists = Boolean(res && res.ok);
+      if (Boolean(staticVideoAvailable[key]) !== exists) {
+        staticVideoAvailable[key] = exists;
+        changed = true;
+      }
+    } catch (e) {}
+  }));
+  const mgrModal = document.getElementById('modal-manager');
+  if (changed && mgrModal && !mgrModal.classList.contains('hidden') && mgrKind === kind && mgrGender === gender) {
+    renderManagerList();
+  }
+}
+
 async function saveFileToSlotLocal(key, file) {
   await idbPutRecord({ key, mode: 'single', blob: file, type: file.type });
   localMedia[key] = { mode: 'single', url: URL.createObjectURL(file), type: file.type || 'video/mp4' };
@@ -1192,7 +1430,54 @@ async function saveFileToSlotLocal(key, file) {
   showToast('വീഡിയോ ഈ ഉപകരണത്തിൽ സേവ് ചെയ്തു! ✅');
 }
 
-window.saveFileToSlot = saveFileToSlotLocal;
+window.saveFileToSlot = async (key, file) => {
+  const cfg = loadGithubConfig();
+  if (cfg.token) {
+    const meta = getVideoSlotMeta(key);
+    const isMp4 = /\.mp4$/i.test(file.name) || file.type === 'video/mp4';
+    if (!meta) {
+      return saveFileToSlotLocal(key, file);
+    }
+    if (!isMp4) {
+      setGithubUploadBanner('⚠️ GitHub ഫോൾഡറിനായി .mp4 വീഡിയോ തിരഞ്ഞെടുക്കൂ. ഈ ഫയൽ ഈ ഉപകരണത്തിൽ മാത്രം സേവ് ചെയ്യുന്നു.', 'err');
+      showToast('GitHub-ൽ സേവ് ചെയ്യാൻ .mp4 ഫയൽ ഉപയോഗിക്കൂ.');
+      return saveFileToSlotLocal(key, file);
+    }
+    if (file.size > GH_MAX_UPLOAD_BYTES) {
+      const msg = 'GitHub അപ്‌ലോഡിന് 25 MB-ൽ താഴെയുള്ള MP4 ഫയൽ തിരഞ്ഞെടുക്കൂ.';
+      setGithubUploadBanner(`❌ ${msg}`, 'err');
+      return showToast(msg);
+    }
+    try {
+      setGithubUploadBanner(`⏳ GitHub-ലേക്ക് അപ്‌ലോഡ് ചെയ്യുന്നു: ${meta.path}...`, 'info');
+      showToast(`GitHub അപ്‌ലോഡ് തുടങ്ങുന്നു: ${meta.item.file}`);
+      await githubPutFile(cfg, meta.path, file, `Upload ${meta.path} via admin panel`, (pct) => {
+        setGithubUploadBanner(`⏳ GitHub അപ്‌ലോഡ് (${meta.path}): ${pct}%`, 'info');
+        showToast(`GitHub അപ്‌ലോഡ്: ${pct}%`);
+      });
+      if (cloudUrls[key]) {
+        delete cloudUrls[key];
+        await window.fbAdmin.saveConfig({ cloudUrls }).catch(() => {});
+      }
+      await idbPutRecord({ key, mode: 'single', blob: file, type: file.type || 'video/mp4' });
+      localMedia[key] = { mode: 'single', url: URL.createObjectURL(file), type: file.type || 'video/mp4' };
+      staticVideoAvailable[key] = true;
+      updateAdminCount(); renderMedia('wudu'); renderMedia('salah');
+      if (!document.getElementById('modal-manager').classList.contains('hidden')) renderManagerList();
+      setGithubUploadBanner(`✅ GitHub-ൽ സേവ് ചെയ്തു: ${meta.path} (1–2 മിനിറ്റിനുള്ളിൽ എല്ലാവർക്കും കാണാം).`, 'ok');
+      showToast('വീഡിയോ നേരിട്ട് GitHub ഫോൾഡറിൽ സേവ് ചെയ്തു! ✅');
+    } catch (e) {
+      setGithubUploadBanner(`❌ GitHub അപ്‌ലോഡ് പരാജയപ്പെട്ടു: ${e.message}`, 'err');
+      showToast(`GitHub അപ്‌ലോഡ് പരാജയപ്പെട്ടു: ${e.message}`);
+    }
+    return;
+  }
+
+  if (typeof firebaseUploadVideo === 'function') {
+    return firebaseUploadVideo(key, file);
+  }
+  return saveFileToSlotLocal(key, file);
+};
 
 function handleQuickUpload(e, kind) {
   const f = e.target.files[0];
@@ -1230,6 +1515,21 @@ async function saveQuickCloudUrl() {
 async function deleteSlotMedia(key) {
   await idbDelete(key); delete localMedia[key]; delete cloudUrls[key];
   await window.fbAdmin.saveConfig({ cloudUrls });
+  const cfg = loadGithubConfig();
+  const meta = getVideoSlotMeta(key);
+  if (cfg.token && meta && staticVideoAvailable[key]) {
+    if (confirm(`GitHub ഫോൾഡറിൽ നിന്നും (${meta.path}) ഈ വീഡിയോ ഡിലീറ്റ് ചെയ്യണോ?`)) {
+      try {
+        setGithubUploadBanner(`⏳ GitHub-ൽ നിന്ന് നീക്കം ചെയ്യുന്നു: ${meta.path}...`, 'info');
+        await githubDeleteFile(cfg, meta.path, `Delete ${meta.path} via admin panel`);
+        staticVideoAvailable[key] = false;
+        setGithubUploadBanner(`✅ GitHub-ൽ നിന്നും നീക്കം ചെയ്തു: ${meta.path}`, 'ok');
+      } catch (e) {
+        setGithubUploadBanner(`❌ GitHub ഡിലീറ്റ് പരാജയപ്പെട്ടു: ${e.message}`, 'err');
+        showToast(e.message);
+      }
+    }
+  }
   updateAdminCount(); renderMedia('wudu'); renderMedia('salah');
   if (!document.getElementById('modal-manager').classList.contains('hidden')) renderManagerList();
   showToast('നീക്കം ചെയ്തു.');
@@ -1243,9 +1543,27 @@ function openPromptModal(kind) {
   openModal('modal-prompt');
 }
 
-function openVideoManager() { if (!isAdmin) return openModal('modal-login'); renderManagerTabs(); renderManagerList(); openModal('modal-manager'); }
-function setMgrKind(k) { mgrKind = k; renderManagerTabs(); renderManagerList(); }
-function setMgrGender(g) { mgrGender = g; renderManagerTabs(); renderManagerList(); }
+function openVideoManager() {
+  if (!isAdmin) return openModal('modal-login');
+  updateGithubStatusUI();
+  renderManagerTabs();
+  renderManagerList();
+  openModal('modal-manager');
+  probeStaticVideosForManager(mgrKind, mgrGender);
+}
+function setMgrKind(k) {
+  mgrKind = k;
+  renderManagerTabs();
+  renderManagerList();
+  if (k === 'audio') probeStaticAudios();
+  else probeStaticVideosForManager(k, mgrGender);
+}
+function setMgrGender(g) {
+  mgrGender = g;
+  renderManagerTabs();
+  renderManagerList();
+  probeStaticVideosForManager(mgrKind, g);
+}
 function renderManagerTabs() {
   ['salah', 'wudu', 'audio'].forEach(k => {
     document.getElementById(`mgr-tab-${k}`).className = `px-3 py-1.5 rounded-lg text-xs font-bold transition ${mgrKind === k ? 'bg-slate-900 text-white' : 'text-slate-600'}`;
@@ -1263,7 +1581,7 @@ function renderManagerList() {
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <span class="font-extrabold text-sm text-slate-900">${info.label}</span>
-            <p class="text-[11px] text-slate-500 font-mono">${getStaticAudioPath(key)}${staticAudioAvailable[key] ? ' <span class="ml-1 font-sans font-bold text-emerald-700">✅ ഫോൾഡറിൽ ഉണ്ട്</span>' : ''}</p>
+            <p class="text-[11px] text-slate-500 font-mono">${getStaticAudioPath(key)}${staticAudioAvailable[key] ? ' <span class="ml-1 font-sans font-bold text-emerald-700">✅ GitHub-ൽ ഉണ്ട്</span>' : ''}</p>
           </div>
           <label class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-800 cursor-pointer">
             <input type="checkbox" ${ustadAudioVerified[key] ? 'checked' : ''} onchange="toggleAudioVerified('${key}', this.checked)" class="rounded" />
@@ -1284,16 +1602,21 @@ function renderManagerList() {
 
   box.innerHTML = getList(mgrKind).map(item => {
     const key = getSlotKey(mgrGender, item.id);
+    const badge = staticVideoAvailable[key]
+      ? ' <span class="ml-1 font-sans font-bold text-emerald-700">✅ GitHub-ൽ ഉണ്ട്</span>'
+      : (cloudUrls[key]
+        ? ' <span class="ml-1 font-sans font-bold text-sky-700">☁️ ക്ലൗഡ്</span>'
+        : (localMedia[key] ? ' <span class="ml-1 font-sans font-bold text-amber-700">📱 ലോക്കൽ മാത്രം</span>' : ''));
     return `
       <div class="p-4 rounded-2xl border border-slate-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <p class="font-extrabold text-sm text-slate-900">${item.title}</p>
-          <p class="text-[11px] text-slate-500 font-mono">videos/${mgrGender}/${item.file}</p>
+          <p class="text-[11px] text-slate-500 font-mono">videos/${mgrGender}/${item.file}${badge}</p>
         </div>
         <div class="flex flex-wrap gap-2">
           <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-bold text-xs">
             📤 വീഡിയോ
-            <input type="file" accept="video/mp4,video/webm,image/gif" class="hidden" onchange="if(this.files[0]) window.saveFileToSlot('${key}', this.files[0])" />
+            <input type="file" accept="video/mp4,video/webm,image/gif" class="hidden" onchange="if(this.files[0]) window.saveFileToSlot('${key}', this.files[0]); this.value='';" />
           </label>
           <button onclick="openTwoFrameModal('${mgrKind}', '${key}', '${item.title}')" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white font-bold text-xs">🖼️ 2-ഫ്രെയിം</button>
           <button onclick="deleteSlotMedia('${key}')" class="px-3 py-1.5 rounded-xl bg-rose-100 text-rose-700 font-bold text-xs">🗑️</button>
@@ -1303,11 +1626,51 @@ function renderManagerList() {
 }
 
 async function uploadUstadAudio(e, key) {
-  const f = e.target.files[0]; if (!f) return;
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+
+  const cfg = loadGithubConfig();
+  const audioPath = getStaticAudioPath(key);
+  if (cfg.token) {
+    const isMp3 = /\.mp3$/i.test(f.name) || f.type === 'audio/mpeg';
+    if (!isMp3) {
+      setGithubUploadBanner('⚠️ GitHub ഫോൾഡറിനായി .mp3 ഓഡിയോ തിരഞ്ഞെടുക്കൂ. ഈ ഫയൽ ഈ ഉപകരണത്തിൽ മാത്രം സേവ് ചെയ്യുന്നു.', 'err');
+      showToast('GitHub-ൽ സേവ് ചെയ്യാൻ .mp3 ഫയൽ ഉപയോഗിക്കൂ.');
+    } else if (f.size > GH_MAX_UPLOAD_BYTES) {
+      const msg = 'GitHub അപ്‌ലോഡിന് 25 MB-ൽ താഴെയുള്ള MP3 ഫയൽ തിരഞ്ഞെടുക്കൂ.';
+      setGithubUploadBanner(`❌ ${msg}`, 'err');
+      return showToast(msg);
+    } else {
+      try {
+        setGithubUploadBanner(`⏳ GitHub-ലേക്ക് അപ്‌ലോഡ് ചെയ്യുന്നു: ${audioPath}...`, 'info');
+        showToast(`GitHub അപ്‌ലോഡ് തുടങ്ങുന്നു: ${audioPath}`);
+        await githubPutFile(cfg, audioPath, f, `Upload ${audioPath} via admin panel`, (pct) => {
+          setGithubUploadBanner(`⏳ GitHub അപ്‌ലോഡ് (${audioPath}): ${pct}%`, 'info');
+        });
+        if (ustadAudioUrls[key]) {
+          delete ustadAudioUrls[key];
+          await window.fbAdmin.saveConfig({ ustadAudioUrls }).catch(() => {});
+        }
+        await idbPutRecord({ key, mode: 'audio', blob: f });
+        localAudioBlobs[key] = URL.createObjectURL(f);
+        staticAudioAvailable[key] = true;
+        hydrateAudioWidgets();
+        if (!document.getElementById('modal-manager').classList.contains('hidden')) renderManagerList();
+        setGithubUploadBanner(`✅ GitHub-ൽ സേവ് ചെയ്തു: ${audioPath} (1–2 മിനിറ്റിനുള്ളിൽ എല്ലാവർക്കും കേൾക്കാം).`, 'ok');
+        return showToast('ഓഡിയോ നേരിട്ട് GitHub ഫോൾഡറിൽ സേവ് ചെയ്തു! ✅');
+      } catch (err) {
+        setGithubUploadBanner(`❌ GitHub അപ്‌ലോഡ് പരാജയപ്പെട്ടു: ${err.message}`, 'err');
+        return showToast(`GitHub അപ്‌ലോഡ് പരാജയപ്പെട്ടു: ${err.message}`);
+      }
+    }
+  }
+
   await idbPutRecord({ key, mode: 'audio', blob: f });
   localAudioBlobs[key] = URL.createObjectURL(f);
-  hydrateAudioWidgets(); renderMedia('salah');
-  showToast('ഓഡിയോ അപ്‌ലോഡ് ചെയ്തു! 🎙️');
+  hydrateAudioWidgets();
+  if (!document.getElementById('modal-manager').classList.contains('hidden')) renderManagerList();
+  showToast(cfg.token ? 'ഓഡിയോ ഈ ഉപകരണത്തിൽ സേവ് ചെയ്തു.' : 'ഓഡിയോ ഈ ഉപകരണത്തിൽ സേവ് ചെയ്തു. GitHub-ൽ സേവ് ചെയ്യാൻ ⚙️ GitHub സേവ് സെറ്റ് ചെയ്യൂ.');
 }
 async function saveUstadAudioUrl(key) {
   const val = document.getElementById(`aud-url-${key}`).value.trim();
@@ -2182,8 +2545,8 @@ async function initFirebaseModules() {
     };
     FsMod.onSnapshot(col('el_fiqh_answers'), s => window.elfAnswers(s.docs.map(d => d.data())), () => {});
 
-    // Direct video upload to Firebase Storage (with clear fallback notice)
-    window.saveFileToSlot = async (key, file) => {
+    // Direct video upload to Firebase Storage (used when GitHub Token is not set)
+    firebaseUploadVideo = async (key, file) => {
       if (file.size > 50 * 1024 * 1024) return showToast('50 MB-ൽ താഴെയുള്ള ഫയൽ തിരഞ്ഞെടുക്കൂ');
       try {
         const target = StorageMod.ref(storage, `el-fiqh/${key}/${Date.now()}_${file.name}`);

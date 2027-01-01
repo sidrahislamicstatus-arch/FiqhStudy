@@ -904,7 +904,35 @@
             <button onclick="setMgrGender('girl')" id="mgr-gen-girl" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">👧 പെൺകുട്ടി</button>
           </div>
         </div>
+        <button type="button" onclick="toggleGithubConfigPanel()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition flex items-center gap-1.5">
+          <span>⚙️ GitHub സേവ്</span>
+          <span id="gh-status-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+        </button>
       </div>
+      <div id="gh-config-panel" class="hidden px-5 py-3.5 bg-emerald-50/70 border-b border-emerald-200 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <p id="gh-status-text" class="text-xs font-bold text-slate-700">⚪ GitHub Token സെറ്റ് ചെയ്തിട്ടില്ല (ഫയലുകൾ താൽക്കാലികമായി മാത്രം സേവ് ആകും).</p>
+          <span class="text-[11px] text-slate-500">MP4 / MP3 • പരമാവധി 25 MB</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <input id="gh-repo-input" type="text" placeholder="owner/repo (ഉദാ: sidrahislamicstatus-arch/el-fiqh.EC)"
+            class="sm:col-span-2 px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-mono" />
+          <input id="gh-branch-input" type="text" placeholder="main"
+            class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-mono" />
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <input id="gh-token-input" type="password" autocomplete="off" placeholder="GitHub Token (github_pat_...)"
+            class="flex-1 min-w-[200px] px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-mono" />
+          <button type="button" onclick="saveAndTestGithubConfig()" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition">സേവ് &amp; ടെസ്റ്റ്</button>
+          <button type="button" onclick="clearGithubConfig()" class="px-3 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold text-xs transition">നീക്കം ചെയ്യുക</button>
+        </div>
+        <p class="text-[11px] text-slate-600 leading-relaxed">
+          🔒 സുരക്ഷയ്ക്കായി Token നിങ്ങളുടെ ഈ ബ്രൗസറിൽ മാത്രമേ സൂക്ഷിക്കൂ (കോഡിൽ സേവ് ആകില്ല).
+          GitHub → <strong>Settings → Developer settings → Personal access tokens → Fine-grained tokens</strong> വഴി
+          <code>el-fiqh.EC</code> റെപ്പോയ്ക്ക് മാത്രം <strong>Contents: Read and write</strong> അനുമതി നൽകി Token ഉണ്ടാക്കാം.
+        </p>
+      </div>
+      <div id="gh-upload-status" class="hidden px-5 py-2 bg-sky-50 border-b border-sky-200 text-xs font-bold text-sky-900"></div>
       <div id="mgr-slots-list" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
     </div>
   </div>
