@@ -820,12 +820,24 @@
 
   <!-- 1. Profile, 3 Age Levels & Mascot Onboarding Modal -->
   <div id="modal-profile" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-200 space-y-5 fade-up">
-      <div class="flex items-center justify-between">
-        <h3 class="text-xl font-extrabold text-slate-900">🌟 സ്വാഗതം! പ്രൊഫൈൽ ക്രമീകരിക്കൂ</h3>
-        <button onclick="closeModal('modal-profile')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+    <div class="bg-white rounded-3xl max-w-md w-full max-h-[92vh] overflow-y-auto p-6 sm:p-7 shadow-2xl border border-slate-200 space-y-5 fade-up">
+      <div class="flex items-center justify-between gap-2">
+        <h3 id="profile-modal-title" class="text-xl font-extrabold text-slate-900">🌟 സ്വാഗതം! പ്രൊഫൈൽ ക്രമീകരിക്കൂ</h3>
+        <button id="profile-close-btn" onclick="closeModal('modal-profile')" class="w-8 h-8 shrink-0 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
       </div>
       <div class="space-y-4">
+        <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-2.5">
+          <label for="profile-age-input" class="block text-xs font-extrabold text-emerald-900">🎂 നിങ്ങളുടെ വയസ്സ് എത്രയാണ്?</label>
+          <input id="profile-age-input" type="number" min="3" max="120" inputmode="numeric" placeholder="വയസ്സ് ടൈപ്പ് ചെയ്യൂ (ഉദാ: 7, 12, 18)"
+            oninput="onModalAgeNumberInput(this.value)"
+            class="w-full px-4 py-2.5 rounded-xl border-2 border-emerald-200 bg-white focus:border-emerald-600 focus:outline-none text-sm font-bold" />
+          <p id="m-age-preview" class="text-[11px] font-bold text-emerald-800">വയസ്സ് നൽകിയാൽ അതിന് അനുയോജ്യമായ പഠനരീതി സ്വയം തിരഞ്ഞെടുക്കപ്പെടും.</p>
+          <div class="grid grid-cols-2 gap-2 pt-0.5">
+            <button type="button" onclick="selectModalAge('little')" id="m-age-little" class="p-3 rounded-2xl border-2 text-xs font-bold transition">🐣 9 വയസ്സിന് താഴെ</button>
+            <button type="button" onclick="selectModalAge('big')" id="m-age-big" class="p-3 rounded-2xl border-2 text-xs font-bold transition">📚 9–15 വയസ്സ്</button>
+            <button type="button" onclick="selectModalAge('teen')" id="m-age-teen" class="col-span-2 p-3 rounded-2xl border-2 text-xs font-bold transition">🎓 15 വയസ്സിന് മുകളിൽ (സമ്പൂർണ്ണ സിലബസ്)</button>
+          </div>
+        </div>
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1.5">നിങ്ങളുടെ പേര് എഴുതൂ:</label>
           <input id="profile-name-input" type="text" placeholder="ഉദാ: അഹ്മദ് / ആയിഷ"
@@ -834,14 +846,6 @@
         <div id="mascot-picker-wrap">
           <label class="block text-xs font-bold text-slate-700 mb-2">പഠനക്കൂട്ടുകാരനെ (Mascot) തിരഞ്ഞെടുക്കൂ:</label>
           <div class="grid grid-cols-3 gap-2.5" id="mascot-picker"></div>
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-2">നിങ്ങളുടെ പ്രായവിഭാഗം:</label>
-          <div class="grid grid-cols-2 gap-2.5">
-            <button type="button" onclick="selectModalAge('little')" id="m-age-little" class="p-3 rounded-2xl border-2 text-xs font-bold transition">🐣 9 വയസ്സിന് താഴെ</button>
-            <button type="button" onclick="selectModalAge('big')" id="m-age-big" class="p-3 rounded-2xl border-2 text-xs font-bold transition">📚 9–15 വയസ്സ്</button>
-            <button type="button" onclick="selectModalAge('teen')" id="m-age-teen" class="col-span-2 p-3 rounded-2xl border-2 text-xs font-bold transition">🎓 15 വയസ്സിന് മുകളിൽ (സമ്പൂർണ്ണ സിലബസ്)</button>
-          </div>
         </div>
         <button onclick="saveProfileModal()" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-sm transition">
           പഠനം തുടങ്ങാം! 🚀

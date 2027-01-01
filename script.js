@@ -45,6 +45,8 @@ const PROFILE_KEY = 'kf_child_profile_v2';
 let profile = {
   name: '',
   mascot: 'cat',        // 'cat' | 'boy' | 'girl'
+  age: null,            // exact age in years (optional)
+  ageConfirmed: false,  // true once user confirms age or tier
   ageLevel: 'little',   // 'little' (<9) | 'big' (9-15 or 15+)
   teen: false,          // true = 15+ (Level 3)
   stars: 0,
@@ -116,14 +118,45 @@ const mascotNames = { cat: 'മിന്നു പൂച്ച', boy: 'അഹ്
 let modalMascot = profile.mascot;
 let modalAge = profile.ageLevel;
 let modalTeen = Boolean(profile.teen);
+let modalAgeValue = Number(profile.age) > 0 ? Number(profile.age) : null;
+let modalAgeConfirmed = Boolean(profile.ageConfirmed || profile.onboarded);
+let profileRequireAge = false;
 
-function openProfileModal() {
+function ageToTierChoice(ageNum) {
+  if (ageNum < 9) return 'little';
+  if (ageNum <= 15) return 'big';
+  return 'teen';
+}
+
+function tierChoiceLabel(choice) {
+  if (choice === 'little') return '→ തലം 1: 9 വയസ്സിന് താഴെയുള്ളവർക്കുള്ള ലളിതമായ പഠനരീതി';
+  if (choice === 'big') return '→ തലം 2: 9–15 വയസ്സുകാർക്കുള്ള പഠനരീതി & സിലബസ്';
+  return '→ തലം 3: 15 വയസ്സിന് മുകളിലുള്ളവർക്കുള്ള സമ്പൂർണ്ണ ശാഫിഈ സിലബസ്';
+}
+
+function openProfileModal(opts = {}) {
+  profileRequireAge = Boolean(opts && opts.requireAge);
   modalMascot = profile.mascot;
   modalAge = profile.ageLevel;
   modalTeen = Boolean(profile.teen);
+  modalAgeValue = Number(profile.age) > 0 ? Number(profile.age) : null;
+  modalAgeConfirmed = profileRequireAge ? Boolean(profile.ageConfirmed) : true;
+
+  const titleEl = document.getElementById('profile-modal-title');
+  if (titleEl) {
+    titleEl.textContent = profileRequireAge
+      ? '🎂 സ്വാഗതം! ആദ്യം നിങ്ങളുടെ വയസ്സ് പറയൂ'
+      : '🌟 സ്വാഗതം! പ്രൊഫൈൽ ക്രമീകരിക്കൂ';
+  }
+  const closeBtn = document.getElementById('profile-close-btn');
+  if (closeBtn) closeBtn.classList.toggle('hidden', profileRequireAge && !modalAgeConfirmed);
+
+  const ageInput = document.getElementById('profile-age-input');
+  if (ageInput) ageInput.value = modalAgeValue || '';
   document.getElementById('profile-name-input').value = profile.name || '';
   renderProfileModalChoices();
   openModal('modal-profile');
+  if (profileRequireAge && ageInput) setTimeout(() => ageInput.focus(), 100);
 }
 
 function renderProfileModalChoices() {
@@ -136,15 +169,36 @@ function renderProfileModalChoices() {
   `).join('');
 
   const cls = on => 'p-3 rounded-2xl border-2 text-xs font-bold transition ' +
-    (on ? 'border-emerald-500 bg-emerald-50 text-emerald-900' : 'border-slate-200 text-slate-600');
+    (on ? 'border-emerald-500 bg-emerald-50 text-emerald-900' : 'border-slate-200 bg-white text-slate-600');
 
-  document.getElementById('m-age-little').className = cls(!modalTeen && modalAge === 'little');
-  document.getElementById('m-age-big').className = cls(!modalTeen && modalAge === 'big');
-  document.getElementById('m-age-teen').className = 'col-span-2 ' + cls(modalTeen);
-  document.getElementById('mascot-picker-wrap').classList.toggle('elf-hide', modalTeen);
+  const showSelection = !profileRequireAge || modalAgeConfirmed;
+  document.getElementById('m-age-little').className = cls(showSelection && !modalTeen && modalAge === 'little');
+  document.getElementById('m-age-big').className = cls(showSelection && !modalTeen && modalAge === 'big');
+  document.getElementById('m-age-teen').className = 'col-span-2 ' + cls(showSelection && modalTeen);
+  document.getElementById('mascot-picker-wrap').classList.toggle('elf-hide', showSelection && modalTeen);
+
+  const preview = document.getElementById('m-age-preview');
+  if (preview) {
+    const choice = modalTeen ? 'teen' : modalAge;
+    preview.textContent = showSelection
+      ? `${modalAgeValue ? `${modalAgeValue} വയസ്സ് ` : ''}${tierChoiceLabel(choice)}`
+      : 'വയസ്സ് ടൈപ്പ് ചെയ്യുകയോ താഴെ നിന്ന് പ്രായവിഭാഗം തിരഞ്ഞെടുക്കുകയോ ചെയ്യൂ.';
+  }
 }
 
-function selectModalAge(a) {
+function onModalAgeNumberInput(raw) {
+  const n = parseInt(raw, 10);
+  if (!Number.isFinite(n) || n < 3 || n > 120) {
+    modalAgeValue = null;
+    if (profileRequireAge && !raw) modalAgeConfirmed = false;
+    renderProfileModalChoices();
+    return;
+  }
+  modalAgeValue = n;
+  selectModalAge(ageToTierChoice(n), true);
+}
+
+function selectModalAge(a, fromNumber = false) {
   if (a === 'teen') {
     modalTeen = true;
     modalAge = 'big';
@@ -152,19 +206,50 @@ function selectModalAge(a) {
     modalTeen = false;
     modalAge = a;
   }
+  if (!fromNumber) {
+    if (modalAgeValue && ageToTierChoice(modalAgeValue) !== a) {
+      modalAgeValue = null;
+      const ageInput = document.getElementById('profile-age-input');
+      if (ageInput) ageInput.value = '';
+    }
+  }
+  modalAgeConfirmed = true;
   renderProfileModalChoices();
 }
 
 function saveProfileModal() {
+  const rawAge = (document.getElementById('profile-age-input')?.value || '').trim();
+  if (rawAge) {
+    const parsed = parseInt(rawAge, 10);
+    if (!Number.isFinite(parsed) || parsed < 3 || parsed > 120) {
+      return showToast('3 മുതൽ 120 വരെയുള്ള ശരിയായ വയസ്സ് നൽകുക.');
+    }
+    modalAgeValue = parsed;
+    const mapped = ageToTierChoice(parsed);
+    modalTeen = mapped === 'teen';
+    modalAge = mapped === 'little' ? 'little' : 'big';
+    modalAgeConfirmed = true;
+  }
+  if (profileRequireAge && !modalAgeConfirmed) {
+    return showToast('ആദ്യം നിങ്ങളുടെ വയസ്സ് നൽകുകയോ പ്രായവിഭാഗം തിരഞ്ഞെടുക്കുകയോ ചെയ്യൂ! 🎂');
+  }
+
   profile.name = document.getElementById('profile-name-input').value.trim();
   profile.mascot = modalMascot;
+  profile.age = modalAgeValue;
+  profile.ageConfirmed = true;
   profile.ageLevel = modalAge;
   profile.teen = modalTeen;
   profile.onboarded = true;
+  profileRequireAge = false;
   saveProfile();
   closeModal('modal-profile');
   applyProfileUI();
   restartQuiz();
+  if (typeof renderMedia === 'function') {
+    renderMedia('wudu');
+    renderMedia('salah');
+  }
   if (profile.ageLevel === 'little' && activeTab === 'advanced') switchTab('home');
   playChime('cheer');
   showToast(`സ്വാഗതം ${profile.name || 'കൂട്ടുകാരാ'}! 🌟`);
@@ -173,6 +258,8 @@ function saveProfileModal() {
 function setAgeLevel(lvl) {
   profile.ageLevel = lvl;
   profile.teen = false;
+  profile.ageConfirmed = true;
+  if (profile.age && ageToTierChoice(profile.age) !== lvl) profile.age = null;
   saveProfile();
   applyProfileUI();
   if (lvl === 'little' && activeTab === 'advanced') switchTab('home');
@@ -187,6 +274,7 @@ function applyProfileUI() {
     2: '📚 തലം 2: 9–15 വയസ്സ്',
     3: '🎓 തലം 3: 15 വയസ്സിന് മുകളിൽ (സമ്പൂർണ്ണ സിലബസ്)'
   };
+  const ageSuffix = Number(profile.age) > 0 ? ` • ${profile.age} വയസ്സ്` : '';
 
   document.body.classList.toggle('elf-teen', tier === 3);
   document.body.classList.toggle('elf-little', tier === 1);
@@ -195,7 +283,7 @@ function applyProfileUI() {
   document.getElementById('header-stars').textContent = profile.stars;
   document.getElementById('header-mascot-mini').innerHTML = getMascotSVG(profile.mascot, 'w-6 h-6');
   document.getElementById('home-mascot-svg').innerHTML = getMascotSVG(profile.mascot);
-  document.getElementById('home-level-badge').textContent = tierLabels[tier];
+  document.getElementById('home-level-badge').textContent = tierLabels[tier] + ageSuffix;
   document.getElementById('cert-name-display').textContent = profile.name || 'പ്രിയ കൂട്ടുകാരൻ';
   document.getElementById('cert-mascot-svg').innerHTML = getMascotSVG(profile.mascot);
 
@@ -2635,12 +2723,17 @@ async function initFirebaseModules() {
             cloud.badges = [...new Map([...(cloud.badges || []), ...profile.badges].map(b => [b.name, b])).values()];
           }
           Object.assign(profile, cloud);
+          if (cloud.ageLevel && cloud.onboarded && cloud.ageConfirmed === undefined) {
+            profile.ageConfirmed = true;
+          }
         } else if (profile.uid && !same) {
-          Object.assign(profile, { name: '', stars: 0, completedLessons: [], badges: [], deedDoneDate: '' });
+          Object.assign(profile, { name: '', age: null, ageConfirmed: false, ageLevel: 'little', teen: false, stars: 0, completedLessons: [], badges: [], deedDoneDate: '' });
         }
         if (!cloud && !profile.name && user.displayName) {
           profile.name = user.displayName;
         }
+        const needsAgePrompt = isNew || !profile.ageConfirmed;
+        isNew = false;
         profile.uid = user.uid;
         profile.onboarded = true;
         ready = true;
@@ -2648,8 +2741,11 @@ async function initFirebaseModules() {
         closeModal('modal-profile');
         overlay.style.display = 'none';
         applyProfileUI();
+        if (getUserTier() === 1 && activeTab === 'advanced') switchTab('home');
         restartQuiz();
-        if (isNew) { isNew = false; openProfileModal(); }
+        if (needsAgePrompt) {
+          openProfileModal({ requireAge: !profile.ageConfirmed });
+        }
       } catch (e) {
         showToast('പഴയ പുരോഗതി എടുക്കാൻ പറ്റിയില്ല. വീണ്ടും ശ്രമിക്കൂ.');
       }
@@ -2800,7 +2896,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   prepareQuiz();
   initFirebaseModules();
   probeStaticAudios();
-  if (!profile.onboarded) openProfileModal();
+  if (!profile.onboarded) openProfileModal({ requireAge: !profile.ageConfirmed });
 });
 // ============================================================================
 // 15. PIN RECOVERY SYSTEM (Auto-Backup + Admin One-Time Recovery Code)
@@ -2857,6 +2953,8 @@ window.addEventListener('DOMContentLoaded', async () => {
         username: uname,
         name: profile.name || '',
         mascot: profile.mascot || 'cat',
+        age: Number(profile.age) > 0 ? Number(profile.age) : null,
+        ageConfirmed: Boolean(profile.ageConfirmed),
         ageLevel: profile.ageLevel || 'little',
         teen: Boolean(profile.teen),
         stars: Number(profile.stars) || 0,
