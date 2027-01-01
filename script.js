@@ -2496,7 +2496,46 @@ window.elf = {
 };
 
 let openChildLoginHandler = () => showToast('അക്കൗണ്ട് സൗകര്യം ലോഡ് ആകുന്നു...');
-function openChildLogin() { openChildLoginHandler(); }
+let childGoogleSignInHandler = () => showToast('Google ലോഗിൻ ലോഡ് ആകുന്നു...');
+let childPasswordResetHandler = () => showToast('പാസ്‌വേഡ് റീസെറ്റ് സൗകര്യം ലോഡ് ആകുന്നു...');
+let childLoginTab = 'email';
+
+function showChildAuthMsg(msg, tone = 'info') {
+  const el = document.getElementById('kf-auth-msg');
+  if (!el) return;
+  if (!msg) {
+    el.className = 'kf-auth-msg hidden';
+    el.textContent = '';
+    return;
+  }
+  el.className = `kf-auth-msg ${tone === 'ok' ? 'ok' : (tone === 'err' ? 'err' : '')}`.trim();
+  el.textContent = msg;
+}
+
+function setChildLoginTab(tab) {
+  childLoginTab = tab === 'legacy' ? 'legacy' : 'email';
+  const isEmail = childLoginTab === 'email';
+  document.getElementById('kf-tab-email')?.classList.toggle('active', isEmail);
+  document.getElementById('kf-tab-legacy')?.classList.toggle('active', !isEmail);
+  document.getElementById('kf-email-fields')?.classList.toggle('hidden', !isEmail);
+  document.getElementById('kf-legacy-fields')?.classList.toggle('hidden', isEmail);
+  ['kf-email-input', 'kf-pass-input'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.disabled = !isEmail; el.required = isEmail; }
+  });
+  ['kf-user-input', 'kf-pin-input'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.disabled = isEmail; el.required = !isEmail; }
+  });
+  showChildAuthMsg('');
+}
+
+function openChildLogin() {
+  showChildAuthMsg('');
+  openChildLoginHandler();
+}
+function signInChildWithGoogle() { childGoogleSignInHandler(); }
+function sendChildPasswordReset() { childPasswordResetHandler(); }
 
 async function initFirebaseModules() {
   const base = 'https://www.gstatic.com/firebasejs/11.6.1/';
@@ -2599,11 +2638,15 @@ async function initFirebaseModules() {
         } else if (profile.uid && !same) {
           Object.assign(profile, { name: '', stars: 0, completedLessons: [], badges: [], deedDoneDate: '' });
         }
+        if (!cloud && !profile.name && user.displayName) {
+          profile.name = user.displayName;
+        }
         profile.uid = user.uid;
         profile.onboarded = true;
         ready = true;
         saveProfile();
         closeModal('modal-profile');
+        overlay.style.display = 'none';
         applyProfileUI();
         restartQuiz();
         if (isNew) { isNew = false; openProfileModal(); }
@@ -2612,8 +2655,20 @@ async function initFirebaseModules() {
       }
     });
 
+    AuthMod.getRedirectResult(childAuth).catch(e => {
+      if (e && e.code) {
+        showChildAuthMsg(e.code === 'auth/unauthorized-domain'
+          ? 'Firebase Console → Authentication → Settings → Authorized domains-ൽ ഈ സൈറ്റിന്റെ ഡൊമെയ്ൻ ചേർക്കൂ.'
+          : 'Google ലോഗിൻ പൂർത്തിയാക്കാൻ പറ്റിയില്ല. വീണ്ടും ശ്രമിക്കൂ.', 'err');
+      }
+    });
+
     openChildLoginHandler = async () => {
-      if (!childAuth.currentUser) { overlay.style.display = 'flex'; return; }
+      if (!childAuth.currentUser) {
+        setChildLoginTab('email');
+        overlay.style.display = 'flex';
+        return;
+      }
       if (!confirm('ലോഗ് ഔട്ട് ചെയ്യണോ?')) return;
       if (ready) await upload();
       await AuthMod.signOut(childAuth);
@@ -2621,20 +2676,103 @@ async function initFirebaseModules() {
       location.reload();
     };
 
+    childGoogleSignInHandler = async () => {
+      const btn = document.getElementById('kf-google-btn');
+      if (btn) btn.disabled = true;
+      showChildAuthMsg('Google അക്കൗണ്ടുമായി ബന്ധിപ്പിക്കുന്നു...', 'info');
+      const provider = new AuthMod.GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+      try {
+        await AuthMod.signInWithPopup(childAuth, provider);
+        showChildAuthMsg('');
+        overlay.style.display = 'none';
+        showToast('Google വഴി ലോഗിൻ ചെയ്തു! ✅');
+      } catch (e) {
+        if (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment') {
+          try {
+            await AuthMod.signInWithRedirect(childAuth, provider);
+            return;
+          } catch (re) {
+            showChildAuthMsg('Google ലോഗിൻ തുറക്കാൻ പറ്റിയില്ല. ഇമെയിൽ ലോഗിൻ ഉപയോഗിക്കൂ.', 'err');
+          }
+        } else if (e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request') {
+          showChildAuthMsg('');
+        } else if (e.code === 'auth/operation-not-allowed') {
+          showChildAuthMsg('Firebase Console → Authentication → Sign-in method-ൽ Google ഓൺ ആക്കിയിട്ടില്ല.', 'err');
+        } else if (e.code === 'auth/unauthorized-domain') {
+          showChildAuthMsg('Firebase Console → Authentication → Settings → Authorized domains-ൽ sidrahislamicstatus-arch.github.io ചേർക്കൂ.', 'err');
+        } else {
+          showChildAuthMsg('Google ലോഗിൻ ആയില്ല. വീണ്ടും ശ്രമിക്കൂ.', 'err');
+        }
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    };
+
+    childPasswordResetHandler = async () => {
+      const email = (document.getElementById('kf-email-input')?.value || '').trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showChildAuthMsg('ആദ്യം മുകളിൽ നിങ്ങളുടെ ഇമെയിൽ വിലാസം നൽകുക, എന്നിട്ട് ഈ ബട്ടൺ അമർത്തൂ.', 'err');
+        document.getElementById('kf-email-input')?.focus();
+        return;
+      }
+      showChildAuthMsg('റീസെറ്റ് ലിങ്ക് അയക്കുന്നു...', 'info');
+      try {
+        await AuthMod.sendPasswordResetEmail(childAuth, email);
+        showChildAuthMsg(`✅ പാസ്‌വേഡ് മാറ്റാനുള്ള ലിങ്ക് ${email}-ലേക്ക് അയച്ചു! ഇൻബോക്സ് (അല്ലെങ്കിൽ Spam/Junk) പരിശോധിക്കൂ.`, 'ok');
+        showToast('പാസ്‌വേഡ് റീസെറ്റ് ലിങ്ക് ഇമെയിലിൽ അയച്ചു! 📧');
+      } catch (e) {
+        const msg = e.code === 'auth/invalid-email'
+          ? 'ശരിയായ ഇമെയിൽ വിലാസം നൽകുക.'
+          : e.code === 'auth/user-not-found'
+            ? 'ഈ ഇമെയിലിൽ അക്കൗണ്ട് കണ്ടെത്തിയില്ല.'
+            : e.code === 'auth/too-many-requests'
+              ? 'ഒരുപാട് തവണ ശ്രമിച്ചു; കുറച്ച് കഴിഞ്ഞ് വീണ്ടും ശ്രമിക്കൂ.'
+              : 'റീസെറ്റ് ലിങ്ക് അയക്കാൻ പറ്റിയില്ല. ഇന്റർനെറ്റ് കണക്ഷൻ പരിശോധിക്കൂ.';
+        showChildAuthMsg(msg, 'err');
+      }
+    };
+
     document.getElementById('kf-login-form').onsubmit = async event => {
       event.preventDefault();
       const form = event.target;
-      isNew = event.submitter?.value === 'new';
+      const action = event.submitter?.value || (childLoginTab === 'legacy' ? 'in-legacy' : 'in');
+      const isLegacy = action.endsWith('-legacy') || childLoginTab === 'legacy';
+      isNew = action.startsWith('new');
+      showChildAuthMsg('');
+
       try {
         const make = isNew ? AuthMod.createUserWithEmailAndPassword : AuthMod.signInWithEmailAndPassword;
-        await make(childAuth, form.user.value.trim().toLowerCase() + DOMAIN, form.pin.value);
+        if (isLegacy) {
+          const uname = (form.user?.value || '').trim().toLowerCase();
+          const pin = form.pin?.value || '';
+          await make(childAuth, uname + DOMAIN, pin);
+        } else {
+          const email = (form.email?.value || '').trim().toLowerCase();
+          const password = form.password?.value || '';
+          await make(childAuth, email, password);
+        }
         overlay.style.display = 'none';
         form.reset();
+        showToast(isNew ? 'പുതിയ അക്കൗണ്ട് ഉണ്ടാക്കി! ✅' : 'ലോഗിൻ വിജയകരം! ✅');
       } catch (e) {
         isNew = false;
-        showToast(e.code === 'auth/email-already-in-use'
-          ? 'ഈ യൂസർനെയിം മറ്റൊരാൾ എടുത്തു'
-          : 'ലോഗിൻ ആയില്ല. പേരും PIN-ഉം നോക്കൂ.');
+        let msg;
+        if (isLegacy) {
+          msg = e.code === 'auth/email-already-in-use'
+            ? 'ഈ യൂസർനെയിം മറ്റൊരാൾ എടുത്തു.'
+            : 'ലോഗിൻ ആയില്ല. യൂസർനെയിമും 6 അക്ക PIN-ഉം പരിശോധിക്കൂ.';
+        } else {
+          msg = e.code === 'auth/email-already-in-use'
+            ? 'ഈ ഇമെയിലിൽ ഇതിനകം അക്കൗണ്ട് ഉണ്ട് — ലോഗിൻ ചെയ്യൂ (അല്ലെങ്കിൽ പാസ്‌വേഡ് മറന്നു അമർത്തൂ).'
+            : e.code === 'auth/invalid-email'
+              ? 'ശരിയായ ഇമെയിൽ വിലാസം നൽകുക.'
+              : e.code === 'auth/weak-password'
+                ? 'കുറഞ്ഞത് 6 അക്ഷരമോ അക്കമോ ഉള്ള പാസ്‌വേഡ് നൽകുക.'
+                : 'ഇമെയിലോ പാസ്‌വേഡോ തെറ്റാണ്. മറന്നെങ്കിൽ താഴെ "പാസ്‌വേഡ് മറന്നു" അമർത്തൂ.';
+        }
+        showChildAuthMsg(msg, 'err');
+        showToast(msg);
       }
     };
   } catch (e) {

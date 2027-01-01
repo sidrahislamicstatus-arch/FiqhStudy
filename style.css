@@ -388,7 +388,9 @@ body > nav {
 }
 #kf-login form {
   width: 100%;
-  max-width: 380px;
+  max-width: 400px;
+  max-height: 92vh;
+  overflow-y: auto;
   background: #fff;
   border-radius: 28px;
   padding: 22px;
@@ -398,18 +400,137 @@ body > nav {
 #kf-login button {
   display: block;
   width: 100%;
-  margin-top: 12px;
-  padding: 14px;
-  border-radius: 16px;
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
   border: 2px solid #CBD5E1;
   font-weight: 800;
-  font-size: 16px;
+  font-size: 15px;
+  transition: background-color 0.15s, border-color 0.15s, opacity 0.15s;
 }
-#kf-login button[value="in"] {
+#kf-login button[value="in"],
+#kf-login button[value="in-legacy"] {
   background: #047857;
   border-color: #047857;
   color: #fff;
 }
+#kf-login button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+#kf-login .kf-google-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: #fff;
+  color: #0F172A;
+  border: 2px solid #CBD5E1;
+  margin-top: 14px;
+}
+#kf-login .kf-google-btn:hover {
+  background: #F8FAFC;
+  border-color: #94A3B8;
+}
+#kf-login .kf-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #64748B;
+}
+#kf-login .kf-divider::before,
+#kf-login .kf-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: #E2E8F0;
+}
+#kf-login .kf-tab-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  background: #F1F5F9;
+  padding: 4px;
+  border-radius: 14px;
+  margin-top: 8px;
+}
+#kf-login .kf-tab-btn {
+  margin-top: 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: #475569;
+  font-size: 13px;
+  font-weight: 800;
+}
+#kf-login .kf-tab-btn.active {
+  background: #0F172A;
+  color: #fff;
+}
+#kf-login .kf-btn-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+#kf-login .kf-link-btn {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border: none;
+  background: transparent;
+  color: #0369A1;
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: underline;
+}
+#kf-login .kf-cancel-btn {
+  margin-top: 6px;
+  padding: 10px;
+  border-color: #E2E8F0;
+  background: #F8FAFC;
+  color: #475569;
+  font-size: 14px;
+}
+#kf-login .kf-auth-note {
+  margin-top: 6px;
+  font-size: 11px;
+  line-height: 1.45;
+  color: #64748B;
+  font-weight: 600;
+}
+#kf-login .kf-auth-msg {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.45;
+  text-align: left;
+  background: #F0F9FF;
+  border: 1.5px solid #BAE6FD;
+  color: #0C4A6E;
+}
+#kf-login .kf-auth-msg.ok {
+  background: #ECFDF5;
+  border-color: #A7F3D0;
+  color: #065F46;
+}
+#kf-login .kf-auth-msg.err {
+  background: #FFF1F2;
+  border-color: #FECDD3;
+  color: #9F1239;
+}
+html.dark #kf-login .kf-tab-row { background: #102026; }
+html.dark #kf-login .kf-tab-btn.active { background: #047857; color: #fff; }
+html.dark #kf-login .kf-google-btn,
+html.dark #kf-login .kf-cancel-btn,
+html.dark #kf-login input { background: #102026; color: #E5EEF0; border-color: #2B444D; }
+html.dark #kf-login .kf-link-btn { color: #7DD3FC; }
+html.dark #kf-login .kf-divider::before,
+html.dark #kf-login .kf-divider::after { background: #2B444D; }
 
 .elf-btn {
   padding: 10px 16px;

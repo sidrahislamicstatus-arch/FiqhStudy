@@ -1040,12 +1040,45 @@ service cloud.firestore {
   <div id="kf-login">
     <form id="kf-login-form">
       <h3 style="font-size:20px;font-weight:800">👤 എന്റെ അക്കൗണ്ട്</h3>
-      <input name="user" placeholder="യൂസർനെയിം (ഉദാ: ahmad7)" pattern="[a-z0-9]{3,20}" autocapitalize="none" autocomplete="username" required />
-      <input name="pin" type="password" inputmode="numeric" placeholder="6 അക്ക PIN" pattern="[0-9]{6}" autocomplete="current-password" required />
-      <button value="in">ലോഗിൻ</button>
-      <button value="new">പുതിയ അക്കൗണ്ട്</button>
-      <button type="button" onclick="openForgotPinForm()">PIN മറന്നോ? അഡ്മിനെ അറിയിക്കുക</button>
-      <button type="button" onclick="document.getElementById('kf-login').style.display='none'">പിന്നീട്</button>
+      <button type="button" id="kf-google-btn" class="kf-google-btn" onclick="signInChildWithGoogle()">
+        <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+          <path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/>
+          <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
+          <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
+          <path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.1-4.1 5.6l6.2 5.2C37 39.1 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/>
+        </svg>
+        <span>Google വഴി തുടരുക</span>
+      </button>
+      <div class="kf-divider">അല്ലെങ്കിൽ</div>
+      <div class="kf-tab-row" role="tablist">
+        <button type="button" id="kf-tab-email" class="kf-tab-btn active" onclick="setChildLoginTab('email')">✉️ ഇമെയിൽ</button>
+        <button type="button" id="kf-tab-legacy" class="kf-tab-btn" onclick="setChildLoginTab('legacy')">👤 പഴയ PIN</button>
+      </div>
+
+      <div id="kf-email-fields">
+        <input id="kf-email-input" name="email" type="email" placeholder="ഇമെയിൽ (ഉദാ: name@gmail.com)" autocomplete="email" required />
+        <input id="kf-pass-input" name="password" type="password" placeholder="പാസ്‌വേഡ് (കുറഞ്ഞത് 6 അക്ഷരം)" minlength="6" autocomplete="current-password" required />
+        <div class="kf-btn-row">
+          <button type="submit" value="in">ലോഗിൻ</button>
+          <button type="submit" value="new">പുതിയ അക്കൗണ്ട്</button>
+        </div>
+        <button type="button" class="kf-link-btn" onclick="sendChildPasswordReset()">🔑 പാസ്‌വേഡ് മറന്നു? ഇമെയിലിൽ ലിങ്ക് അയക്കൂ</button>
+        <p class="kf-auth-note">പാസ്‌വേഡ് മറന്നാൽ അഡ്മിൻ ഇടപെടാതെ തന്നെ നിങ്ങളുടെ ഇമെയിലിലേക്ക് ഓട്ടോമാറ്റിക്കായി റീസെറ്റ് ലിങ്ക് എത്തും.</p>
+      </div>
+
+      <div id="kf-legacy-fields" class="hidden">
+        <input id="kf-user-input" name="user" placeholder="യൂസർനെയിം (ഉദാ: ahmad7)" pattern="[a-z0-9]{3,20}" autocapitalize="none" autocomplete="username" disabled />
+        <input id="kf-pin-input" name="pin" type="password" inputmode="numeric" placeholder="6 അക്ക PIN" pattern="[0-9]{6}" autocomplete="current-password" disabled />
+        <div class="kf-btn-row">
+          <button type="submit" value="in-legacy">ലോഗിൻ</button>
+          <button type="submit" value="new-legacy">പുതിയ അക്കൗണ്ട്</button>
+        </div>
+        <button type="button" class="kf-link-btn" onclick="openForgotPinForm()">PIN മറന്നോ? അഡ്മിനെ അറിയിക്കുക</button>
+        <p class="kf-auth-note">പഴയ യൂസർനെയിം + 6 അക്ക PIN അക്കൗണ്ടുള്ളവർക്ക് മാത്രം. പുതിയവർക്ക് Google അല്ലെങ്കിൽ ഇമെയിൽ ഉപയോഗിക്കുന്നതാണ് എളുപ്പം.</p>
+      </div>
+
+      <div id="kf-auth-msg" class="kf-auth-msg hidden" role="status"></div>
+      <button type="button" class="kf-cancel-btn" onclick="document.getElementById('kf-login').style.display='none'">പിന്നീട്</button>
     </form>
   </div>
 
