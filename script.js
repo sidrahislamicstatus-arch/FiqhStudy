@@ -2260,3 +2260,249 @@ window.addEventListener('DOMContentLoaded', async () => {
   initFirebaseModules();
   if (!profile.onboarded) openProfileModal();
 });
+// ============================================================================
+// 15. PIN RECOVERY SYSTEM (Auto-Backup + Admin One-Time Recovery Code)
+// ============================================================================
+(function () {
+  const DOMAIN = '@child.kunjufiqh.example';
+  let AppMod = null, AuthMod = null, FsMod = null;
+  let mainDb = null, childAuth = null, childDb = null;
+
+  async function ensureRecoveryFirebase() {
+    if (mainDb && childAuth && childDb) return true;
+    try {
+      const base = 'https://www.gstatic.com/firebasejs/11.6.1/';
+      [AppMod, AuthMod, FsMod] = await Promise.all([
+        import(base + 'firebase-app.js'),
+        import(base + 'firebase-auth.js'),
+        import(base + 'firebase-firestore.js')
+      ]);
+
+      const waitApp = async (name) => {
+        for (let i = 0; i < 30; i++) {
+          const found = AppMod.getApps().find(a => a.name === (name || '[DEFAULT]'));
+          if (found) return found;
+          await new Promise(r => setTimeout(r, 250));
+        }
+        return name ? AppMod.initializeApp(FIREBASE_CONFIG, name) : AppMod.initializeApp(FIREBASE_CONFIG);
+      };
+
+      const mainApp = await waitApp();
+      const childApp = await waitApp('child');
+      mainDb = FsMod.getFirestore(mainApp);
+      childAuth = AuthMod.getAuth(childApp);
+      childDb = FsMod.getFirestore(childApp);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function getChildUsername(user) {
+    if (!user || !user.email || !user.email.endsWith(DOMAIN)) return '';
+    return user.email.slice(0, -DOMAIN.length).toLowerCase();
+  }
+
+  async function syncBackupToCloud() {
+    if (!(await ensureRecoveryFirebase())) return;
+    const u = childAuth.currentUser;
+    const uname = getChildUsername(u);
+    if (!uname) return;
+    try {
+      const ref = FsMod.doc(childDb, 'artifacts', APP_ID, 'public', 'data', 'el_fiqh_backups', uname);
+      await FsMod.setDoc(ref, {
+        uid: u.uid,
+        username: uname,
+        name: profile.name || '',
+        mascot: profile.mascot || 'cat',
+        ageLevel: profile.ageLevel || 'little',
+        teen: Boolean(profile.teen),
+        stars: Number(profile.stars) || 0,
+        completedLessons: Array.isArray(profile.completedLessons) ? profile.completedLessons : [],
+        badges: Array.isArray(profile.badges) ? profile.badges : [],
+        deedDoneDate: profile.deedDoneDate || '',
+        updatedAt: Date.now()
+      }, { merge: true });
+    } catch (e) {}
+  }
+
+  // Wrap saveProfile so every progress change updates the username backup
+  const origSaveProfile = window.saveProfile;
+  window.saveProfile = function () {
+    origSaveProfile();
+    syncBackupToCloud();
+  };
+
+  function makeRecoveryCode() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const arr = new Uint32Array(6);
+    crypto.getRandomValues(arr);
+    return 'EF-' + Array.from(arr, n => chars[n % chars.length]).join('');
+  }
+
+  // Student UI: Claim recovery code into their new account
+  window.openRecoveryClaimModal = async function () {
+    if (!(await ensureRecoveryFirebase())) return showToast('ഇന്റർനെറ്റ് കണക്ഷൻ പരിശോധിക്കൂ.');
+    if (!childAuth.currentUser) {
+      closeModal('modal-profile');
+      showToast('ആദ്യം പുതിയ യൂസർനെയിമും PIN-ഉം വെച്ച് ലോഗിൻ ചെയ്യൂ, എന്നിട്ട് കോഡ് നൽകുക.');
+      openChildLogin();
+      return;
+    }
+
+    closeModal('modal-profile');
+    const modal = document.getElementById('elf-modal');
+    const box = modal.firstElementChild;
+    const make = (tag, text = '', cls = '') => Object.assign(document.createElement(tag), { textContent: text, className: cls });
+
+    box.replaceChildren(
+      make('h3', '🔑 റിക്കവറി കോഡ് നൽകുക', 'font-extrabold text-lg'),
+      make('p', 'അഡ്മിൻ WhatsApp-ൽ അയച്ചുതന്ന കോഡ് (ഉദാ: EF-48K92P) ഇവിടെ നൽകിയാൽ പഴയ നക്ഷത്രങ്ങളും പാഠങ്ങളും തിരികെ ലഭിക്കും.', 'text-xs text-slate-600 mt-1')
+    );
+
+    const input = Object.assign(make('input', '', 'elf-in'), { placeholder: 'EF-XXXXXX', maxLength: 12 });
+    input.style.textTransform = 'uppercase';
+    const claimBtn = make('button', 'പുരോഗതി തിരികെ എടുക്കുക ✅', 'elf-btn w-full');
+    const closeBtn = make('button', 'അടയ്ക്കുക', 'w-full mt-3 underline');
+    closeBtn.onclick = () => { modal.style.display = 'none'; };
+
+    claimBtn.onclick = async () => {
+      const code = input.value.trim().toUpperCase();
+      if (!/^EF-[A-Z0-9]{6}$/.test(code)) return showToast('കൃത്യമായ റിക്കവറി കോഡ് നൽകുക (ഉദാ: EF-48K92P)');
+      claimBtn.disabled = true;
+      try {
+        const recRef = FsMod.doc(childDb, 'artifacts', APP_ID, 'public', 'data', 'el_fiqh_recovery', code);
+        const snap = await FsMod.getDoc(recRef);
+        if (!snap.exists()) {
+          claimBtn.disabled = false;
+          return showToast('ഈ കോഡ് തെറ്റാണ് അല്ലെങ്കിൽ ഇതിനകം ഉപയോഗിച്ചു കഴിഞ്ഞു.');
+        }
+        const d = snap.data();
+        profile.name = d.name || profile.name;
+        profile.mascot = d.mascot || profile.mascot;
+        profile.ageLevel = d.ageLevel || profile.ageLevel;
+        profile.teen = Boolean(d.teen);
+        profile.stars = Math.max(Number(profile.stars) || 0, Number(d.stars) || 0);
+        profile.completedLessons = [...new Set([...(profile.completedLessons || []), ...(d.completedLessons || [])])];
+        profile.badges = [...new Map([...(profile.badges || []), ...(d.badges || [])].map(b => [b.name, b])).values()];
+        if (d.deedDoneDate) profile.deedDoneDate = d.deedDoneDate;
+
+        window.saveProfile();
+        await FsMod.deleteDoc(recRef).catch(() => {});
+        modal.style.display = 'none';
+        applyProfileUI();
+        restartQuiz();
+        playChime('cheer');
+        showToast(`പഴയ പുരോഗതി തിരികെ ലഭിച്ചു! ⭐ ${profile.stars}`);
+      } catch (e) {
+        claimBtn.disabled = false;
+        showToast('കോഡ് പരിശോധിക്കാൻ പറ്റിയില്ല. Rules അപ്‌ഡേറ്റ് ചെയ്തോ എന്ന് നോക്കൂ.');
+      }
+    };
+
+    box.append(input, claimBtn, closeBtn);
+    modal.style.display = 'flex';
+  };
+
+  // Enhanced Admin Inbox with One-Click Recovery Code Generator for PIN requests
+  window.openAdminInbox = async function () {
+    const modal = document.getElementById('elf-modal');
+    const box = modal.firstElementChild;
+    const make = (tag, text = '', cls = '') => Object.assign(document.createElement(tag), { textContent: text, className: cls });
+
+    try {
+      await ensureRecoveryFirebase();
+      const items = await window.elf.inbox();
+      const close = make('button', 'അടയ്ക്കുക', 'w-full mt-3 underline');
+      close.onclick = () => { modal.style.display = 'none'; };
+      box.replaceChildren(make('h3', `ഇൻബോക്സ് (${items.length})`, 'font-extrabold text-lg'));
+      if (!items.length) box.append(make('p', 'പുതിയ സന്ദേശങ്ങളൊന്നുമില്ല ✅', 'elf-card text-sm'));
+
+      items.forEach(m => {
+        const d = make('div', '', 'elf-card space-y-2');
+        d.append(make('b', { question: 'ചോദ്യം', report: 'തെറ്റ്', password: 'PIN റിക്കവറി' }[m.type] || m.type), make('p', m.text));
+        if (m.quote) d.append(make('p', '“' + m.quote + '”', 'text-xs text-slate-500'));
+
+        const reply = Object.assign(make('textarea', '', 'elf-in'), { placeholder: 'ഉത്തരം (എല്ലാവർക്കും കാണാം)' });
+        if (m.type === 'question') d.append(reply);
+
+        if (m.type === 'password') {
+          const codeArea = make('div', '', 'space-y-2');
+          const genBtn = make('button', '🔑 റിക്കവറി കോഡ് ഉണ്ടാക്കുക', 'elf-btn w-full');
+          genBtn.onclick = async () => {
+            const uname = (m.text || '').split('|')[0].trim().toLowerCase();
+            if (!uname) return showToast('യൂസർനെയിം കണ്ടെത്താൻ പറ്റിയില്ല.');
+            genBtn.disabled = true;
+            try {
+              const bRef = FsMod.doc(mainDb, 'artifacts', APP_ID, 'public', 'data', 'el_fiqh_backups', uname);
+              const bSnap = await FsMod.getDoc(bRef);
+              if (!bSnap.exists()) {
+                genBtn.disabled = false;
+                return showToast(`'${uname}' എന്ന അക്കൗണ്ടിന്റെ ബാക്കപ്പ് ഇതുവരെ സേവ് ആയിട്ടില്ല.`);
+              }
+              const data = bSnap.data();
+              const code = makeRecoveryCode();
+              await FsMod.setDoc(FsMod.doc(mainDb, 'artifacts', APP_ID, 'public', 'data', 'el_fiqh_recovery', code), {
+                ...data,
+                fromUser: uname,
+                createdAt: Date.now()
+              });
+
+              const waMsg = `അസ്സലാമു അലൈകും! നിങ്ങളുടെ el-fiqh.EC പഴയ നക്ഷത്രങ്ങളും പാഠങ്ങളും തിരികെ എടുക്കാനുള്ള റിക്കവറി കോഡ്: ${code}\n\nചെയ്യേണ്ടത്:\n1. സൈറ്റിൽ പുതിയൊരു യൂസർനെയിമും 6 അക്ക PIN-ഉം വെച്ച് 'പുതിയ അക്കൗണ്ട്' ഉണ്ടാക്കുക.\n2. മുകളിലെ നിങ്ങളുടെ പേരിൽ (പ്രൊഫൈൽ) അമർത്തി '🔑 റിക്കവറി കോഡ് നൽകുക' തിരഞ്ഞെടുത്ത് ${code} അടിക്കുക.`;
+              const copyBtn = make('button', '📋 WhatsApp സന്ദേശം കോപ്പി ചെയ്യുക', 'elf-btn w-full');
+              copyBtn.onclick = () => {
+                navigator.clipboard?.writeText(waMsg).then(() => showToast('WhatsApp സന്ദേശം കോപ്പി ചെയ്തു ✅'))
+                  .catch(() => fallbackCopy(waMsg, 'WhatsApp സന്ദേശം കോപ്പി ചെയ്തു ✅'));
+              };
+
+              codeArea.replaceChildren(
+                make('p', `✅ കോഡ്: ${code} (⭐ ${data.stars || 0} • ${(data.completedLessons || []).length} പാഠങ്ങൾ)`, 'font-extrabold text-emerald-700 text-sm'),
+                copyBtn
+              );
+              showToast('റിക്കവറി കോഡ് തയ്യാറായി 🔑');
+            } catch (err) {
+              genBtn.disabled = false;
+              showToast('കോഡ് ഉണ്ടാക്കാൻ പറ്റിയില്ല (Rules പരിശോധിക്കൂ).');
+            }
+          };
+          codeArea.append(genBtn);
+          d.append(codeArea);
+        }
+
+        const done = make('button', m.type === 'question' ? 'പ്രസിദ്ധീകരിക്കുക' : 'പരിഹരിച്ചു', 'elf-btn');
+        done.onclick = async () => {
+          if (m.type === 'question' && !reply.value.trim()) return showToast('ഉത്തരം എഴുതൂ');
+          try { await window.elf.close(m, reply.value.trim()); d.remove(); showToast('പൂർത്തിയായി ✅'); }
+          catch (e) { showToast('സേവ് ആയില്ല'); }
+        };
+        d.append(done);
+        box.append(d);
+      });
+
+      box.append(close);
+      modal.style.display = 'flex';
+    } catch (e) {
+      showToast('ഇൻബോക്സ് തുറക്കാൻ പറ്റിയില്ല (Rules പരിശോധിക്കൂ)');
+    }
+  };
+
+  // Add the Recovery Code button into the Profile Modal & sync backup on login
+  window.addEventListener('DOMContentLoaded', async () => {
+    const profileWrap = document.querySelector('#modal-profile .space-y-4');
+    if (profileWrap && !document.getElementById('profile-recovery-btn')) {
+      const recBtn = document.createElement('button');
+      recBtn.id = 'profile-recovery-btn';
+      recBtn.type = 'button';
+      recBtn.className = 'w-full py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 font-bold text-xs transition';
+      recBtn.textContent = '🔑 റിക്കവറി കോഡ് നൽകുക (പഴയ പുരോഗതി തിരികെ എടുക്കാൻ)';
+      recBtn.onclick = () => window.openRecoveryClaimModal();
+      profileWrap.appendChild(recBtn);
+    }
+
+    if (await ensureRecoveryFirebase()) {
+      AuthMod.onAuthStateChanged(childAuth, (user) => {
+        if (user) setTimeout(syncBackupToCloud, 1500);
+      });
+    }
+  });
+})();
