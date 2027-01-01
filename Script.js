@@ -1,0 +1,2262 @@
+/* ==========================================================================
+   el-fiqh.EC — Complete Consolidated Application Script (script.js)
+   All features integrated: Core App, 3 Age Levels (<9, 9–15, 15+), Two Designs,
+   Winding Road + Sequential Locking, 3-Question Check, Wudu/Salah Animations,
+   3 Mini-Games, Shuffled Quiz (with p.90 Najis Note), 15-Lesson Cumulative
+   Shafi'i Fiqh Syllabus, Age-Filtered Q&A, 4-Topic Study Guide, Dark/Light
+   Mode, Text-Selection Mistake Report, Admin Inbox & Firebase Modules.
+   ========================================================================== */
+
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyAxXN0CfcmsukceycEANaniKFr3U3zqyL8",
+  authDomain: "kunju-fiqh.firebaseapp.com",
+  projectId: "kunju-fiqh",
+  storageBucket: "kunju-fiqh.firebasestorage.app",
+  messagingSenderId: "738804772794",
+  appId: "1:738804772794:web:d00e620cd7d4f615e8b783"
+};
+const APP_ID = "kunju-fiqh-app";
+
+// ============================================================================
+// 1. DARK / LIGHT THEME
+// ============================================================================
+function setTheme(dark) {
+  document.documentElement.classList.toggle('dark', dark);
+  const btn = document.getElementById('theme-btn');
+  if (btn) btn.textContent = dark ? '☀️ ലൈറ്റ്' : '🌙 ഡാർക്ക്';
+}
+
+function initTheme() {
+  let saved = null;
+  try { saved = localStorage.getItem('elf_theme'); } catch (e) {}
+  setTheme(saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches);
+}
+
+function toggleTheme() {
+  const dark = !document.documentElement.classList.contains('dark');
+  setTheme(dark);
+  try { localStorage.setItem('elf_theme', dark ? 'dark' : 'light'); } catch (e) {}
+}
+
+// ============================================================================
+// 2. PROFILE, 3 AGE LEVELS (<9, 9–15, 15+) & MASCOT SVGS
+// ============================================================================
+const PROFILE_KEY = 'kf_child_profile_v2';
+let profile = {
+  name: '',
+  mascot: 'cat',        // 'cat' | 'boy' | 'girl'
+  ageLevel: 'little',   // 'little' (<9) | 'big' (9-15 or 15+)
+  teen: false,          // true = 15+ (Level 3)
+  stars: 0,
+  completedLessons: [],
+  badges: [],
+  deedDoneDate: '',
+  deedIndex: new Date().getDate() % 6,
+  muted: false,
+  onboarded: false,
+  uid: ''
+};
+
+try {
+  const saved = localStorage.getItem(PROFILE_KEY);
+  if (saved) profile = { ...profile, ...JSON.parse(saved) };
+} catch (e) {}
+
+function getUserTier() {
+  if (profile.teen) return 3;               // 15+
+  if (profile.ageLevel === 'big') return 2; // 9–15
+  return 1;                                 // <9
+}
+
+function saveLocalProfile() {
+  try { localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); } catch (e) {}
+}
+
+let cloudUploadProfile = null;
+function saveProfile() {
+  saveLocalProfile();
+  if (typeof cloudUploadProfile === 'function') cloudUploadProfile();
+}
+
+function getMascotSVG(type, sizeClass = 'w-full h-full') {
+  if (type === 'cat') {
+    return `<svg viewBox="0 0 120 120" class="${sizeClass}" fill="none">
+      <circle cx="60" cy="62" r="46" fill="#FFF7ED" stroke="#FDBA74" stroke-width="3"/>
+      <path d="M28 52 L22 22 L48 36 Z" fill="#FDBA74" stroke="#1E293B" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M92 52 L98 22 L72 36 Z" fill="#FDBA74" stroke="#1E293B" stroke-width="2.5" stroke-linejoin="round"/>
+      <circle cx="60" cy="64" r="32" fill="#FED7AA" stroke="#1E293B" stroke-width="2.5"/>
+      <ellipse cx="60" cy="74" rx="16" ry="12" fill="#FFFFFF"/>
+      <circle cx="48" cy="58" r="4.5" fill="#1E293B"/><circle cx="49.5" cy="56.5" r="1.5" fill="#FFF"/>
+      <circle cx="72" cy="58" r="4.5" fill="#1E293B"/><circle cx="73.5" cy="56.5" r="1.5" fill="#FFF"/>
+      <polygon points="56,66 64,66 60,71" fill="#EF5A29"/>
+      <path d="M52 74 Q60 80 68 74" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+      <path d="M22 66 H36 M22 72 H36 M84 66 H98 M84 72 H98" stroke="#9A3412" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>`;
+  }
+  if (type === 'girl') {
+    return `<svg viewBox="0 0 120 120" class="${sizeClass}" fill="none">
+      <circle cx="60" cy="60" r="48" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="3"/>
+      <path d="M24 98 Q22 22 60 22 Q98 22 96 98 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.5"/>
+      <circle cx="60" cy="60" r="24" fill="#F3C6A5" stroke="#1E293B" stroke-width="2.2"/>
+      <circle cx="52" cy="58" r="3.5" fill="#1E293B"/><circle cx="68" cy="58" r="3.5" fill="#1E293B"/>
+      <path d="M53 69 Q60 75 67 69" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+    </svg>`;
+  }
+  return `<svg viewBox="0 0 120 120" class="${sizeClass}" fill="none">
+    <circle cx="60" cy="60" r="48" fill="#EFF6FF" stroke="#93C5FD" stroke-width="3"/>
+    <path d="M34 98 L40 76 H80 L86 98 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.5"/>
+    <circle cx="60" cy="58" r="24" fill="#F3C6A5" stroke="#1E293B" stroke-width="2.2"/>
+    <path d="M36 50 Q38 24 60 24 Q82 24 84 50 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.5"/>
+    <circle cx="52" cy="58" r="3.5" fill="#1E293B"/><circle cx="68" cy="58" r="3.5" fill="#1E293B"/>
+    <path d="M53 69 Q60 75 67 69" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+  </svg>`;
+}
+
+const mascotNames = { cat: 'മിന്നു പൂച്ച', boy: 'അഹ്മദ്', girl: 'ആയിഷ' };
+let modalMascot = profile.mascot;
+let modalAge = profile.ageLevel;
+let modalTeen = Boolean(profile.teen);
+
+function openProfileModal() {
+  modalMascot = profile.mascot;
+  modalAge = profile.ageLevel;
+  modalTeen = Boolean(profile.teen);
+  document.getElementById('profile-name-input').value = profile.name || '';
+  renderProfileModalChoices();
+  openModal('modal-profile');
+}
+
+function renderProfileModalChoices() {
+  document.getElementById('mascot-picker').innerHTML = ['cat', 'boy', 'girl'].map(m => `
+    <button type="button" onclick="modalMascot='${m}'; renderProfileModalChoices()"
+      class="p-2.5 rounded-2xl border-2 flex flex-col items-center gap-1 transition ${modalMascot === m ? 'border-emerald-500 bg-emerald-50' : 'border-slate-200 hover:bg-slate-50'}">
+      <div class="w-14 h-14">${getMascotSVG(m)}</div>
+      <span class="text-[11px] font-bold text-slate-800">${mascotNames[m]}</span>
+    </button>
+  `).join('');
+
+  const cls = on => 'p-3 rounded-2xl border-2 text-xs font-bold transition ' +
+    (on ? 'border-emerald-500 bg-emerald-50 text-emerald-900' : 'border-slate-200 text-slate-600');
+
+  document.getElementById('m-age-little').className = cls(!modalTeen && modalAge === 'little');
+  document.getElementById('m-age-big').className = cls(!modalTeen && modalAge === 'big');
+  document.getElementById('m-age-teen').className = 'col-span-2 ' + cls(modalTeen);
+  document.getElementById('mascot-picker-wrap').classList.toggle('elf-hide', modalTeen);
+}
+
+function selectModalAge(a) {
+  if (a === 'teen') {
+    modalTeen = true;
+    modalAge = 'big';
+  } else {
+    modalTeen = false;
+    modalAge = a;
+  }
+  renderProfileModalChoices();
+}
+
+function saveProfileModal() {
+  profile.name = document.getElementById('profile-name-input').value.trim();
+  profile.mascot = modalMascot;
+  profile.ageLevel = modalAge;
+  profile.teen = modalTeen;
+  profile.onboarded = true;
+  saveProfile();
+  closeModal('modal-profile');
+  applyProfileUI();
+  restartQuiz();
+  if (profile.ageLevel === 'little' && activeTab === 'advanced') switchTab('home');
+  playChime('cheer');
+  showToast(`സ്വാഗതം ${profile.name || 'കൂട്ടുകാരാ'}! 🌟`);
+}
+
+function setAgeLevel(lvl) {
+  profile.ageLevel = lvl;
+  profile.teen = false;
+  saveProfile();
+  applyProfileUI();
+  if (lvl === 'little' && activeTab === 'advanced') switchTab('home');
+  restartQuiz();
+}
+
+function applyProfileUI() {
+  const tier = getUserTier();
+  const displayName = profile.name || 'കൂട്ടുകാരൻ';
+  const tierLabels = {
+    1: '🐣 തലം 1: 9 വയസ്സിന് താഴെ',
+    2: '📚 തലം 2: 9–15 വയസ്സ്',
+    3: '🎓 തലം 3: 15 വയസ്സിന് മുകളിൽ (സമ്പൂർണ്ണ സിലബസ്)'
+  };
+
+  document.body.classList.toggle('elf-teen', tier === 3);
+  document.body.classList.toggle('elf-little', tier === 1);
+
+  document.getElementById('header-child-name').textContent = displayName;
+  document.getElementById('header-stars').textContent = profile.stars;
+  document.getElementById('header-mascot-mini').innerHTML = getMascotSVG(profile.mascot, 'w-6 h-6');
+  document.getElementById('home-mascot-svg').innerHTML = getMascotSVG(profile.mascot);
+  document.getElementById('home-level-badge').textContent = tierLabels[tier];
+  document.getElementById('cert-name-display').textContent = profile.name || 'പ്രിയ കൂട്ടുകാരൻ';
+  document.getElementById('cert-mascot-svg').innerHTML = getMascotSVG(profile.mascot);
+
+  if (tier === 3) {
+    document.getElementById('home-greeting-text').textContent = `അസ്സലാമു അലൈകും${profile.name ? ', ' + profile.name : ''}`;
+    document.getElementById('home-greeting-sub').textContent = 'ശാഫിഈ ഫിഖ്ഹ് പഠിക്കാം, സംശയങ്ങൾ ചോദിക്കാം.';
+  } else {
+    document.getElementById('home-greeting-text').textContent = `അസ്സലാമു അലൈകും, ${displayName}!`;
+    document.getElementById('home-greeting-sub').textContent = `ഞാൻ ${mascotNames[profile.mascot]}! നമുക്ക് ഇന്ന് ശുദ്ധിയും വുളൂഉം നിസ്കാരവും സന്തോഷത്തോടെ പഠിക്കാം.`;
+  }
+
+  document.getElementById('mute-btn').textContent = profile.muted ? '🔇 നിശബ്ദം' : '🔊 ശബ്ദം';
+  document.querySelectorAll('.big-only').forEach(el => el.classList.toggle('hidden', tier === 1));
+
+  const mLvl = document.getElementById('masala-level-label');
+  if (mLvl) mLvl.textContent = tierLabels[tier];
+
+  renderNav();
+  renderLearningMapAndGarden();
+  renderDailyDeed();
+  updateCompletionButtons();
+  renderStories();
+  renderSyllabus();
+  renderAgeMasalas();
+}
+
+// ============================================================================
+// 3. SOUND ENGINE (Web Audio Chimes + Ustad Audio + Malayalam TTS)
+// ============================================================================
+let audioCtx = null;
+let activeAudioEl = null;
+let repeatTimer = null;
+
+function toggleGlobalMute() {
+  profile.muted = !profile.muted;
+  saveProfile();
+  if (profile.muted) stopAllAudio();
+  applyProfileUI();
+}
+
+function stopAllAudio() {
+  if (activeAudioEl) { activeAudioEl.pause(); activeAudioEl = null; }
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  clearTimeout(repeatTimer);
+  document.getElementById('repeat-banner').classList.add('hidden');
+}
+
+function playChime(type = 'success') {
+  if (profile.muted) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const now = audioCtx.currentTime;
+    const notes = type === 'cheer' ? [523.25, 659.25, 783.99, 1046.5] : type === 'hint' ? [330, 293.66] : [523.25, 659.25, 783.99];
+    notes.forEach((freq, i) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now + i * 0.11);
+      gain.gain.setValueAtTime(0.08, now + i * 0.11);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.25);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now + i * 0.11);
+      osc.stop(now + i * 0.11 + 0.26);
+    });
+  } catch (e) {}
+}
+
+function readMalayalam(text) {
+  if (profile.muted) return showToast('ശബ്ദം ഓൺ ചെയ്യൂ 🔊');
+  stopAllAudio();
+  if (!('speechSynthesis' in window)) return showToast('ഈ ബ്രൗസറിൽ വായിച്ചുതരാൻ സൗകര്യമില്ല.');
+  const u = new SpeechSynthesisUtterance(String(text).replace(/<[^>]*>/g, ''));
+  u.lang = 'ml-IN';
+  u.rate = 0.92;
+  window.speechSynthesis.speak(u);
+}
+
+const audioCatalog = {
+  dua_wudu_after: { label: 'വുളൂഇന് ശേഷമുള്ള ദുആ', ar: 'أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ، اللَّهُمَّ اجْعَلْنِي مِنَ التَّوَّابِينَ وَاجْعَلْنِي مِنَ الْمُتَطَهِّرِينَ' },
+  dua_toilet_in:  { label: 'ശൗചാലയത്തിൽ കടക്കുമ്പോൾ', ar: 'اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْخُبُثِ وَالْخَبَائِثِ' },
+  dua_toilet_out: { label: 'ശൗചാലയത്തിൽ നിന്ന് ഇറങ്ങുമ്പോൾ', ar: 'غُفْرَانَكَ، الْحَمْدُ لِلَّهِ الَّذِي أَذْهَبَ عَنِّي الْأَذَى وَعَافَانِي' },
+  dua_adhan:      { label: 'ബാങ്കിന് ശേഷമുള്ള ദുആ', ar: 'اللَّهُمَّ رَبَّ هَذِهِ الدَّعْوَةِ التَّامَّةِ وَالصَّلَاةِ الْقَائِمَةِ آتِ مُحَمَّدًا الْوَسِيلَةَ وَالْفَضِيلَةَ' },
+  dhikr_takbir:   { label: 'തക്ബീറത്തുൽ ഇഹ്റാം', ar: 'اللَّهُ أَكْبَرُ' },
+  dhikr_fatihah:  { label: 'സൂറത്തുൽ ഫാതിഹ (തുടക്കം)', ar: 'بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ، الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ' },
+  dhikr_ruku:     { label: 'റുകൂഇലെ തസ്ബീഹ്', ar: 'سُبْحَانَ رَبِّيَ الْعَظِيمِ وَبِحَمْدِهِ' },
+  dhikr_itidal:   { label: 'ഇഅ്തിദാൽ ദിക്ർ', ar: 'سَمِعَ اللَّهُ لِمَنْ حَمِدَهُ، رَبَّنَا لَكَ الْحَمْدُ' },
+  dhikr_sujood:   { label: 'സുജൂദിലെ തസ്ബീഹ്', ar: 'سُبْحَانَ رَبِّيَ الْأَعْلَى وَبِحَمْدِهِ' },
+  dhikr_jalsa:    { label: 'ജൽസയിലെ ദുആ', ar: 'رَبِّ اغْفِرْ لِي وَارْحَمْنِي وَاجْبُرْنِي وَارْفَعْنِي وَارْزُقْنِي وَاهْدِنِي وَعَافِنِي' },
+  dhikr_tashahhud:{ label: 'അത്തഹിയ്യാത്തും സ്വലാത്തും', ar: 'التَّحِيَّاتُ الْمُبَارَكَاتُ الصَّلَوَاتُ الطَّيِّبَاتُ لِلَّهِ، اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ' },
+  dhikr_salam:    { label: 'സലാം വീട്ടൽ', ar: 'السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ' }
+};
+
+let ustadAudioUrls = {};
+let ustadAudioVerified = {};
+const localAudioBlobs = {};
+
+function buildAudioWidgetHTML(key) {
+  const hasRec = Boolean(localAudioBlobs[key] || ustadAudioUrls[key]);
+  const verified = Boolean(ustadAudioVerified[key]);
+  const statusBadge = verified
+    ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">✅ ഉസ്താദ് പരിശോധിച്ചത്</span>'
+    : (hasRec
+      ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 font-bold">🎙️ റെക്കോർഡ് ചെയ്ത ഓഡിയോ</span>'
+      : '<span class="text-[10px] text-slate-400 font-semibold">💡 ഉസ്താദ് പരിശോധിച്ച ഓഡിയോ ചേർക്കാം</span>');
+  return `
+    <div class="flex flex-wrap items-center gap-1.5 pt-1">
+      <button onclick="playDua('${key}', 'normal')" class="px-2.5 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition">▶️ കേൾക്കാം</button>
+      <button onclick="playDua('${key}', 'slow')" class="px-2.5 py-1 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs transition">🐢 പതുക്കെ</button>
+      <button onclick="playDua('${key}', 'repeat')" class="px-2.5 py-1 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-xs transition">🗣️ കൂടെ ചൊല്ലാം</button>
+      ${statusBadge}
+    </div>`;
+}
+
+function hydrateAudioWidgets() {
+  document.querySelectorAll('.audio-widget-slot').forEach(el => {
+    el.innerHTML = buildAudioWidgetHTML(el.dataset.audioKey);
+  });
+}
+
+function speakArabicFallback() {
+  showToast('ഈ ഓഡിയോ ഇതുവരെ ചേർത്തിട്ടില്ല');
+}
+
+function playDua(key, mode) {
+  if (profile.muted) return showToast('ശബ്ദം ഓൺ ചെയ്യൂ 🔊');
+  stopAllAudio();
+  const recUrl = localAudioBlobs[key] || ustadAudioUrls[key];
+  const rate = mode === 'normal' ? 1.0 : 0.72;
+
+  const onDone = () => {
+    if (mode === 'repeat') {
+      playChime('success');
+      const b = document.getElementById('repeat-banner');
+      document.getElementById('repeat-banner-title').textContent = `ഇനി ${profile.name || 'നിന്റെ'} ഊഴം!`;
+      b.classList.remove('hidden');
+      repeatTimer = setTimeout(() => {
+        b.classList.add('hidden');
+        playChime('cheer');
+      }, 3500);
+    }
+  };
+
+  if (recUrl) {
+    activeAudioEl = new Audio(recUrl);
+    activeAudioEl.playbackRate = rate;
+    activeAudioEl.onended = onDone;
+    activeAudioEl.play().catch(() => speakArabicFallback());
+  } else {
+    speakArabicFallback();
+  }
+}
+
+// ============================================================================
+// 4. ROAD MAP, SEQUENTIAL LESSON LOCKING, MOSQUE GARDEN & 3-QUESTION CHECK
+// ============================================================================
+const dailyDeeds = [
+  'ഇന്ന് ഉമ്മയെയും ഉപ്പയെയും കണ്ട് ചിരിച്ചുകൊണ്ട് "അസ്സലാമു അലൈകും" പറയുക.',
+  'ഭക്ഷണം കഴിക്കുന്നതിന് മുമ്പ് "ബിസ്‌മില്ലാഹ്" പറയുകയും വലതുകൈ കൊണ്ട് കഴിക്കുകയും ചെയ്യുക.',
+  'വെള്ളം പാഴാക്കാതെ വളരെ ശ്രദ്ധയോടെ വുളൂഅ് ചെയ്യുക.',
+  'ഇന്ന് ഒരു സുഹൃത്തിനോ സഹോദരനോ ഒരു ചെറിയ സഹായം ചെയ്തു കൊടുക്കുക.',
+  'നിസ്കാരം കഴിഞ്ഞാൽ മാതാപിതാക്കൾക്ക് വേണ്ടി "റബ്ബിർഹംഹുമാ" എന്ന് ദുആ ചെയ്യുക.',
+  'പള്ളിയിലേക്കോ വീട്ടിലേക്കോ കടക്കുമ്പോൾ വലതുകാൽ വെച്ച് സലാം പറയുക.'
+];
+
+function getLessonPath() {
+  return [
+    { id: 'purity', tab: 'purity', icon: '💧', label: 'ശുദ്ധി' },
+    { id: 'wudu',   tab: 'wudu',   icon: '🧼', label: 'വുളൂഅ്' },
+    { id: 'salah',  tab: 'salah',  icon: '🤲', label: 'നിസ്കാരം' },
+    profile.ageLevel === 'big'
+      ? { id: 'sunnat',  tab: 'advanced', icon: '✨', label: 'സുന്നത്ത് & കൂടുതൽ' }
+      : { id: 'stories', tab: 'stories',  icon: '📖', label: 'കഥകൾ' }
+  ];
+}
+
+function isLessonDone(id) { return profile.completedLessons.includes(id); }
+function isStopLocked(index) {
+  const path = getLessonPath();
+  return !isLessonDone(path[index].id) && path.slice(0, index).some(s => !isLessonDone(s.id));
+}
+
+function goNextLesson() {
+  const path = getLessonPath();
+  const todo = path.find(s => !isLessonDone(s.id));
+  switchTab(todo ? todo.tab : 'games');
+}
+
+function renderDailyDeed() {
+  const today = new Date().toISOString().slice(0, 10);
+  const done = profile.deedDoneDate === today;
+  document.getElementById('daily-deed-text').textContent = dailyDeeds[profile.deedIndex % dailyDeeds.length];
+  const btn = document.getElementById('daily-deed-btn');
+  if (done) {
+    btn.textContent = 'മാഷാ അല്ലാഹ്! ഇന്ന് ചെയ്തു ✅';
+    btn.className = 'px-4 py-2 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-300 font-bold text-xs sm:text-sm';
+  } else {
+    btn.textContent = 'ഞാൻ ചെയ്തു! 🌟';
+    btn.className = 'px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-sm transition';
+  }
+}
+
+function completeDailyDeed() {
+  const today = new Date().toISOString().slice(0, 10);
+  if (profile.deedDoneDate === today) return;
+  profile.deedDoneDate = today;
+  profile.stars += 5;
+  saveProfile();
+  applyProfileUI();
+  playChime('cheer');
+  showToast(`മാഷാ അല്ലാഹ് ${profile.name || 'കൂട്ടുകാരാ'}! +5 ⭐ ലഭിച്ചു!`);
+}
+
+function nextDailyDeed() {
+  profile.deedIndex = (profile.deedIndex + 1) % dailyDeeds.length;
+  saveProfile();
+  renderDailyDeed();
+}
+
+/* 3-Question Lesson Check Bank (first answer is always correct, shuffled on screen) */
+const lessonCheckBank = {
+  purity: [
+    ['വുളൂഇന് പറ്റുന്ന വെള്ളം ഏത്?', 'മഴവെള്ളം', 'ചായ', 'ജ്യൂസ്'],
+    ['വായിൽ നജസില്ലാത്ത പൂച്ച കുടിച്ച ബാക്കി വെള്ളം?', 'ശുദ്ധമാണ്', 'നജസാണ്'],
+    ['സാധാരണ നജസ് എത്ര വരെ കഴുകണം?', 'നിറം, മണം, രുചി പോകുന്നത് വരെ', 'ഒരു തുള്ളി കുടഞ്ഞാൽ മതി']
+  ],
+  wudu: [
+    ['മുഖം കഴുകുന്നതിന് മുമ്പുള്ള സുന്നത്ത് ഏത്?', 'വായയും മൂക്കും കഴുകൽ', 'കാൽ കഴുകൽ', 'തല തടവൽ'],
+    ['കൈകൾ എവിടം വരെ കഴുകണം?', 'മുട്ടുൾപ്പെടെ', 'മണിബന്ധം വരെ'],
+    ['കാലുകൾ എവിടം വരെ കഴുകണം?', 'ഞെരിയാണി ഉൾപ്പെടെ', 'വിരലുകൾ മാത്രം']
+  ],
+  salah: [
+    ['നിസ്കാരം തുടങ്ങുന്ന തക്ബീറിന്റെ പേര്?', 'തക്ബീറത്തുൽ ഇഹ്റാം', 'സലാം', 'ഇഅ്തിദാൽ'],
+    ['സുജൂദിൽ എത്ര അവയവങ്ങൾ നിലത്തു വെക്കണം?', '7', '5', '3'],
+    ['സുബ്ഹ് എത്ര റക്അത്താണ്?', '2', '3', '4']
+  ],
+  stories: [
+    ['സലാം മടക്കൽ എന്താണ്?', 'ഫർള്', 'സുന്നത്ത്'],
+    ['റുകൂഇലും സുജൂദിലും എങ്ങനെ നിൽക്കണം?', 'ശാന്തമായി അടങ്ങി', 'വളരെ വേഗത്തിൽ'],
+    ['പൂച്ചയുടെ വായിൽ നജസില്ലെങ്കിൽ അത് കുടിച്ച ബാക്കി വെള്ളം?', 'ശുദ്ധമാണ്', 'നജസാണ്']
+  ],
+  sunnat: [
+    ['മുഅക്കദ് റവാത്തിബ് ആകെ എത്ര റക്അത്ത്?', '10', '6', '14'],
+    ['പെരുന്നാൾ നിസ്കാരത്തിലെ അധിക തക്ബീറുകൾ?', '7, 5', '3, 3'],
+    ['ജമാഅത്തിന് എത്ര ഇരട്ടി പ്രതിഫലം?', '27', '10', '50']
+  ]
+};
+
+function finishLessonReward(lessonId, badgeName, icon) {
+  if (!profile.completedLessons.includes(lessonId)) {
+    profile.completedLessons.push(lessonId);
+    profile.stars += 10;
+    if (!profile.badges.some(b => b.name === badgeName)) {
+      profile.badges.push({ name: badgeName, icon });
+    }
+    saveProfile();
+    applyProfileUI();
+    playChime('cheer');
+    showToast(`അഭിനന്ദനങ്ങൾ ${profile.name || ''}! '${badgeName}' ബാഡ്ജും +10 ⭐ ലഭിച്ചു!`);
+  } else {
+    showToast('ഈ പാഠം നേരത്തെ പൂർത്തിയാക്കി! 🌟');
+  }
+}
+
+function completeLesson(lessonId, badgeName, icon) {
+  if (isLessonDone(lessonId)) {
+    const path = getLessonPath();
+    const idx = path.findIndex(s => s.id === lessonId);
+    const next = idx >= 0 ? path[idx + 1] : null;
+    switchTab(next ? next.tab : 'games');
+    return;
+  }
+  if (!lessonCheckBank[lessonId]) {
+    finishLessonReward(lessonId, badgeName, icon);
+    return;
+  }
+
+  stopAllAudio();
+  const overlay = document.getElementById('kf-check');
+  const box = overlay.firstElementChild;
+  let n = 0;
+
+  function add(tag, text, cls) {
+    const el = document.createElement(tag);
+    el.textContent = text;
+    if (cls) el.className = cls;
+    box.appendChild(el);
+    return el;
+  }
+
+  function show() {
+    const [question, right, ...others] = lessonCheckBank[lessonId][n];
+    let answered = false;
+    box.innerHTML = '';
+    add('p', `⭐ ${n + 1} / ${lessonCheckBank[lessonId].length}`);
+    add('h3', question);
+    shuffleArr([right, ...others]).forEach(answer => {
+      const btn = add('button', answer, 'opt');
+      btn.onclick = () => {
+        if (answered) return;
+        if (answer !== right) {
+          btn.classList.add('no');
+          note.textContent = 'സാരമില്ല, ഒന്നുകൂടി നോക്കൂ!';
+          return playChime('hint');
+        }
+        answered = true;
+        btn.classList.add('yes');
+        note.textContent = 'ശരിയുത്തരം! 🌟';
+        playChime('success');
+        setTimeout(() => {
+          if (overlay.style.display === 'none') return;
+          if (++n < lessonCheckBank[lessonId].length) return show();
+          overlay.style.display = 'none';
+          finishLessonReward(lessonId, badgeName, icon);
+        }, 850);
+      };
+    });
+    const note = add('p', '', 'mt-4 font-bold');
+    const later = add('button', 'പിന്നീട്', 'mt-3 underline text-slate-500');
+    later.onclick = () => { overlay.style.display = 'none'; };
+  }
+
+  overlay.style.display = 'flex';
+  show();
+}
+
+function updateCompletionButtons() {
+  const path = getLessonPath();
+  ['purity', 'wudu', 'salah', 'stories', 'sunnat'].forEach(id => {
+    const btn = document.getElementById(`complete-btn-${id}`);
+    if (!btn) return;
+    const done = isLessonDone(id);
+    if (done) {
+      const idx = path.findIndex(s => s.id === id);
+      const next = idx >= 0 ? path[idx + 1] : null;
+      btn.textContent = next ? 'അടുത്ത പാഠം ▶' : '🎮 കളിക്കാം';
+      btn.className = 'px-6 py-3.5 rounded-2xl bg-emerald-100 text-emerald-800 border-2 border-emerald-300 font-extrabold text-sm sm:text-base';
+    } else {
+      btn.textContent = id === 'stories' ? 'കഥകൾ വായിച്ചു! ✅ (+10 ⭐)' : 'ഈ പാഠം പഠിച്ചു! ✅ (+10 ⭐)';
+      btn.className = 'px-6 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm sm:text-base shadow-md transition';
+    }
+  });
+}
+
+function renderLearningMapAndGarden() {
+  const stops = getLessonPath();
+  const doneCount = stops.filter(s => isLessonDone(s.id)).length;
+  document.getElementById('garden-progress-pill').textContent = `${doneCount} / ${stops.length} പാഠങ്ങൾ`;
+
+  // Update big Home Next CTA
+  const nextBtn = document.getElementById('kf-next');
+  const todo = stops.find(s => !isLessonDone(s.id));
+  if (nextBtn) nextBtn.textContent = todo ? '▶ പഠനം തുടരാം' : '🎮 കളിക്കാം';
+
+  // Winding Road Map
+  const gap = 130, height = stops.length * gap + 20;
+  const x = i => (i % 2 ? 72 : 28);
+  const y = i => 55 + i * gap;
+  const current = stops.findIndex(s => !isLessonDone(s.id));
+
+  let pathD = `M ${x(0)} ${y(0)}`;
+  for (let i = 1; i < stops.length; i++) {
+    const mid = (y(i - 1) + y(i)) / 2;
+    pathD += ` C ${x(i - 1)} ${mid}, ${x(i)} ${mid}, ${x(i)} ${y(i)}`;
+  }
+  const line = (colour, width, dash = '') =>
+    `<path d="${pathD}" fill="none" stroke="${colour}" stroke-width="${width}" stroke-linecap="round" stroke-dasharray="${dash}" vector-effect="non-scaling-stroke"/>`;
+
+  const buttons = stops.map((s, i) => {
+    const done = isLessonDone(s.id);
+    const locked = isStopLocked(i);
+    const cls = done ? 'done' : locked ? 'locked' : (i === current ? 'now' : '');
+    return `<button class="kf-stop ${cls}" style="left:${x(i)}%;top:${y(i) - 34}px" onclick="switchTab('${s.tab}')">
+      <span class="kf-dot">${locked ? '🔒' : s.icon}</span>
+      <span class="kf-name">${done ? '⭐ ' : ''}${s.label}</span>
+    </button>`;
+  }).join('');
+
+  const atIdx = current < 0 ? stops.length - 1 : current;
+  const buddy = `<div class="kf-buddy anim-float" style="top:${y(atIdx) - 40}px">${getMascotSVG(profile.mascot)}</div>`;
+
+  document.getElementById('learning-map-list').innerHTML =
+    `<div class="kf-road" style="height:${height}px">
+      <svg viewBox="0 0 100 ${height}" preserveAspectRatio="none" aria-hidden="true">
+        ${line('#D6A15F', 30)}${line('#FDE7C3', 22)}${line('#fff', 3, '8 10')}
+      </svg>${buttons}${buddy}
+    </div>`;
+
+  // SVG Mosque & Garden
+  const t1 = doneCount >= 1, t2 = doneCount >= 2, t3 = doneCount >= 3, t4 = doneCount >= 4;
+  document.getElementById('mosque-garden-wrap').innerHTML = `
+    <svg viewBox="0 0 380 175" class="w-full h-44" fill="none">
+      <rect x="0" y="138" width="380" height="37" rx="12" fill="#D1FAE5"/>
+      <rect x="128" y="88" width="124" height="52" rx="6" fill="#FFFFFF" stroke="#059669" stroke-width="2.5"/>
+      <path d="M148 88 Q190 36 232 88 Z" fill="${t4 ? '#10B981' : '#E2E8F0'}" stroke="#059669" stroke-width="2.5"/>
+      <circle cx="190" cy="40" r="5" fill="${t4 ? '#F59E0B' : '#94A3B8'}"/>
+      <path d="M178 140 V114 Q190 102 202 114 V140 Z" fill="#059669"/>
+      <circle cx="152" cy="112" r="7" fill="${t1 ? '#FBBF24' : '#CBD5E1'}" class="${t1 ? 'coral-glow' : ''}"/>
+      <circle cx="228" cy="112" r="7" fill="${t2 ? '#FBBF24' : '#CBD5E1'}" class="${t2 ? 'coral-glow' : ''}"/>
+      <circle cx="190" cy="70" r="6" fill="${t3 ? '#FBBF24' : '#CBD5E1'}" class="${t3 ? 'coral-glow' : ''}"/>
+      <g opacity="${t1 ? '1' : '0.22'}"><rect x="46" y="116" width="8" height="24" rx="3" fill="#92400E"/><circle cx="50" cy="106" r="18" fill="#10B981"/></g>
+      <g opacity="${t2 ? '1' : '0.22'}"><rect x="92" y="120" width="7" height="20" rx="3" fill="#92400E"/><circle cx="95.5" cy="110" r="15" fill="#059669"/></g>
+      <g opacity="${t3 ? '1' : '0.22'}"><rect x="282" y="120" width="7" height="20" rx="3" fill="#92400E"/><circle cx="285.5" cy="110" r="15" fill="#059669"/></g>
+      <g opacity="${t4 ? '1' : '0.22'}"><rect x="326" y="116" width="8" height="24" rx="3" fill="#92400E"/><circle cx="330" cy="106" r="18" fill="#10B981"/><circle cx="72" cy="144" r="4" fill="#EF5A29"/><circle cx="308" cy="144" r="4" fill="#F59E0B"/></g>
+    </svg>`;
+
+  const allBadges = [
+    { name: 'ശുദ്ധി സ്റ്റാർ', icon: '💧' },
+    { name: 'വുളൂഅ് സ്റ്റാർ', icon: '🧼' },
+    { name: 'നിസ്കാര സ്റ്റാർ', icon: '🤲' },
+    { name: 'കഥാ കൂട്ടുകാരൻ', icon: '📖' },
+    { name: 'കളി ചാമ്പ്യൻ', icon: '🎮' },
+    { name: 'സുന്നത്ത് സ്റ്റാർ', icon: '✨' }
+  ];
+  document.getElementById('badges-shelf').innerHTML = allBadges.map(b => {
+    const earned = profile.badges.some(x => x.name === b.name);
+    return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold border ${
+      earned ? 'bg-amber-50 text-amber-900 border-amber-300' : 'bg-slate-50 text-slate-400 border-slate-200 opacity-60'
+    }">${b.icon} ${b.name}</span>`;
+  }).join('');
+}
+
+// ============================================================================
+// 5. NAVIGATION & HELPERS
+// ============================================================================
+let activeTab = 'home';
+let charType = 'boy';
+
+function renderNav() {
+  const tabs = [
+    ['home',    '🏠', 'വീട്'],
+    ['masala',  '❓', 'മസ്അല'],
+    ['stories', '📖', 'കഥകൾ'],
+    ['games',   '🎮', 'കളി'],
+    ['quiz',    '⭐', 'ക്വിസ്']
+  ];
+  document.getElementById('main-nav').innerHTML = tabs.map(([id, icon, label]) =>
+    `<button onclick="switchTab('${id}')" role="tab" aria-selected="${id === activeTab}">
+      <span>${icon}</span><span>${label}</span>
+    </button>`
+  ).join('');
+}
+
+function switchTab(id) {
+  const path = getLessonPath();
+  const stopIdx = path.findIndex(s => s.tab === id);
+  if (stopIdx > 0 && isStopLocked(stopIdx)) {
+    return showToast('🔒 ആദ്യം മുമ്പത്തെ പാഠം പൂർത്തിയാക്കൂ!');
+  }
+  activeTab = id;
+  document.body.dataset.tab = id;
+  stopAuto('wudu');
+  stopAuto('salah');
+  stopAllAudio();
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+  document.getElementById('panel-' + id)?.classList.remove('hidden');
+  renderNav();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function setCharacter(type) {
+  charType = type;
+  document.querySelectorAll('.char-btn-boy').forEach(b => b.className = `char-btn-boy px-3 py-1.5 rounded-lg text-xs font-bold transition ${type === 'boy' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'}`);
+  document.querySelectorAll('.char-btn-girl').forEach(b => b.className = `char-btn-girl px-3 py-1.5 rounded-lg text-xs font-bold transition ${type === 'girl' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'}`);
+  renderMedia('wudu');
+  renderMedia('salah');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.remove('hidden');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.add('hidden'), 2800);
+}
+function openModal(id)  { document.getElementById(id).classList.remove('hidden'); }
+function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+function copyTextEl(elId, msg) {
+  const text = document.getElementById(elId).textContent;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopy(text, msg));
+  } else {
+    fallbackCopy(text, msg);
+  }
+}
+function fallbackCopy(text, msg) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  document.execCommand('copy');
+  document.body.removeChild(ta);
+  showToast(msg);
+}
+
+// ============================================================================
+// 6. STORIES (Age-Aware: 4 Kid Stories + 3 Older Stories)
+// ============================================================================
+const storiesData = [
+  {
+    tier: 1, title: '1. മിന്നു പൂച്ചയും ശുദ്ധവെള്ളവും', emoji: '🐱💧', bg: 'from-sky-50 to-white',
+    text: 'ഒരു ദിവസം അഹ്മദ് വുളൂഅ് ചെയ്യാൻ പാത്രത്തിൽ വെള്ളം വെച്ചു. അപ്പോഴാണ് മിന്നു പൂച്ച വന്ന് ആ വെള്ളം അൽപം കുടിച്ചത്! അഹ്മദ് ഉപ്പയോട് ചോദിച്ചു: "ഉപ്പാ, ഇനി ഈ വെള്ളം കൊണ്ട് വുളൂഅ് ചെയ്യാൻ പറ്റുമോ?" ഉപ്പ ചിരിച്ചുകൊണ്ട് പറഞ്ഞു: "അതെ മോനേ! പൂച്ചയുടെ വായിൽ നജസില്ലെങ്കിൽ പൂച്ച കുടിച്ച ബാക്കി വെള്ളം ശുദ്ധമാണ് എന്ന് നബി (സ) പഠിപ്പിച്ചിട്ടുണ്ട്."'
+  },
+  {
+    tier: 1, title: '2. ശാന്തമായ നിസ്കാരം', emoji: '🤲🕊️', bg: 'from-emerald-50 to-white',
+    text: 'ആയിഷ വേഗത്തിൽ നിസ്കരിക്കുന്നത് കണ്ടപ്പോൾ ഉമ്മ അടുത്ത് വിളിച്ചിരുത്തി പറഞ്ഞു: "മോളേ, റുകൂഇലും സുജൂദിലും ഒരു ചെറിയ നിമിഷമെങ്കിലും ശാന്തമായി അടങ്ങി നിൽക്കണം. അതിനാണ് തുമഅ്‌നീനത്ത് എന്ന് പറയുന്നത്." അന്നു മുതൽ ആയിഷ വളരെ ശാന്തമായി അല്ലാഹുവിനെ ഓർത്ത് നിസ്കരിക്കാൻ തുടങ്ങി.'
+  },
+  {
+    tier: 1, title: '3. വുളൂഇന്റെ പ്രകാശം', emoji: '✨🧼', bg: 'from-amber-50 to-white',
+    text: 'തണുപ്പുള്ള രാവിലെ അഹ്മദ് നന്നായി വുളൂഅ് ചെയ്തു — മുഖവും കൈമുട്ടുകളും തലയും ഞെരിയാണികളും കൃത്യമായി കഴുകി. ഉസ്താദ് പറഞ്ഞു: "ഭംഗിയായി വുളൂഅ് ചെയ്യുന്നവരുടെ മുഖവും കൈകാലുകളും പരലോകത്ത് പ്രകാശം പോലെ തിളങ്ങും!"'
+  },
+  {
+    tier: 1, title: '4. സലാമിന്റെ സ്നേഹം', emoji: '🤝❤️', bg: 'from-orange-50 to-white',
+    text: 'മദ്‌റസയിലേക്ക് പോകുമ്പോൾ ആയിഷ കാണുന്ന എല്ലാ കൂട്ടുകാരോടും ചിരിച്ചുകൊണ്ട് "അസ്സലാമു അലൈകും" പറഞ്ഞു. എല്ലാവരും സന്തോഷത്തോടെ "വഅലൈകുമുസ്സലാം" എന്ന് മടക്കി. സലാം പറയൽ സുന്നത്തും മടക്കൽ ഫർളുമാണ് — അത് നമ്മുടെ ഇടയിൽ സ്നേഹം വളർത്തും!'
+  },
+  {
+    tier: 2, title: '5. ഉറങ്ങിപ്പോയ ളുഹ്ർ', emoji: '⏰', bg: 'from-amber-50 to-white',
+    text: 'പരീക്ഷയ്ക്ക് രാത്രി മുഴുവൻ പഠിച്ച ഫാരിസ് ഉച്ചയ്ക്ക് ഉറങ്ങിപ്പോയി. ഉണർന്നപ്പോൾ അസ്വർ ആയിരുന്നു. ഉസ്താദ് പറഞ്ഞു: "ഉറക്കം കൊണ്ടോ മറവി കൊണ്ടോ നഷ്ടപ്പെട്ട നിസ്കാരം ഓർമ്മ വന്ന ഉടനെ ഖളാഅ് വീട്ടുക."'
+  },
+  {
+    tier: 2, title: '6. ബാംഗ്ലൂർ യാത്ര', emoji: '🚌', bg: 'from-sky-50 to-white',
+    text: 'ആദ്യമായി ദൂരയാത്ര പോകുന്ന ഹിബയോട് ഉപ്പ പറഞ്ഞു: "അനുവദനീയമായ ദീർഘയാത്രയിൽ നാട്ടിന്റെ അതിർത്തി കടന്നാൽ നാല് റക്അത്തുള്ള നിസ്കാരം രണ്ടാക്കി ചുരുക്കാം. തക്ബീറത്തുൽ ഇഹ്റാമിൽ ഖസ്‌റിന്റെ നിയ്യത്ത് വേണം."'
+  },
+  {
+    tier: 2, title: '7. മൂന്നോ നാലോ?', emoji: '🤔', bg: 'from-emerald-50 to-white',
+    text: 'ഇശാ നിസ്കാരത്തിനിടെ മൂന്നാണോ നാലാണോ എന്ന് സിനാന് സംശയമായി. അവൻ ഉറപ്പുള്ള മൂന്ന് കണക്കാക്കി ഒരു റക്അത്ത് കൂടി നിസ്കരിച്ചു, സലാമിന് മുമ്പ് സഹ്‌വിന്റെ സുജൂദും ചെയ്തു.'
+  }
+];
+
+function renderStories() {
+  const tier = getUserTier();
+  const visible = storiesData.filter(s => s.tier <= tier);
+  const grid = document.getElementById('stories-grid');
+  grid.innerHTML = visible.map((s) => {
+    const idx = storiesData.indexOf(s);
+    return `
+      <div class="bg-gradient-to-br ${s.bg} rounded-3xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between gap-4">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-3xl">${s.emoji}</span>
+            <button onclick="readMalayalam(storiesData[${idx}].title + '. ' + storiesData[${idx}].text)"
+              class="px-3 py-1.5 rounded-full bg-white hover:bg-sky-50 text-sky-800 border border-sky-200 font-bold text-xs shadow-sm transition">
+              🔊 വായിച്ചു തരൂ
+            </button>
+          </div>
+          <h3 class="text-lg font-extrabold text-slate-900">${s.title}</h3>
+          <p class="text-sm sm:text-base text-slate-700 leading-relaxed">${s.text}</p>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ============================================================================
+// 7. WUDU & SALAH DATA + INTERACTIVE SVG RENDERER
+// ============================================================================
+function floorShadow(cx = 180, cy = 204, rx = 62) {
+  return `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="8" fill="#0F172A" opacity="0.08"/>`;
+}
+function headFront(cx, cy, highlightFace = false) {
+  const cap = charType === 'girl'
+    ? `<path d="M${cx - 24} ${cy + 20} Q${cx - 26} ${cy - 28} ${cx} ${cy - 28} Q${cx + 26} ${cy - 28} ${cx + 24} ${cy + 20} Z" fill="#F1F5F9" stroke="#1E293B" stroke-width="2.2"/>`
+    : `<path d="M${cx - 19} ${cy - 9} Q${cx - 18} ${cy - 26} ${cx} ${cy - 26} Q${cx + 18} ${cy - 26} ${cx + 19} ${cy - 9} Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.2"/>`;
+  return `${cap}
+    <circle cx="${cx}" cy="${cy}" r="19" fill="${highlightFace ? '#FDBA74' : '#F3C6A5'}" stroke="${highlightFace ? '#EF5A29' : '#1E293B'}" stroke-width="${highlightFace ? '3' : '2.2'}"/>
+    ${highlightFace ? `<circle class="coral-glow" cx="${cx}" cy="${cy}" r="19" fill="#EF5A29" opacity="0.45"/>` : ''}
+    <circle cx="${cx - 6.5}" cy="${cy - 1}" r="2.4" fill="#1E293B"/><circle cx="${cx + 6.5}" cy="${cy - 1}" r="2.4" fill="#1E293B"/>
+    <path d="M${cx - 4} ${cy + 8} Q${cx} ${cy + 11} ${cx + 4} ${cy + 8}" stroke="#1E293B" stroke-width="1.8" stroke-linecap="round" fill="none"/>`;
+}
+function headSide(cx, cy) {
+  if (charType === 'girl') {
+    return `<path d="M${cx - 20} ${cy + 18} Q${cx - 22} ${cy - 22} ${cx + 2} ${cy - 22} Q${cx + 18} ${cy - 22} ${cx + 16} ${cy + 16} Z" fill="#F1F5F9" stroke="#1E293B" stroke-width="2.2"/>
+      <circle cx="${cx + 4}" cy="${cy}" r="16" fill="#F3C6A5" stroke="#1E293B" stroke-width="2"/>
+      <circle cx="${cx + 11}" cy="${cy - 1}" r="2.3" fill="#1E293B"/>`;
+  }
+  return `<circle cx="${cx}" cy="${cy}" r="18" fill="#F3C6A5" stroke="#1E293B" stroke-width="2.2"/>
+    <path d="M${cx - 17} ${cy - 8} Q${cx - 15} ${cy - 23} ${cx} ${cy - 23} Q${cx + 15} ${cy - 23} ${cx + 16} ${cy - 8} Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.2"/>
+    <circle cx="${cx + 9}" cy="${cy - 1}" r="2.3" fill="#1E293B"/>`;
+}
+
+const wuduSteps = [
+  {
+    id: 'wudu_01_mouth_nose', num: 1, short: 'വായയും മൂക്കും', badge: 'സുന്നത്ത്', badgeType: 'sunnat', file: 'wudu_01_mouth_nose.mp4',
+    title: '1. ബിസ്‌മിയും വായയും മൂക്കും കഴുകലും',
+    desc: '<strong>ബിസ്‌മില്ലാഹ്</strong> ചൊല്ലി ഇരു മുൻകൈകളും കഴുകിയ ശേഷം, <strong>വായിൽ വെള്ളം കൊപ്ലിച്ചു തുപ്പലും മൂക്കിൽ വെള്ളം കയറ്റി ചീറ്റലും</strong> (3 തവണ) സുന്നത്താണ്.',
+    tip: 'മുഖം കഴുകുന്നതിന് മുമ്പ് തന്നെയാണ് വായയും മൂക്കും കഴുകേണ്ടത്.',
+    prompt: 'Clean minimalist 3D animated young adult {CHAR}, standing at a minimal white ablution tap, 3/4 front-side angle, pure light neutral studio background. Gently rinsing mouth and nose with clear water from cupped right palm for Wudu. Subtle glowing coral-orange (#EF5A29) highlight around mouth and nose area. Fixed camera, no text, no UI icons.',
+    svg: () => `<svg viewBox="0 0 360 225" class="w-full h-full max-w-[360px]" fill="none">${floorShadow(180, 206, 56)}<path d="M142 138 H218 L210 200 H150 Z" fill="#F8FAFC" stroke="#1E293B" stroke-width="2.2"/>${headFront(180, 94, false)}<ellipse class="coral-glow" cx="180" cy="100" rx="11" ry="8" fill="#EF5A29" opacity="0.7"/><path class="w-drop-1" d="M174 106 C174 106 169 113 169 117 a5 5 0 0 0 10 0 c0-4-5-11-5-11Z" fill="#0284C7"/><path class="w-drop-2" d="M188 106 C188 106 183 113 183 117 a5 5 0 0 0 10 0 c0-4-5-11-5-11Z" fill="#38BDF8"/></svg>`
+  },
+  {
+    id: 'wudu_02_face', num: 2, short: 'നിയ്യത്തും മുഖവും', badge: 'ഫർള്', badgeType: 'farl', file: 'wudu_02_face.mp4',
+    title: '2. നിയ്യത്തും മുഖം കഴുകലും',
+    desc: 'മുഖം കഴുകിത്തുടങ്ങുമ്പോൾ <strong>"വുളൂഇന്റെ ഫർള് ഞാൻ വീട്ടുന്നു"</strong> എന്ന് മനസ്സിൽ കരുതുക. നെറ്റിയിലെ മുടി മുതൽ താടിയെല്ലിന്റെ അറ്റം വരെയും ഇരു ചെവികൾക്കിടയിലും വെള്ളം ഒലിപ്പിച്ച് കഴുകുക.',
+    tip: 'വെള്ളം മുഖത്തിലൂടെ ഒഴുകിയിറങ്ങണം (ഫത്ഹുൽ മുഈൻ).',
+    prompt: 'Clean minimalist 3D animated young adult {CHAR}, standing at a minimal white ablution tap, 3/4 front-side angle, pure light neutral studio background. Scooping clear water in both palms and washing the entire face from hairline to chin and ear to ear. Subtle glowing coral-orange (#EF5A29) outline highlighting the face boundary. Fixed camera, no text, no UI icons.',
+    svg: () => `<svg viewBox="0 0 360 225" class="w-full h-full max-w-[360px]" fill="none">${floorShadow(180, 206, 56)}<path d="M142 132 H218 L210 200 H150 Z" fill="#F8FAFC" stroke="#1E293B" stroke-width="2.2"/>${headFront(180, 88, true)}<path class="w-drop-1" d="M164 82 C164 82 159 89 159 93 a5 5 0 0 0 10 0 c0-4-5-11-5-11Z" fill="#0284C7"/><path class="w-drop-2" d="M180 76 C180 76 175 83 175 87 a5 5 0 0 0 10 0 c0-4-5-11-5-11Z" fill="#38BDF8"/><path class="w-drop-3" d="M196 82 C196 82 191 89 191 93 a5 5 0 0 0 10 0 c0-4-5-11-5-11Z" fill="#0284C7"/></svg>`
+  },
+  {
+    id: 'wudu_03_arms', num: 3, short: 'കൈകൾ', badge: 'ഫർള്', badgeType: 'farl', file: 'wudu_03_arms.mp4',
+    title: '3. രണ്ടു കൈകളും മുട്ടുൾപ്പെടെ കഴുകൽ',
+    desc: 'രണ്ടു കൈകളും വിരലറ്റം മുതൽ <strong>കൈമുട്ട് ഉൾപ്പെടെ</strong> വെള്ളം ഒലിപ്പിച്ച് കഴുകുക. ആദ്യം വലതുകൈയും പിന്നെ ഇടതുകൈയും കഴുകുക.',
+    tip: 'നഖത്തിനടിയിൽ അഴുക്കില്ലെന്ന് ഉറപ്പുവരുത്തുക.',
+    prompt: 'Clean minimalist 3D animated young adult {CHAR} with sleeves neatly rolled above the elbows, standing at a minimal white ablution tap, 3/4 front-side angle, pure light neutral studio background. Washing the right arm from fingertips past the elbow, then left arm. Glowing coral-orange (#EF5A29) highlight illuminating hand, forearm, and elbow. Fixed camera, no text, no UI icons.',
+    svg: () => `<svg viewBox="0 0 360 225" class="w-full h-full max-w-[360px]" fill="none">${floorShadow(180, 206, 70)}<path d="M90 154 L180 112 L258 72" stroke="#F3C6A5" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/><path class="coral-glow" d="M90 154 L180 112 L258 72" stroke="#EF5A29" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/><path d="M90 154 L180 112 L258 72" stroke="#1E293B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path class="w-wave" d="M90 154 L180 112 L258 72" stroke="#0284C7" stroke-width="5" stroke-linecap="round"/><circle cx="180" cy="112" r="18" stroke="#EF5A29" stroke-width="3" stroke-dasharray="5 4" fill="none"/></svg>`
+  },
+  {
+    id: 'wudu_04_head', num: 4, short: 'തല തടവൽ', badge: 'ഫർള്', badgeType: 'farl', file: 'wudu_04_head.mp4',
+    title: '4. തല തടവൽ (മസ്ഹ്)',
+    desc: 'തലയുടെ അൽപമെങ്കിലും നനഞ്ഞ കൈകൊണ്ട് തടവുക (ഫർള്). തല മുഴുവൻ തടവലും ശേഷം ചെവികൾ തടവലും സുന്നത്താണ്.',
+    tip: 'നനഞ്ഞ കൈകൾ മുന്നിൽ നിന്ന് പിന്നിലേക്കും തിരിച്ചു മുന്നിലേക്കും തടവുക.',
+    prompt: 'Clean minimalist 3D animated young adult {CHAR}, standing at a minimal white ablution tap, 3/4 front-side angle, pure light neutral studio background. Smoothly wiping wet palms over the top of the head (Masah) for Wudu. Glowing coral-orange (#EF5A29) highlight across the front hairline and crown. Fixed camera, no text, no UI icons.',
+    svg: () => `<svg viewBox="0 0 360 225" class="w-full h-full max-w-[360px]" fill="none">${floorShadow(180, 206, 56)}<path d="M142 146 H218 L210 200 H150 Z" fill="#F8FAFC" stroke="#1E293B" stroke-width="2.2"/>${headFront(180, 108, false)}<path class="coral-glow" d="M158 92 Q180 68 202 92" stroke="#EF5A29" stroke-width="10" stroke-linecap="round" fill="none"/><g class="anim-wipe"><rect x="160" y="64" width="40" height="14" rx="7" fill="#EF5A29" stroke="#1E293B" stroke-width="2"/></g></svg>`
+  },
+  {
+    id: 'wudu_05_feet', num: 5, short: 'കാലുകൾ', badge: 'ഫർള്', badgeType: 'farl', file: 'wudu_05_feet.mp4',
+    title: '5. രണ്ടു കാലുകളും ഞെരിയാണി ഉൾപ്പെടെ കഴുകൽ',
+    desc: 'രണ്ടു കാലുകളും <strong>ഞെരിയാണി (കണങ്കാലിലെ ഇരുവശത്തുമുള്ള മുഴ) ഉൾപ്പെടെ</strong> വെള്ളം ഒലിപ്പിച്ച് കഴുകുക.',
+    tip: 'കാൽവിരലുകൾക്കിടയിൽ ഇടതുകൈയുടെ ചെറുവിരൽ കൊണ്ട് ഉരച്ചു കഴുകൽ സുന്നത്താണ്.',
+    prompt: 'Clean minimalist 3D animated young adult {CHAR}, seated beside a low white ablution tap, 3/4 side angle, pure light neutral studio background. Washing right foot up past the ankle bones, then left foot. Glowing coral-orange (#EF5A29) highlight illuminating foot and ankle. Fixed camera, no text, no UI icons.',
+    svg: () => `<svg viewBox="0 0 360 225" class="w-full h-full max-w-[360px]" fill="none">${floorShadow(180, 204, 68)}<path d="M156 54 V134 Q156 154 176 154 H228 Q238 154 238 164 Q238 174 226 174 H154 Q134 174 134 150 V54 Z" fill="#F3C6A5" stroke="#1E293B" stroke-width="2.4"/><path class="coral-glow" d="M156 112 V134 Q156 154 176 154 H228 Q238 154 238 164 Q238 174 226 174 H154 Q134 174 134 150 V112 Z" fill="#EF5A29" opacity="0.5"/><path class="w-wave" d="M145 106 V150 Q145 164 172 164 H228" stroke="#0284C7" stroke-width="5" stroke-linecap="round"/><circle cx="146" cy="134" r="8" fill="#EF5A29" stroke="#FFF" stroke-width="2"/></svg>`
+  },
+  {
+    id: 'wudu_06_tartib', num: 6, short: 'തർത്തീബ്', badge: 'ഫർള്', badgeType: 'farl', file: 'wudu_06_tartib.mp4',
+    title: '6. തർത്തീബ് (ക്രമം പാലിക്കൽ)',
+    desc: 'ആദ്യം <strong>മുഖം</strong> (നിയ്യത്തോടെ), പിന്നെ <strong>കൈകൾ</strong>, പിന്നെ <strong>തല</strong>, ഒടുവിൽ <strong>കാലുകൾ</strong> എന്ന കൃത്യമായ ക്രമത്തിൽ തന്നെ വുളൂഅ് ചെയ്യൽ ഫർളാണ്.',
+    tip: 'ക്രമം തെറ്റിയാൽ വുളൂഅ് ശരിയാകില്ല.',
+    prompt: 'Clean minimalist 3D animated young adult {CHAR}, full-body 3/4 front view, pure light neutral studio background. Standing calm while glowing coral-orange (#EF5A29) highlights illuminate Wudu zones sequentially top-to-bottom: face, arms to elbows, head, feet to ankles. Fixed camera, no text, no UI icons.',
+    svg: () => `<svg viewBox="0 0 360 225" class="w-full h-full max-w-[360px]" fill="none"><rect x="44" y="42" width="110" height="54" rx="14" fill="#FFF7ED" stroke="#EF5A29" stroke-width="2.5"/><text x="99" y="75" text-anchor="middle" fill="#9A3412" font-size="14" font-weight="bold">1. മുഖം</text><path d="M160 69 H198" stroke="#EF5A29" stroke-width="3" stroke-linecap="round"/><rect x="204" y="42" width="110" height="54" rx="14" fill="#FFF7ED" stroke="#EF5A29" stroke-width="2.5"/><text x="259" y="75" text-anchor="middle" fill="#9A3412" font-size="14" font-weight="bold">2. കൈകൾ</text><path d="M259 102 V126" stroke="#EF5A29" stroke-width="3" stroke-linecap="round"/><rect x="204" y="132" width="110" height="54" rx="14" fill="#FFF7ED" stroke="#EF5A29" stroke-width="2.5"/><text x="259" y="165" text-anchor="middle" fill="#9A3412" font-size="14" font-weight="bold">3. തല</text><path d="M198 159 H160" stroke="#EF5A29" stroke-width="3" stroke-linecap="round"/><rect class="coral-glow" x="44" y="132" width="110" height="54" rx="14" fill="#EF5A29"/><text x="99" y="165" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="bold">4. കാലുകൾ</text></svg>`
+  }
+];
+
+const salahSteps = [
+  {
+    id: 'salah_01_takbir', num: 1, short: 'തക്ബീർ', badge: 'ഫർള്', badgeType: 'farl', file: 'salah_01_takbir.mp4', audioKey: 'dhikr_takbir',
+    title: '1. നിയ്യത്തും തക്ബീറത്തുൽ ഇഹ്റാമും',
+    desc: 'ഖിബ്‌ലയ്ക്ക് നേരെ നിന്ന് നിയ്യത്ത് ചെയ്ത്, രണ്ടു കൈകളും ചുമലുകൾക്കും ചെവികൾക്കും നേരെ ഉയർത്തി <strong>"അല്ലാഹു അക്ബർ"</strong> എന്ന് പറയുക.',
+    arabic: 'اللَّهُ أَكْبَرُ', pron: 'അല്ലാഹു അക്ബർ', meaning: 'അല്ലാഹു ഏറ്റവും വലിയവനാണ്.',
+    tip: 'ഉള്ളംകൈകൾ ഖിബ്‌ലയ്ക്ക് നേരെയാകൽ സുന്നത്താണ്.',
+    prompt: 'Clean minimalist 3D animated young adult {CHAR}, standing upright on a plain white prayer mat, 3/4 front-side angle, pure light neutral studio background. Smoothly raising both open hands to shoulder level with palms forward and thumbs near earlobes for Takbir, pausing, then lowering. Coral-orange (#EF5A29) highlight on raised palms. Fixed camera, no text, no UI icons.',
+    svg: () => `<svg viewBox="0 0 360 225" class="w-full h-full max-w-[360px]" fill="none">${floorShadow(180, 206, 50)}<rect x="164" y="164" width="12" height="36" rx="6" fill="#334155"/><rect x="184" y="164" width="12" height="36" rx="6" fill="#334155"/><path d="M154 96 H206 L212 172 H148 Z" fill="#F8FAFC" stroke="#1E293B" stroke-width="2.2"/><g class="anim-takbeer-l"><path d="M158 104 L132 104 L132 76" stroke="#F8FAFC" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M158 104 L132 104 L132 76" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><ellipse class="coral-glow" cx="132" cy="68" rx="8" ry="10" fill="#EF5A29" stroke="#1E293B" stroke-width="2"/></g><g class="anim-takbeer-r"><path d="M202 104 L228 104 L228 76" stroke="#F8FAFC" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M202 104 L228 104 L228 76" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><ellipse class="coral-glow" cx="228" cy="68" rx="8" ry="10" fill="#EF5A29" stroke="#1E293B" stroke-width="2"/></g>${headFront(180, 72, false)}</svg>`
+  },
+  {
+    id: 'salah_02_qiyam', num: 2, short: 'ഖിയാം', badge: 'ഫർള്', badgeType: 'farl', file: 'salah_02_qiyam.mp4', audioKey: 'dhikr_fatihah',
+    title: '2. ഖിയാമും സൂറത്തുൽ ഫാതിഹയും',
+    desc: 'നേരെ നിന്ന് വലതു കൈയുടെ തള്ളവിരലും ചെറുവിരലും കൊണ്ട് ഇടതു കൈയുടെ മണിബന്ധം പിടിച്ച് ബാക്കി മൂന്ന് വിരലുകൾ കൈത്തണ്ടയുടെ മുകളിൽ നിവർത്തി <strong>നെഞ്ചിന് താഴെയും പൊക്കിളിന് മുകളിലുമായി</strong> വെക്കുക. ഫാതിഹ ഓതുക.',
+    arabic: 'بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ ۝ الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ', pron: 'ബിസ്‌മില്ലാഹിർറഹ്‌മാനിർറഹീം. അൽഹംദുലില്ലാഹി റബ്ബിൽ ആലമീൻ...', meaning: 'പരമകാരുണികനും കരുണാനിധിയുമായ അല്ലാഹുവിന്റെ നാമത്തിൽ.',
+    tip: 'സുജൂദ് ചെയ്യുന്ന സ്ഥലത്തേക്ക് ശാന്തമായി നോക്കി നിൽക്കുക.',
+    prompt: 'Clean minimalist 3D animated young adult {CHAR}, standing completely upright on a plain white prayer mat, 3/4 front-side medium-full shot so hand details are clearly visible, pure light neutral studio background. Arms folded below chest and above navel in exact Fathul Mueen Qiyam grip: right thumb and right pinky wrap around to hold the left wrist, while the three middle fingers (index, middle, ring) lie flat and stretched straight along the top of the left forearm. Subtle breathing motion, coral-orange (#EF5A29) highlight on folded hands. Fixed camera, no text, no UI icons.',
+    svg: () => `<svg viewBox="0 0 360 225" class="w-full h-full max-w-[360px]" fill="none">${floorShadow(180, 206, 50)}<rect x="164" y="164" width="12" height="36" rx="6" fill="#334155"/><rect x="184" y="164" width="12" height="36" rx="6" fill="#334155"/><g class="anim-breathe"><path d="M154 96 H206 L212 172 H148 Z" fill="#F8FAFC" stroke="#1E293B" stroke-width="2.2"/><path d="M156 106 L146 128 L176 128" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M204 106 L214 128 L184 128" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round" fill="none"/><rect class="coral-glow" x="164" y="121" width="32" height="14" rx="7" fill="#EF5A29" stroke="#1E293B" stroke-width="2"/>${headFront(180, 72, false)}</g></svg>`
+  },
+  {
+    id: 'salah_03_ruku', num: 3, short: 'റുകൂഅ്', badge: 'ഫർള്', badgeType: 'farl', file: 'salah_03_ruku.mp4', audioKey: 'dhikr_ruku',
+    title: '3. റുകൂഅ് (90° കുനിയൽ)',
+    desc: 'കൈകൾ കാൽമുട്ടുകളിൽ അമർത്തിപ്പിടിച്ച് <strong>മുതുകും പിരടിയും 90° നേരെ</strong> കുനിയുക. അൽപനേരം അടങ്ങി നിൽക്കുക.',
+    arabic: 'سُبْحَانَ رَبِّيَ الْعَظِيمِ وَبِحَمْدِهِ', pron: 'സുബ്‌ഹാന റബ്ബിയൽ അളീമി വബിഹംദിഹി (3 തവണ)', meaning: 'അത്യുന്നതനായ എന്റെ രക്ഷിതാവിന്റെ പരിശുദ്ധിയെ ഞാൻ വാഴ്ത്തുന്നു.',
+    tip: 'മുതുക് ഒരു മേശപ്പുറം പോലെ നേരെ പിടിക്കുക.',
+    prompt: 'Clean minimalist 3D animated young adult {CHAR}, standing on a plain white prayer mat, 3/4 side angle, pure light neutral studio background. Smooth loop: bending cleanly at the hips into a strict 90-degree flat horizontal Ruku posture with back and neck level like a tabletop, palms gripping kneecaps, pausing, then returning upright. Straight glowing coral-orange (#EF5A29) alignment bar along the flat back. Fixed camera, no text, no UI icons.',
+    svg: () => `<svg viewBox="0 0 360 225" class="w-full h-full max-w-[360px]" fill="none">${floorShadow(174, 206, 62)}<path d="M148 146 V198 H164" stroke="#334155" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><g class="anim-ruku"><rect x="138" y="116" width="84" height="34" rx="15" fill="#F8FAFC" stroke="#1E293B" stroke-width="2.3"/><line class="coral-glow" x1="146" y1="116" x2="218" y2="116" stroke="#EF5A29" stroke-width="7" stroke-linecap="round"/><path d="M208 136 L158 172" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/><circle class="coral-glow" cx="156" cy="174" r="8" fill="#EF5A29" stroke="#1E293B" stroke-width="2"/>${headSide(236, 132)}</g></svg>`
+  },
+  {
+    id: 'salah_04_itidal', num: 4, short: 'ഇഅ്തിദാൽ', badge: 'ഫർള്', badgeType: 'farl', file: 'salah_04_itidal.mp4', audioKey: 'dhikr_itidal',
+    title: '4. ഇഅ്തിദാൽ (നിവർന്നു നിൽക്കൽ)',
+    desc: 'റുകൂഇൽ നിന്ന് പൂർണ്ണമായി നിവർന്നു നിന്ന് അൽപനേരം അടങ്ങി നിൽക്കുക.',
+    arabic: 'سَمِعَ اللَّهُ لِمَنْ حَمِدَهُ — رَبَّنَا لَكَ الْحَمْدُ', pron: 'സമിഅല്ലാഹു ലിമൻ ഹമിദഹ് — റബ്ബനാ ലകൽ ഹംദ്', meaning: 'അല്ലാഹുവിനെ സ്തുതിച്ചവന്റെ സ്തുതി അവൻ സ്വീകരിക്കട്ടെ.',
+    tip: 'ശരിക്ക് നിവർന്നു നിൽക്കൽ ഫർളാണ്.',
+    prompt: 'Clean minimalist 3D animated young adult {CHAR}, on a plain white prayer mat, 3/4 side angle, pure light neutral studio background. Smoothly rising from Ruku into a completely straight upright standing posture (Itidal). Coral-orange (#EF5A29) vertical alignment highlight along the straight spine. Fixed camera, no text, no UI icons.',
+    svg: () => `<svg viewBox="0 0 360 225" class="w-full h-full max-w-[360px]" fill="none">${floorShadow(170, 206, 52)}<path d="M162 146 V198 H176" stroke="#334155" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><g class="anim-itidal"><rect x="148" y="92" width="32" height="62" rx="14" fill="#F8FAFC" stroke="#1E293B" stroke-width="2.2"/><line class="coral-glow" x1="152" y1="98" x2="152" y2="148" stroke="#EF5A29" stroke-width="6" stroke-linecap="round"/><path d="M164 102 V154" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>${headSide(164, 70)}</g></svg>`
+  },
+  {
+    id: 'salah_05_sujud', num: 5, short: 'സുജൂദ്', badge: 'ഫർള്', badgeType: 'farl', file: 'salah_05_sujud.mp4', audioKey: 'dhikr_sujood',
+    title: '5. സുജൂദ് (7 അവയവങ്ങൾ നിലത്തുവെക്കൽ)',
+    desc: '<strong>നെറ്റി, 2 കൈവെള്ളകൾ, 2 കാൽമുട്ടുകൾ, 2 കാൽവിരലുകളുടെ ഉൾഭാഗം</strong> (ആകെ 7 അവയവങ്ങൾ) നിലത്തു മുട്ടിക്കുക.',
+    arabic: 'سُبْحَانَ رَبِّيَ الْأَعْلَى وَبِحَمْدِهِ', pron: 'സുബ്‌ഹാന റബ്ബിയൽ അഅ്‌ലാ വബിഹംദിഹി (3 തവണ)', meaning: 'അത്യുന്നതനായ എന്റെ രക്ഷിതാവിന്റെ പരിശുദ്ധിയെ ഞാൻ വാഴ്ത്തുന്നു.',
+    tip: 'കൈമുട്ടുകൾ നിലത്തുനിന്ന് ഉയർത്തിപ്പിടിക്കുക.',
+    prompt: 'Clean minimalist 3D animated young adult {CHAR}, on a plain white prayer mat, 3/4 side angle, pure light neutral studio background. Smoothly prostrating into Sujood with elbows lifted off the floor. Coral-orange (#EF5A29) highlights on all 7 contact points: forehead, both palms, both knees, and curled toes of both feet. Fixed camera, no text, no UI icons.',
+    svg: () => `<svg viewBox="0 0 360 225" class="w-full h-full max-w-[360px]" fill="none">${floorShadow(180, 204, 96)}<path d="M96 196 L112 176 L160 196" stroke="#334155" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><g class="anim-sujood"><path d="M160 192 L150 148 Q190 134 226 180" stroke="#F8FAFC" stroke-width="26" stroke-linecap="round"/><path d="M160 192 L150 148 Q190 134 226 180" stroke="#1E293B" stroke-width="2.4" stroke-linecap="round" fill="none"/><path d="M204 158 L210 176 L226 196" stroke="#1E293B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="246" cy="186" r="16" fill="#F3C6A5" stroke="#1E293B" stroke-width="2.2"/></g><circle class="coral-glow" cx="96" cy="198" r="7" fill="#EF5A29" stroke="#FFF" stroke-width="2"/><circle class="coral-glow" cx="160" cy="198" r="7" fill="#EF5A29" stroke="#FFF" stroke-width="2"/><circle class="coral-glow" cx="226" cy="198" r="7" fill="#EF5A29" stroke="#FFF" stroke-width="2"/><circle class="coral-glow" cx="254" cy="198" r="7" fill="#EF5A29" stroke="#FFF" stroke-width="2"/></svg>`
+  },
+  {
+    id: 'salah_06_jalsa', num: 6, short: 'ജൽസ', badge: 'ഫർള്', badgeType: 'farl', file: 'salah_06_jalsa.mp4', audioKey: 'dhikr_jalsa',
+    title: '6. ഇരു സുജൂദുകൾക്കിടയിലെ ഇരുത്തം (ജൽസ)',
+    desc: 'ഒന്നാം സുജൂദിൽ നിന്ന് ഉയർന്ന് ശാന്തമായി ഇരിക്കുക. ഇരു കൈകളും തുടകളിൽ വെക്കുക.',
+    arabic: 'رَبِّ اغْفِرْ لِي وَارْحَمْنِي وَاجْبُرْنِي وَارْفَعْنِي وَارْزُقْنِي وَاهْدِنِي وَعَافِنِي', pron: 'റബ്ബിഗ്‌ഫിർലീ വർഹംനീ വജ്ബുർനീ...', meaning: 'എന്റെ രക്ഷിതാവേ, എനിക്ക് പൊറുത്തുതരികയും കരുണ ചെയ്യുകയും ചെയ്യേണമേ.',
+    tip: 'ശാന്തമായി ഇരുന്ന ശേഷം രണ്ടാം സുജൂദ് ചെയ്യുക.',
+    prompt: 'Clean minimalist 3D animated young adult {CHAR}, on a plain white prayer mat, 3/4 side angle, pure light neutral studio background. Smoothly rising from Sujood into upright Iftirash sitting (Jalsa) with both palms flat on thighs. Coral-orange (#EF5A29) highlight on upright spine and palms. Fixed camera, no text, no UI icons.',
+    svg: () => `<svg viewBox="0 0 360 225" class="w-full h-full max-w-[360px]" fill="none">${floorShadow(175, 204, 68)}<path d="M126 196 H212" stroke="#334155" stroke-width="16" stroke-linecap="round"/><g class="anim-jalsa"><rect x="136" y="112" width="38" height="74" rx="15" fill="#F8FAFC" stroke="#1E293B" stroke-width="2.3"/><path d="M158 128 L184 166 L208 172" stroke="#1E293B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><ellipse class="coral-glow" cx="212" cy="173" rx="9" ry="5" fill="#EF5A29" stroke="#1E293B" stroke-width="2"/>${headSide(156, 88)}</g></svg>`
+  },
+  {
+    id: 'salah_07_tashahhud', num: 7, short: 'അത്തഹിയ്യാത്ത്', badge: 'ഫർള്', badgeType: 'farl', file: 'salah_07_tashahhud.mp4', audioKey: 'dhikr_tashahhud',
+    title: '7. അവസാന അത്തഹിയ്യാത്തും സ്വലാത്തും',
+    desc: 'അവസാന ഇരുത്തത്തിൽ ഇരുന്ന് <strong>അത്തഹിയ്യാത്തും സ്വലാത്തും</strong> ചൊല്ലുക. "ഇല്ലല്ലാഹ്" പറയുമ്പോൾ വലതു ചൂണ്ടുവിരൽ മാത്രം ഉയർത്തുക.',
+    arabic: 'التَّحِيَّاتُ الْمُبَارَكَاتُ الصَّلَوَاتُ الطَّيِّبَاتُ لِلَّهِ... اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ', pron: 'അത്തഹിയ്യാത്തുൽ മുബാറകാത്തു... അല്ലാഹുമ്മ സ്വല്ലി അലാ മുഹമ്മദ്', meaning: 'എല്ലാ അഭിവാദ്യങ്ങളും ബറകത്തുകളും അല്ലാഹുവിനാണ്.',
+    tip: 'വലതുകൈ തുടയിൽ തന്നെ ഉറപ്പിച്ചു വെച്ച് ചൂണ്ടുവിരൽ മാത്രം ഉയർത്തുക.',
+    prompt: 'Locked static camera, frozen posture. Clean minimalist 3D animated young adult {CHAR}, seated calmly on a plain white prayer mat in Tashahhud posture, 3/4 front-side angle, pure light neutral studio background. Both forearms, wrists, and hands remain completely stationary and pressed firmly onto the thighs near the knees for the entire clip; left fingers closed flat, right pinky, ring, and middle fingers curled with thumb tucked neatly beneath the base of the pointing right index finger. Only gentle breathing, natural blink, and the soft coral-orange (#EF5A29) glow around the pointing right index finger pulses softly. No text, no UI icons.',
+    svg: () => `<svg viewBox="0 0 360 225" class="w-full h-full max-w-[360px]" fill="none">${floorShadow(175, 204, 68)}<path d="M126 196 H212" stroke="#334155" stroke-width="16" stroke-linecap="round"/><g class="anim-breathe"><rect x="136" y="112" width="38" height="74" rx="15" fill="#F8FAFC" stroke="#1E293B" stroke-width="2.3"/><path d="M158 128 L184 166 L206 170" stroke="#1E293B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="208" cy="170" r="7" fill="#F3C6A5" stroke="#1E293B" stroke-width="2"/><g class="anim-finger"><path d="M212 168 L232 156" stroke="#EF5A29" stroke-width="5.5" stroke-linecap="round"/><circle class="coral-glow" cx="234" cy="154" r="8" stroke="#EF5A29" stroke-width="2.5" fill="none"/></g>${headSide(156, 88)}</g></svg>`
+  },
+  {
+    id: 'salah_08_salam', num: 8, short: 'സലാം', badge: 'ഫർള്', badgeType: 'farl', file: 'salah_08_salam.mp4', audioKey: 'dhikr_salam',
+    title: '8. സലാം വീട്ടൽ',
+    desc: 'ആദ്യം <strong>വലതു ഭാഗത്തേക്കും</strong> (ഫർള്) പിന്നെ <strong>ഇടതു ഭാഗത്തേക്കും</strong> (സുന്നത്ത്) മുഖം തിരിച്ച് സലാം പറയുക.',
+    arabic: 'السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ', pron: 'അസ്സലാമു അലൈകും വറഹ്മതുല്ലാഹ്', meaning: 'നിങ്ങൾക്ക് അല്ലാഹുവിന്റെ രക്ഷയും കാരുണ്യവും ഉണ്ടാവട്ടെ.',
+    tip: 'നിസ്കാരം പൂർത്തിയായി! ഇനി മാതാപിതാക്കൾക്ക് വേണ്ടി ദുആ ചെയ്യാം.',
+    prompt: 'Clean minimalist 3D animated young adult {CHAR}, seated calmly on a plain white prayer mat, hands flat on thighs, 3/4 front view, pure light neutral studio background. Smooth loop: turning head respectfully to the right for first Salam, pausing, then turning left for second Salam. Coral-orange (#EF5A29) directional highlight arcs. Fixed camera, no text, no UI icons.',
+    svg: () => `<svg viewBox="0 0 360 225" class="w-full h-full max-w-[360px]" fill="none">${floorShadow(180, 204, 62)}<path d="M134 196 H226" stroke="#334155" stroke-width="16" stroke-linecap="round"/><path d="M150 112 H210 L216 192 H144 Z" fill="#F8FAFC" stroke="#1E293B" stroke-width="2.2"/><g class="anim-salam">${headFront(180, 84, false)}</g><path class="coral-glow" d="M134 84 H114 M120 78 L114 84 L120 90" stroke="#EF5A29" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path class="coral-glow" d="M226 84 H246 M240 78 L246 84 L240 90" stroke="#EF5A29" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+  }
+];
+
+// ============================================================================
+// 8. UNIFIED MEDIA CARD RENDERER + INDEXEDDB + ADMIN MEDIA MANAGER
+// ============================================================================
+const IDB_NAME = 'KunjuFiqhMediaV2';
+const IDB_STORE = 'media';
+let idb = null;
+const localMedia = {};
+let cloudUrls = {};
+let isAdmin = false;
+let mgrKind = 'salah', mgrGender = 'boy', quickCloudTarget = null, twoFrameTargetKey = null;
+
+const state = {
+  wudu:  { idx: 0, paused: false, slow: false, auto: null },
+  salah: { idx: 0, paused: false, slow: false, auto: null }
+};
+
+function openVideoDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(IDB_NAME, 1);
+    req.onupgradeneeded = (e) => {
+      if (!e.target.result.objectStoreNames.contains(IDB_STORE)) {
+        e.target.result.createObjectStore(IDB_STORE, { keyPath: 'key' });
+      }
+    };
+    req.onsuccess = (e) => { idb = e.target.result; resolve(idb); };
+    req.onerror = (e) => reject(e.target.error);
+  });
+}
+function idbPutRecord(rec) {
+  return new Promise((resolve, reject) => {
+    if (!idb) return resolve();
+    const tx = idb.transaction(IDB_STORE, 'readwrite');
+    tx.objectStore(IDB_STORE).put(rec);
+    tx.oncomplete = () => resolve();
+    tx.onerror = (e) => reject(e.target.error);
+  });
+}
+function idbDelete(key) {
+  return new Promise((resolve) => {
+    if (!idb) return resolve();
+    const tx = idb.transaction(IDB_STORE, 'readwrite');
+    tx.objectStore(IDB_STORE).delete(key);
+    tx.oncomplete = () => resolve();
+  });
+}
+function idbLoadAll() {
+  return new Promise((resolve) => {
+    if (!idb) return resolve();
+    const tx = idb.transaction(IDB_STORE, 'readonly');
+    const req = tx.objectStore(IDB_STORE).getAll();
+    req.onsuccess = () => {
+      (req.result || []).forEach(rec => {
+        if (rec.mode === 'audio' && rec.blob) {
+          localAudioBlobs[rec.key] = URL.createObjectURL(rec.blob);
+        } else if (rec.mode === 'twoframe' && rec.startBlob && rec.endBlob) {
+          localMedia[rec.key] = { mode: 'twoframe', startUrl: URL.createObjectURL(rec.startBlob), endUrl: URL.createObjectURL(rec.endBlob) };
+        } else if (rec.blob) {
+          localMedia[rec.key] = { mode: 'single', url: URL.createObjectURL(rec.blob), type: rec.type || 'video/mp4' };
+        }
+      });
+      resolve();
+    };
+    req.onerror = () => resolve();
+  });
+}
+
+function onFirebaseAdminState(verified, email) {
+  const safeAdmin = Boolean(verified && email && !email.endsWith('@child.kunjufiqh.example'));
+  isAdmin = safeAdmin;
+  document.getElementById('admin-bar').classList.toggle('hidden', !isAdmin);
+  document.getElementById('admin-email-badge').textContent = isAdmin ? email : '';
+  document.getElementById('admin-btn-header').textContent = isAdmin ? '🛡️ അഡ്മിൻ' : '🔐 അഡ്മിൻ';
+  document.querySelectorAll('.admin-only').forEach(el => el.classList.toggle('hidden', !isAdmin));
+  updateAdminCount();
+}
+
+function applyCloudConfig(data) {
+  if (data.cloudUrls) cloudUrls = data.cloudUrls;
+  if (data.ustadAudioUrls) ustadAudioUrls = data.ustadAudioUrls;
+  if (data.ustadAudioVerified) ustadAudioVerified = data.ustadAudioVerified;
+  updateAdminCount();
+  renderMedia('wudu');
+  renderMedia('salah');
+  hydrateAudioWidgets();
+}
+
+function handleAdminHeaderClick() {
+  if (isAdmin) openVideoManager();
+  else {
+    document.getElementById('login-error').classList.add('hidden');
+    document.getElementById('login-pass').value = '';
+    openModal('modal-login');
+  }
+}
+
+async function submitAdminLogin(e) {
+  e.preventDefault();
+  const email = document.getElementById('login-email').value.trim();
+  const pass = document.getElementById('login-pass').value;
+  const err = document.getElementById('login-error');
+  err.classList.add('hidden');
+  try {
+    await window.fbAdmin.signIn(email, pass);
+    closeModal('modal-login');
+    showToast('അഡ്മിൻ സൈൻ ഇൻ വിജയകരം! 🛡️');
+  } catch (ex) {
+    err.textContent = ex.message || 'സൈൻ ഇൻ പരാജയപ്പെട്ടു.';
+    err.classList.remove('hidden');
+  }
+}
+
+async function logoutAdmin() {
+  await window.fbAdmin.signOut();
+  closeModal('modal-manager');
+  closeModal('modal-settings');
+  showToast('അഡ്മിൻ ലോഗ് ഔട്ട് ചെയ്തു.');
+}
+
+function openAdminSettings() { openModal('modal-settings'); }
+function updateAdminCount() {
+  const keys = new Set([...Object.keys(localMedia), ...Object.keys(cloudUrls).filter(k => cloudUrls[k])]);
+  const el = document.getElementById('admin-video-count');
+  if (el) el.textContent = `${keys.size} / 28 സ്ലോട്ടുകൾ`;
+}
+
+function getList(kind) { return kind === 'wudu' ? wuduSteps : salahSteps; }
+function getSlotKey(gender, stepId) { return `${gender}_${stepId}`; }
+
+function renderMedia(kind) {
+  const list = getList(kind);
+  const st = state[kind];
+  const item = list[st.idx];
+  const key = getSlotKey(charType, item.id);
+  const staticPath = `videos/${charType}/${item.file}`;
+
+  document.getElementById(`${kind}-pills`).innerHTML = list.map((it, i) => `
+    <button onclick="goMedia('${kind}', ${i})"
+      class="shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold transition ${
+        i === st.idx ? 'bg-slate-900 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+      }">${it.num}. ${it.short}</button>
+  `).join('');
+
+  document.getElementById(`${kind}-counter`).textContent = `${item.num} / ${list.length}`;
+  document.getElementById(`${kind}-prev`).disabled = st.idx === 0;
+  document.getElementById(`${kind}-next`).disabled = st.idx === list.length - 1;
+
+  const videoEl = document.getElementById(`${kind}-video`);
+  const gifEl = document.getElementById(`${kind}-gif`);
+  const cfWrap = document.getElementById(`${kind}-crossfade`);
+  const svgWrap = document.getElementById(`${kind}-svg-wrap`);
+  const delBtn = document.getElementById(`${kind}-delete-btn`);
+
+  svgWrap.innerHTML = item.svg();
+  videoEl.classList.add('hidden'); gifEl.classList.add('hidden'); cfWrap.classList.add('hidden'); svgWrap.classList.remove('hidden');
+
+  const localRec = localMedia[key];
+  const cloudUrl = cloudUrls[key];
+  if (delBtn) delBtn.classList.toggle('hidden', !Boolean(localRec || cloudUrl));
+
+  if (localRec && localRec.mode === 'twoframe') {
+    document.getElementById(`${kind}-cf-start`).src = localRec.startUrl;
+    document.getElementById(`${kind}-cf-end`).src = localRec.endUrl;
+    cfWrap.classList.remove('hidden'); svgWrap.classList.add('hidden');
+  } else {
+    const resolvedUrl = (localRec && localRec.mode === 'single') ? localRec.url : (cloudUrl || staticPath);
+    const isGif = (localRec && localRec.type === 'image/gif') || (!localRec && cloudUrl && /\.gif(\?|$)/i.test(cloudUrl));
+    if (isGif) {
+      gifEl.onload = () => { gifEl.classList.remove('hidden'); svgWrap.classList.add('hidden'); };
+      gifEl.onerror = () => { gifEl.classList.add('hidden'); svgWrap.classList.remove('hidden'); };
+      gifEl.src = resolvedUrl;
+    } else {
+      videoEl.onloadeddata = () => {
+        videoEl.classList.remove('hidden'); svgWrap.classList.add('hidden');
+        videoEl.playbackRate = st.slow ? 0.5 : 1;
+        if (st.paused) videoEl.pause(); else videoEl.play().catch(() => {});
+      };
+      videoEl.onerror = () => { videoEl.classList.add('hidden'); svgWrap.classList.remove('hidden'); };
+      videoEl.src = resolvedUrl;
+    }
+  }
+
+  const badgeCls = item.badgeType === 'sunnat' ? 'bg-sky-600' : 'bg-emerald-600';
+  const dhikrHtml = item.arabic ? `
+    <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-1.5">
+      <span class="text-xs font-bold text-sky-700">ചൊല്ലേണ്ട ദിക്ർ:</span>
+      <p class="font-arabic text-xl sm:text-2xl font-bold text-slate-900 text-right">${item.arabic}</p>
+      <p class="text-xs sm:text-sm text-emerald-700 font-bold">${item.pron}</p>
+      <p class="text-xs text-slate-600"><strong>അർത്ഥം:</strong> ${item.meaning}</p>
+      ${item.audioKey ? buildAudioWidgetHTML(item.audioKey) : ''}
+    </div>` : '';
+
+  const infoBox = document.getElementById(`${kind}-info`);
+  infoBox.innerHTML = `
+    <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="px-2.5 py-0.5 rounded-full ${badgeCls} text-white text-xs font-bold">${item.badge}</span>
+        <span class="text-xs font-bold text-slate-400">ഘട്ടം ${item.num} / ${list.length}</span>
+      </div>
+      <button type="button" class="read-step-btn px-2.5 py-1 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 font-bold text-xs">🔊 വായിച്ചു തരൂ</button>
+    </div>
+    <h3 class="text-xl font-extrabold text-slate-900">${item.title}</h3>
+    <p class="text-slate-600 text-sm sm:text-base leading-relaxed">${item.desc}</p>
+    ${dhikrHtml}
+    <div class="p-3.5 rounded-2xl bg-orange-50/70 border border-orange-200 text-xs sm:text-sm text-slate-800">
+      <strong class="text-[#EF5A29]">💡 ${profile.teen ? 'ശ്രദ്ധിക്കാൻ' : mascotNames[profile.mascot] + ' പറയുന്നു'}:</strong> ${item.tip}
+    </div>`;
+
+  const readBtn = infoBox.querySelector('.read-step-btn');
+  if (readBtn) {
+    readBtn.onclick = () => readMalayalam(infoBox.querySelector('h3').textContent + '. ' + infoBox.querySelector('h3 + p').textContent);
+  }
+}
+
+function goMedia(kind, i) { state[kind].idx = i; renderMedia(kind); }
+function stepMedia(kind, d) {
+  const n = state[kind].idx + d;
+  if (n >= 0 && n < getList(kind).length) { state[kind].idx = n; renderMedia(kind); }
+}
+function toggleMediaPlay(kind) {
+  const st = state[kind]; st.paused = !st.paused;
+  const card = document.getElementById(`${kind}-card`), video = document.getElementById(`${kind}-video`), btn = document.getElementById(`${kind}-play-btn`);
+  card.classList.toggle('paused', st.paused);
+  if (!video.classList.contains('hidden')) { if (st.paused) video.pause(); else video.play().catch(() => {}); }
+  btn.innerHTML = st.paused
+    ? '<svg class="w-5 h-5 translate-x-0.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>'
+    : '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+}
+function toggleMediaSpeed(kind) {
+  const st = state[kind]; st.slow = !st.slow;
+  document.getElementById(`${kind}-card`).classList.toggle('slow-mo', st.slow);
+  document.getElementById(`${kind}-video`).playbackRate = st.slow ? 0.5 : 1;
+  document.getElementById(`${kind}-speed-btn`).textContent = st.slow ? '0.5x സ്ലോ മോഷൻ' : '1x സാധാരണ';
+}
+function toggleMediaAuto(kind) {
+  const st = state[kind];
+  if (st.auto) stopAuto(kind);
+  else {
+    document.getElementById(`${kind}-auto-btn`).textContent = '⏹ നിർത്തുക';
+    st.auto = setInterval(() => { st.idx = (st.idx + 1) % getList(kind).length; renderMedia(kind); }, st.slow ? 6000 : 4000);
+  }
+}
+function stopAuto(kind) {
+  const st = state[kind];
+  if (st.auto) { clearInterval(st.auto); st.auto = null; const b = document.getElementById(`${kind}-auto-btn`); if (b) b.textContent = '🎬 ഓട്ടോ-പ്ലേ'; }
+}
+
+async function saveFileToSlotLocal(key, file) {
+  await idbPutRecord({ key, mode: 'single', blob: file, type: file.type });
+  localMedia[key] = { mode: 'single', url: URL.createObjectURL(file), type: file.type || 'video/mp4' };
+  updateAdminCount(); renderMedia('wudu'); renderMedia('salah');
+  if (!document.getElementById('modal-manager').classList.contains('hidden')) renderManagerList();
+  showToast('വീഡിയോ ഈ ഉപകരണത്തിൽ സേവ് ചെയ്തു! ✅');
+}
+
+window.saveFileToSlot = saveFileToSlotLocal;
+
+function handleQuickUpload(e, kind) {
+  const f = e.target.files[0];
+  if (f) window.saveFileToSlot(getSlotKey(charType, getList(kind)[state[kind].idx].id), f);
+  e.target.value = '';
+}
+function openTwoFrameModal(kind, overrideKey = null, overrideLabel = null) {
+  twoFrameTargetKey = overrideKey || getSlotKey(charType, getList(kind)[state[kind].idx].id);
+  document.getElementById('twoframe-label').textContent = overrideLabel || `${getList(kind)[state[kind].idx].title} (${charType})`;
+  openModal('modal-twoframe');
+}
+async function saveTwoFrameUpload() {
+  const sf = document.getElementById('tf-start-input').files[0], ef = document.getElementById('tf-end-input').files[0];
+  if (!sf || !ef || !twoFrameTargetKey) return showToast('രണ്ട് ചിത്രങ്ങളും തിരഞ്ഞെടുക്കുക.');
+  await idbPutRecord({ key: twoFrameTargetKey, mode: 'twoframe', startBlob: sf, endBlob: ef });
+  localMedia[twoFrameTargetKey] = { mode: 'twoframe', startUrl: URL.createObjectURL(sf), endUrl: URL.createObjectURL(ef) };
+  closeModal('modal-twoframe'); updateAdminCount(); renderMedia('wudu'); renderMedia('salah');
+  showToast('2-ഫ്രെയിം Crossfade സേവ് ചെയ്തു! 🖼️');
+}
+function openCloudUrlModal(kind) {
+  const item = getList(kind)[state[kind].idx];
+  quickCloudTarget = getSlotKey(charType, item.id);
+  document.getElementById('cloud-url-label').textContent = item.title;
+  document.getElementById('cloud-url-input').value = cloudUrls[quickCloudTarget] || '';
+  openModal('modal-cloud-url');
+}
+async function saveQuickCloudUrl() {
+  if (!quickCloudTarget) return;
+  const val = document.getElementById('cloud-url-input').value.trim();
+  if (val) cloudUrls[quickCloudTarget] = val; else delete cloudUrls[quickCloudTarget];
+  await window.fbAdmin.saveConfig({ cloudUrls });
+  closeModal('modal-cloud-url'); updateAdminCount(); renderMedia('wudu'); renderMedia('salah');
+  showToast('ക്ലൗഡ് URL സേവ് ചെയ്തു! ☁️');
+}
+async function deleteSlotMedia(key) {
+  await idbDelete(key); delete localMedia[key]; delete cloudUrls[key];
+  await window.fbAdmin.saveConfig({ cloudUrls });
+  updateAdminCount(); renderMedia('wudu'); renderMedia('salah');
+  if (!document.getElementById('modal-manager').classList.contains('hidden')) renderManagerList();
+  showToast('നീക്കം ചെയ്തു.');
+}
+function deleteCurrentSlotMedia(kind) { deleteSlotMedia(getSlotKey(charType, getList(kind)[state[kind].idx].id)); }
+function openPromptModal(kind) {
+  const item = getList(kind)[state[kind].idx];
+  const charText = charType === 'boy' ? 'male character wearing crisp white thobe & skullcap' : 'female character wearing modest white mukena';
+  document.getElementById('prompt-modal-path').textContent = `videos/${charType}/${item.file}`;
+  document.getElementById('prompt-modal-text').textContent = item.prompt.replace('{CHAR}', charText);
+  openModal('modal-prompt');
+}
+
+function openVideoManager() { if (!isAdmin) return openModal('modal-login'); renderManagerTabs(); renderManagerList(); openModal('modal-manager'); }
+function setMgrKind(k) { mgrKind = k; renderManagerTabs(); renderManagerList(); }
+function setMgrGender(g) { mgrGender = g; renderManagerTabs(); renderManagerList(); }
+function renderManagerTabs() {
+  ['salah', 'wudu', 'audio'].forEach(k => {
+    document.getElementById(`mgr-tab-${k}`).className = `px-3 py-1.5 rounded-lg text-xs font-bold transition ${mgrKind === k ? 'bg-slate-900 text-white' : 'text-slate-600'}`;
+  });
+  document.getElementById('mgr-gender-wrap').classList.toggle('hidden', mgrKind === 'audio');
+  document.getElementById('mgr-gen-boy').className = `px-3 py-1.5 rounded-lg text-xs font-bold transition ${mgrGender === 'boy' ? 'bg-emerald-600 text-white' : 'text-slate-600'}`;
+  document.getElementById('mgr-gen-girl').className = `px-3 py-1.5 rounded-lg text-xs font-bold transition ${mgrGender === 'girl' ? 'bg-emerald-600 text-white' : 'text-slate-600'}`;
+}
+
+function renderManagerList() {
+  const box = document.getElementById('mgr-slots-list');
+  if (mgrKind === 'audio') {
+    box.innerHTML = Object.entries(audioCatalog).map(([key, info]) => `
+      <div class="p-4 rounded-2xl border border-slate-200 bg-white space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="font-extrabold text-sm text-slate-900">${info.label}</span>
+          <label class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-800 cursor-pointer">
+            <input type="checkbox" ${ustadAudioVerified[key] ? 'checked' : ''} onchange="toggleAudioVerified('${key}', this.checked)" class="rounded" />
+            ഉസ്താദ് പരിശോധിച്ചത് (Ustad Verified)
+          </label>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-bold text-xs">
+            🎙️ MP3/OGG അപ്‌ലോഡ്
+            <input type="file" accept="audio/mpeg,audio/ogg,audio/mp4,audio/wav" class="hidden" onchange="uploadUstadAudio(event, '${key}')" />
+          </label>
+          <input id="aud-url-${key}" type="url" value="${ustadAudioUrls[key] || ''}" placeholder="ക്ലൗഡ് MP3/OGG URL..." class="flex-1 px-3 py-1.5 rounded-xl border border-slate-200 text-xs" />
+          <button onclick="saveUstadAudioUrl('${key}')" class="px-3.5 py-1.5 rounded-xl bg-sky-600 text-white font-bold text-xs">സേവ്</button>
+        </div>
+      </div>`).join('');
+    return;
+  }
+
+  box.innerHTML = getList(mgrKind).map(item => {
+    const key = getSlotKey(mgrGender, item.id);
+    return `
+      <div class="p-4 rounded-2xl border border-slate-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <p class="font-extrabold text-sm text-slate-900">${item.title}</p>
+          <p class="text-[11px] text-slate-500 font-mono">videos/${mgrGender}/${item.file}</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-bold text-xs">
+            📤 വീഡിയോ
+            <input type="file" accept="video/mp4,video/webm,image/gif" class="hidden" onchange="if(this.files[0]) window.saveFileToSlot('${key}', this.files[0])" />
+          </label>
+          <button onclick="openTwoFrameModal('${mgrKind}', '${key}', '${item.title}')" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white font-bold text-xs">🖼️ 2-ഫ്രെയിം</button>
+          <button onclick="deleteSlotMedia('${key}')" class="px-3 py-1.5 rounded-xl bg-rose-100 text-rose-700 font-bold text-xs">🗑️</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+async function uploadUstadAudio(e, key) {
+  const f = e.target.files[0]; if (!f) return;
+  await idbPutRecord({ key, mode: 'audio', blob: f });
+  localAudioBlobs[key] = URL.createObjectURL(f);
+  hydrateAudioWidgets(); renderMedia('salah');
+  showToast('ഓഡിയോ അപ്‌ലോഡ് ചെയ്തു! 🎙️');
+}
+async function saveUstadAudioUrl(key) {
+  const val = document.getElementById(`aud-url-${key}`).value.trim();
+  if (val) ustadAudioUrls[key] = val; else delete ustadAudioUrls[key];
+  await window.fbAdmin.saveConfig({ ustadAudioUrls });
+  hydrateAudioWidgets(); renderMedia('salah');
+  showToast('ഓഡിയോ URL സേവ് ചെയ്തു! ✅');
+}
+async function toggleAudioVerified(key, checked) {
+  ustadAudioVerified[key] = checked;
+  await window.fbAdmin.saveConfig({ ustadAudioVerified });
+  hydrateAudioWidgets(); renderMedia('salah');
+}
+
+// ============================================================================
+// 9. MINI-GAMES (Order Builder, Sorting, Tap Body Parts)
+// ============================================================================
+function switchGame(num) {
+  [1, 2, 3].forEach(n => {
+    document.getElementById(`game-panel-${n}`).classList.toggle('hidden', n !== num);
+    document.getElementById(`gbtn-${n}`).className = `px-3 py-1.5 rounded-lg text-xs font-bold transition ${n === num ? 'bg-slate-900 text-white' : 'text-slate-600'}`;
+  });
+}
+
+function shuffleArr(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function awardGameWin() {
+  profile.stars += 5;
+  if (!profile.badges.some(b => b.name === 'കളി ചാമ്പ്യൻ')) {
+    profile.badges.push({ name: 'കളി ചാമ്പ്യൻ', icon: '🎮' });
+  }
+  saveProfile();
+  applyProfileUI();
+  playChime('cheer');
+}
+
+const orderSets = {
+  wudu: [
+    { id: 1, label: '1. വായയും മൂക്കും കഴുകൽ' },
+    { id: 2, label: '2. നിയ്യത്തും മുഖം കഴുകലും' },
+    { id: 3, label: '3. കൈകൾ മുട്ടുൾപ്പെടെ' },
+    { id: 4, label: '4. തല തടവൽ' },
+    { id: 5, label: '5. കാലുകൾ ഞെരിയാണി ഉൾപ്പെടെ' }
+  ],
+  salah: [
+    { id: 1, label: 'തക്ബീറത്തുൽ ഇഹ്റാം' },
+    { id: 2, label: 'ഖിയാം & ഫാതിഹ' },
+    { id: 3, label: 'റുകൂഅ് (90°)' },
+    { id: 4, label: 'ഇഅ്തിദാൽ' },
+    { id: 5, label: 'സുജൂദ് (7 അവയവങ്ങൾ)' },
+    { id: 6, label: 'ജൽസ' },
+    { id: 7, label: 'അത്തഹിയ്യാത്ത്' },
+    { id: 8, label: 'സലാം വീട്ടൽ' }
+  ]
+};
+let orderMode = 'wudu', orderBank = [], orderPlaced = [];
+
+function initOrderGame(mode) {
+  orderMode = mode;
+  orderBank = shuffleArr(orderSets[mode]);
+  orderPlaced = [];
+  document.getElementById('ord-mode-wudu').className = `px-3 py-1.5 rounded-lg text-xs font-bold transition ${mode === 'wudu' ? 'bg-slate-900 text-white' : 'text-slate-600'}`;
+  document.getElementById('ord-mode-salah').className = `px-3 py-1.5 rounded-lg text-xs font-bold transition ${mode === 'salah' ? 'bg-slate-900 text-white' : 'text-slate-600'}`;
+  document.getElementById('order-feedback').classList.add('hidden');
+  renderOrderGame();
+}
+
+function renderOrderGame() {
+  const slots = document.getElementById('order-slots');
+  slots.ondragover = (e) => e.preventDefault();
+  slots.ondrop = (e) => {
+    e.preventDefault();
+    const id = Number(e.dataTransfer.getData('text/plain'));
+    moveOrderItem(id, 'toSlots');
+  };
+  slots.innerHTML = orderPlaced.length
+    ? orderPlaced.map((it, idx) => `<button onclick="moveOrderItem(${it.id}, 'toBank')" class="px-3 py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs shadow-sm">${idx + 1}. ${it.label.replace(/^\d+\.\s*/, '')} ✕</button>`).join('')
+    : '<span class="text-xs text-emerald-700/60 font-semibold self-center">കാർഡുകൾ ഇവിടെ തൊട്ടോ വലിച്ചിട്ടോ അടുക്കൂ...</span>';
+
+  document.getElementById('order-bank').innerHTML = orderBank.map(it => `
+    <button draggable="true" ondragstart="event.dataTransfer.setData('text/plain', '${it.id}')" onclick="moveOrderItem(${it.id}, 'toSlots')"
+      class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border-2 border-slate-200 text-slate-800 font-bold text-xs shadow-sm cursor-grab">
+      ${it.label.replace(/^\d+\.\s*/, '')}
+    </button>`).join('');
+}
+
+function moveOrderItem(id, dir) {
+  if (dir === 'toSlots') {
+    const idx = orderBank.findIndex(x => x.id === id);
+    if (idx > -1) orderPlaced.push(orderBank.splice(idx, 1)[0]);
+  } else {
+    const idx = orderPlaced.findIndex(x => x.id === id);
+    if (idx > -1) orderBank.push(orderPlaced.splice(idx, 1)[0]);
+  }
+  renderOrderGame();
+}
+
+function checkOrderGame() {
+  const fb = document.getElementById('order-feedback');
+  fb.classList.remove('hidden');
+  if (orderPlaced.length < orderSets[orderMode].length) {
+    fb.className = 'p-4 rounded-2xl text-sm font-bold bg-amber-50 text-amber-900 border border-amber-200';
+    fb.textContent = 'എല്ലാ കാർഡുകളും മുകളിൽ അടുക്കി വെച്ച ശേഷം പരിശോധിക്കൂ!';
+    return;
+  }
+  const ok = orderPlaced.every((it, i) => it.id === i + 1);
+  if (ok) {
+    fb.className = 'p-4 rounded-2xl text-sm font-bold bg-emerald-50 text-emerald-900 border border-emerald-200';
+    fb.textContent = `അസാധ്യം ${profile.name || 'കൂട്ടുകാരാ'}! 100% കൃത്യമായ ക്രമം! (+5 ⭐)`;
+    awardGameWin();
+  } else {
+    playChime('hint');
+    fb.className = 'p-4 rounded-2xl text-sm font-bold bg-orange-50 text-orange-900 border border-orange-200';
+    fb.textContent = 'ചെറിയൊരു മാറ്റം വേണം! ആദ്യം മുതൽ ഒന്നുകൂടി ശ്രമിച്ചു നോക്കൂ.';
+  }
+}
+
+const sortSets = {
+  water: {
+    bins: [{ key: 'pure', label: '✅ ശുദ്ധജലം (വുളൂഇന് പറ്റും)', cls: 'bg-emerald-600' }, { key: 'not', label: '❌ വുളൂഇന് പറ്റില്ല', cls: 'bg-[#EF5A29]' }],
+    items: [
+      { icon: '🌧️', name: 'മഴവെള്ളം', ans: 'pure' },
+      { icon: '🧃', name: 'ഓറഞ്ച് ജ്യൂസ്', ans: 'not' },
+      { icon: '🐱💧', name: 'പൂച്ച കുടിച്ച ബാക്കി വെള്ളം', ans: 'pure' },
+      { icon: '☕', name: 'ചായ', ans: 'not' },
+      { icon: '🌊', name: 'കടൽവെള്ളം', ans: 'pure' },
+      { icon: '🌹', name: 'പനിനീർ', ans: 'not' }
+    ]
+  },
+  fard: {
+    bins: [{ key: 'fard', label: '🟢 ഫർള്', cls: 'bg-emerald-600' }, { key: 'sunnah', label: '🔵 സുന്നത്ത്', cls: 'bg-sky-600' }],
+    items: [
+      { icon: '🧼', name: 'വുളൂഇൽ മുഖം കഴുകൽ', ans: 'fard' },
+      { icon: '💧', name: 'വായയും മൂക്കും കഴുകൽ', ans: 'sunnah' },
+      { icon: '🤲', name: 'സൂറത്തുൽ ഫാതിഹ ഓതൽ', ans: 'fard' },
+      { icon: '🕌', name: 'തഹിയ്യത്തുൽ മസ്ജിദ്', ans: 'sunnah' },
+      { icon: '🙇', name: 'റുകൂഉം സുജൂദും', ans: 'fard' },
+      { icon: '🌅', name: 'രണ്ടാം സലാം വീട്ടൽ', ans: 'sunnah' }
+    ]
+  }
+};
+let sortMode = 'water', sortDeck = [], sortIdx = 0, sortScore = 0;
+
+function initSortGame(mode) {
+  sortMode = mode; sortDeck = shuffleArr(sortSets[mode].items); sortIdx = 0; sortScore = 0;
+  document.getElementById('sort-mode-water').className = `px-3 py-1.5 rounded-lg text-xs font-bold transition ${mode === 'water' ? 'bg-slate-900 text-white' : 'text-slate-600'}`;
+  document.getElementById('sort-mode-fard').className = `px-3 py-1.5 rounded-lg text-xs font-bold transition ${mode === 'fard' ? 'bg-slate-900 text-white' : 'text-slate-600'}`;
+  document.getElementById('sort-feedback').classList.add('hidden');
+  renderSortGame();
+}
+
+function renderSortGame() {
+  const box = document.getElementById('sort-card-box');
+  const bins = document.getElementById('sort-bins');
+  if (sortIdx >= sortDeck.length) {
+    box.innerHTML = `<div class="text-5xl">🏆</div><p class="text-lg font-extrabold text-emerald-900">ഗംഭീരം! ${sortScore} / ${sortDeck.length} ശരി!</p><button onclick="initSortGame('${sortMode}')" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs">🔄 വീണ്ടും കളിക്കാം</button>`;
+    bins.innerHTML = '';
+    awardGameWin();
+    return;
+  }
+  const cur = sortDeck[sortIdx];
+  box.innerHTML = `<p class="text-xs font-bold text-slate-400">കാർഡ് ${sortIdx + 1} / ${sortDeck.length}</p><div class="text-5xl">${cur.icon}</div><p class="text-lg font-extrabold text-slate-900">${cur.name}</p>`;
+  bins.innerHTML = sortSets[sortMode].bins.map(b => `
+    <button onclick="pickSortBin('${b.key}')" class="p-4 rounded-2xl ${b.cls} hover:opacity-90 text-white font-extrabold text-xs sm:text-sm shadow-sm transition">${b.label}</button>`).join('');
+}
+
+function pickSortBin(binKey) {
+  const cur = sortDeck[sortIdx];
+  const fb = document.getElementById('sort-feedback');
+  fb.classList.remove('hidden');
+  if (cur.ans === binKey) {
+    sortScore++;
+    playChime('success');
+    fb.className = 'max-w-md mx-auto p-3.5 rounded-2xl text-sm font-bold text-center bg-emerald-50 text-emerald-900 border border-emerald-200';
+    fb.textContent = '⭐ ശരിയുത്തരം!';
+  } else {
+    playChime('hint');
+    fb.className = 'max-w-md mx-auto p-3.5 rounded-2xl text-sm font-bold text-center bg-orange-50 text-orange-900 border border-orange-200';
+    fb.textContent = 'സാരമില്ല! അടുത്ത കാർഡ് നോക്കാം.';
+  }
+  sortIdx++;
+  setTimeout(renderSortGame, 650);
+}
+
+let tapMode = 'wudu', tapFound = new Set();
+const tapTargets = {
+  wudu: ['head', 'face', 'armL', 'armR', 'footL', 'footR'],
+  sujood: ['forehead', 'palmL', 'palmR', 'kneeL', 'kneeR', 'toesL', 'toesR']
+};
+
+function initTapGame(mode) {
+  tapMode = mode; tapFound = new Set();
+  document.getElementById('tap-mode-wudu').className = `px-3 py-1.5 rounded-lg text-xs font-bold transition ${mode === 'wudu' ? 'bg-slate-900 text-white' : 'text-slate-600'}`;
+  document.getElementById('tap-mode-sujood').className = `px-3 py-1.5 rounded-lg text-xs font-bold transition ${mode === 'sujood' ? 'bg-slate-900 text-white' : 'text-slate-600'}`;
+  document.getElementById('tap-game-title').textContent = mode === 'wudu' ? 'വുളൂഇൽ കഴുകേണ്ട 6 ഫർള് ഭാഗങ്ങൾ തൊടൂ!' : 'സുജൂദിൽ നിലത്ത് മുട്ടുന്ന 7 അവയവങ്ങൾ തൊടൂ!';
+  document.getElementById('tap-hint-box').textContent = 'ചിത്രത്തിൽ ശരിയായ അവയവങ്ങളിൽ തൊട്ടു നോക്കൂ!';
+  renderTapGame();
+}
+
+function hitTapPart(id, label, isDistractor = false) {
+  const hint = document.getElementById('tap-hint-box');
+  if (isDistractor) {
+    playChime('hint');
+    hint.textContent = `💡 ${label} — ഇത് ഫർള് അവയവമല്ല, മറ്റൊരു ഭാഗം നോക്കൂ!`;
+    return;
+  }
+  if (!tapFound.has(id)) {
+    tapFound.add(id);
+    playChime('success');
+    hint.textContent = `✅ ശരി! ${label} കണ്ടെത്തി!`;
+    if (tapFound.size === tapTargets[tapMode].length) {
+      hint.textContent = `🏆 മാഷാ അല്ലാഹ് ${profile.name || ''}! എല്ലാ അവയവങ്ങളും കൃത്യമായി കണ്ടെത്തി! (+5 ⭐)`;
+      awardGameWin();
+    }
+  }
+  renderTapGame();
+}
+
+function renderTapGame() {
+  const total = tapTargets[tapMode].length;
+  document.getElementById('tap-score-text').textContent = `${tapFound.size} / ${total}`;
+  const fill = (id, def) => tapFound.has(id) ? '#EF5A29' : def;
+
+  if (tapMode === 'wudu') {
+    document.getElementById('tap-svg-box').innerHTML = `
+      <svg viewBox="0 0 260 250" class="w-64 h-60" fill="none">
+        <path onclick="hitTapPart('head','തല (മസ്ഹ്)')" class="body-hotspot" d="M105 42 Q130 14 155 42 Z" fill="${fill('head','#E2E8F0')}" stroke="#1E293B" stroke-width="2.5"/>
+        <circle onclick="hitTapPart('face','മുഖം')" class="body-hotspot" cx="130" cy="56" r="22" fill="${fill('face','#F3C6A5')}" stroke="#1E293B" stroke-width="2.5"/>
+        <rect onclick="hitTapPart('chest','നെഞ്ച്', true)" class="body-hotspot" x="98" y="84" width="64" height="82" rx="16" fill="#F8FAFC" stroke="#1E293B" stroke-width="2.5"/>
+        <rect onclick="hitTapPart('armL','വലതുകൈ മുട്ടുൾപ്പെടെ')" class="body-hotspot" x="62" y="90" width="28" height="68" rx="12" fill="${fill('armL','#F3C6A5')}" stroke="#1E293B" stroke-width="2.5"/>
+        <rect onclick="hitTapPart('armR','ഇടതുകൈ മുട്ടുൾപ്പെടെ')" class="body-hotspot" x="170" y="90" width="28" height="68" rx="12" fill="${fill('armR','#F3C6A5')}" stroke="#1E293B" stroke-width="2.5"/>
+        <rect onclick="hitTapPart('footL','വലതുകാൽ ഞെരിയാണി ഉൾപ്പെടെ')" class="body-hotspot" x="96" y="176" width="26" height="54" rx="10" fill="${fill('footL','#F3C6A5')}" stroke="#1E293B" stroke-width="2.5"/>
+        <rect onclick="hitTapPart('footR','ഇടതുകാൽ ഞെരിയാണി ഉൾപ്പെടെ')" class="body-hotspot" x="138" y="176" width="26" height="54" rx="10" fill="${fill('footR','#F3C6A5')}" stroke="#1E293B" stroke-width="2.5"/>
+      </svg>`;
+  } else {
+    document.getElementById('tap-svg-box').innerHTML = `
+      <svg viewBox="0 0 320 210" class="w-full max-w-[320px] h-52" fill="none">
+        <line x1="20" y1="176" x2="300" y2="176" stroke="#CBD5E1" stroke-width="4" stroke-linecap="round"/>
+        <path d="M84 166 L104 140 L150 164" stroke="#334155" stroke-width="14" stroke-linecap="round"/>
+        <path onclick="hitTapPart('back','മുതുക്',true)" class="body-hotspot" d="M150 162 L144 114 Q186 100 222 146" stroke="#E2E8F0" stroke-width="28" stroke-linecap="round"/>
+        <circle cx="242" cy="154" r="18" fill="#F3C6A5" stroke="#1E293B" stroke-width="2.2"/>
+        <circle onclick="hitTapPart('forehead','നെറ്റി (1)')" class="body-hotspot" cx="254" cy="168" r="11" fill="${fill('forehead','#38BDF8')}" stroke="#1E293B" stroke-width="2"/>
+        <circle onclick="hitTapPart('palmL','വലതു കൈവെള്ള (2)')" class="body-hotspot" cx="218" cy="168" r="10" fill="${fill('palmL','#38BDF8')}" stroke="#1E293B" stroke-width="2"/>
+        <circle onclick="hitTapPart('palmR','ഇടതു കൈവെള്ള (3)')" class="body-hotspot" cx="194" cy="168" r="10" fill="${fill('palmR','#38BDF8')}" stroke="#1E293B" stroke-width="2"/>
+        <circle onclick="hitTapPart('kneeL','വലതു കാൽമുട്ട് (4)')" class="body-hotspot" cx="152" cy="168" r="10" fill="${fill('kneeL','#38BDF8')}" stroke="#1E293B" stroke-width="2"/>
+        <circle onclick="hitTapPart('kneeR','ഇടതു കാൽമുട്ട് (5)')" class="body-hotspot" cx="128" cy="168" r="10" fill="${fill('kneeR','#38BDF8')}" stroke="#1E293B" stroke-width="2"/>
+        <circle onclick="hitTapPart('toesL','വലതു കാൽവിരലുകൾ (6)')" class="body-hotspot" cx="84" cy="168" r="10" fill="${fill('toesL','#38BDF8')}" stroke="#1E293B" stroke-width="2"/>
+        <circle onclick="hitTapPart('toesR','ഇടതു കാൽവിരലുകൾ (7)')" class="body-hotspot" cx="60" cy="168" r="10" fill="${fill('toesR','#38BDF8')}" stroke="#1E293B" stroke-width="2"/>
+      </svg>`;
+  }
+}
+
+// ============================================================================
+// 10. AGE-TIERED SHUFFLED QUIZ (Includes Page 90 Note + Level 3 Questions)
+// ============================================================================
+const baseQuizQs = [
+  // Tier 1 (< 9)
+  { tier: 1, q: 'പൂച്ച കുടിച്ചതിന്റെ ബാക്കി വെള്ളം ശുദ്ധമാണോ?', opts: [{ t: 'അതെ, ശുദ്ധമാണ്', ok: true }, { t: 'അല്ല, നജസാണ്', ok: false }, { t: 'കുടിക്കാൻ മാത്രം പറ്റും', ok: false }], exp: 'പൂച്ചയുടെ വായിൽ നജസില്ലെങ്കിൽ അത് കുടിച്ച ബാക്കി വെള്ളം ശുദ്ധമാണ്.' },
+  { tier: 1, q: 'വുളൂഇൽ മുഖം കഴുകുന്നതിന് മുമ്പ് ഏത് സുന്നത്താണ് ചെയ്യേണ്ടത്?', opts: [{ t: 'വായയും മൂക്കും കഴുകൽ', ok: true }, { t: 'കാലുകൾ കഴുകൽ', ok: false }, { t: 'തല തടവൽ', ok: false }], exp: 'ബിസ്‌മി ചൊല്ലി വായയും മൂക്കും കഴുകിയ ശേഷമാണ് മുഖം കഴുകേണ്ടത്.' },
+  { tier: 1, q: 'വുളൂഇന്റെ ഫർളുകൾ എത്രയാണ്?', opts: [{ t: '6 എണ്ണം', ok: true }, { t: '4 എണ്ണം', ok: false }, { t: '8 എണ്ണം', ok: false }], exp: 'നിയ്യത്ത്, മുഖം, കൈകൾ, തല, കാലുകൾ, ക്രമം എന്നിങ്ങനെ 6 ഫർളുകളാണ്.' },
+  { tier: 1, q: 'സുജൂദിൽ എത്ര അവയവങ്ങൾ നിലത്തു മുട്ടിക്കണം?', opts: [{ t: '7 അവയവങ്ങൾ', ok: true }, { t: '5 അവയവങ്ങൾ', ok: false }, { t: '3 അവയവങ്ങൾ', ok: false }], exp: 'നെറ്റി, 2 കൈവെള്ളകൾ, 2 കാൽമുട്ടുകൾ, 2 കാൽവിരലുകളുടെ ഉൾഭാഗം (ആകെ 7).' },
+  { tier: 1, q: 'സാധാരണ നജസ് എപ്പോഴാണ് ശുദ്ധിയാവുക?', opts: [{ t: 'നിറം, മണം, രുചി എന്നിവ പോകുന്നത് വരെ കഴുകുമ്പോൾ', ok: true }, { t: 'ഒരു തുള്ളി വെള്ളം കുടയുമ്പോൾ', ok: false }, { t: 'തുണി കൊണ്ട് തുടയ്ക്കുമ്പോൾ', ok: false }], exp: 'നിറം, മണം, രുചി എന്നിവ പോകുന്നത് വരെ ശുദ്ധവെള്ളം ഒഴിച്ച് കഴുകണം. കഴുകാൻ പ്രയാസമായി നിറമോ മണമോ ഒന്നു മാത്രം ശേഷിച്ചാൽ വിരോധമില്ല. രുചി നീങ്ങണം; നിറവും മണവും ഒരുമിച്ച് ശേഷിക്കരുത് (പേജ് 90).' },
+  { tier: 1, q: 'സുബ്ഹ് നിസ്കാരം എത്ര റക്അത്താണ്?', opts: [{ t: '2 റക്അത്ത്', ok: true }, { t: '3 റക്അത്ത്', ok: false }, { t: '4 റക്അത്ത്', ok: false }], exp: 'സുബ്ഹ് നിസ്കാരം 2 റക്അത്താണ്.' },
+  { tier: 1, q: 'താഴെ പറയുന്നവയിൽ വുളൂഇന് പറ്റുന്ന ശുദ്ധജലം ഏത്?', opts: [{ t: 'മഴവെള്ളം', ok: true }, { t: 'ഓറഞ്ച് ജ്യൂസ്', ok: false }, { t: 'ചായ', ok: false }], exp: 'മഴവെള്ളം ശുദ്ധജലമാണ്.' },
+  { tier: 1, q: 'എത്ര വയസ്സാകുമ്പോഴാണ് കുട്ടികളോട് നിസ്കരിക്കാൻ കൽപ്പിക്കേണ്ടത്?', opts: [{ t: '7 വയസ്സ്', ok: true }, { t: '5 വയസ്സ്', ok: false }, { t: '12 വയസ്സ്', ok: false }], exp: '7 വയസ്സ് തികയുമ്പോൾ തന്നെ നിസ്കരിക്കാൻ കൽപ്പിക്കണം.' },
+  // Tier 2 (9–15)
+  { tier: 2, q: 'രണ്ട് ഖുല്ലത്ത് വെള്ളം എന്നാൽ ഏകദേശം എത്ര ലിറ്ററാണ്?', opts: [{ t: '200 ലിറ്റർ', ok: true }, { t: '20 ലിറ്റർ', ok: false }, { t: '50 ലിറ്റർ', ok: false }], exp: 'രണ്ട് ഖുല്ലത്ത് എന്നാൽ ഏകദേശം 200 ലിറ്റർ വെള്ളമാണ്.' },
+  { tier: 2, q: 'നായയുടെയോ പന്നിയുടെയോ നജസ് എത്ര തവണ കഴുകണം?', opts: [{ t: '7 തവണ (ഒന്ന് മണ്ണ് കലക്കിയ വെള്ളം)', ok: true }, { t: '3 തവണ', ok: false }, { t: '5 തവണ', ok: false }], exp: 'കഠിന നജസ് 7 തവണ കഴുകണം; അതിലൊന്ന് മണ്ണ് കലക്കിയ വെള്ളം കൊണ്ടാവണം.' },
+  { tier: 2, q: 'ശൗചാലയത്തിലേക്ക് കടക്കുമ്പോഴും ഇറങ്ങുമ്പോഴും ഏത് കാലാണ് ആദ്യം വെക്കേണ്ടത്?', opts: [{ t: 'കടക്കുമ്പോൾ ഇടതുകാൽ, ഇറങ്ങുമ്പോൾ വലതുകാൽ', ok: true }, { t: 'രണ്ടും വലതുകാൽ', ok: false }, { t: 'കടക്കുമ്പോൾ വലതുകാൽ, ഇറങ്ങുമ്പോൾ ഇടതുകാൽ', ok: false }], exp: 'കടക്കുമ്പോൾ ഇടതുകാലും പുറത്തിറങ്ങുമ്പോൾ വലതുകാലുമാണ് വെക്കേണ്ടത്.' },
+  { tier: 2, q: 'ബാങ്കിൽ "ഹയ്യ അലസ്സ്വലാഹ്" കേൾക്കുമ്പോൾ എന്ത് മറുപടി പറയണം?', opts: [{ t: 'ലാ ഹൗല വലാ ഖുവ്വത്ത ഇല്ലാ ബില്ലാഹ്', ok: true }, { t: 'അല്ലാഹു അക്ബർ', ok: false }, { t: 'സുബ്‌ഹാനല്ലാഹ്', ok: false }], exp: 'ഹയ്യ അലസ്സ്വലാഹ് / ഫലാഹ് കേട്ടാൽ "ലാ ഹൗല വലാ ഖുവ്വത്ത ഇല്ലാ ബില്ലാഹ്" പറയണം.' },
+  { tier: 2, q: 'നിസ്കാരത്തിൽ തുടർച്ചയായി എത്ര വലിയ അനക്കങ്ങൾ ഉണ്ടായാൽ നിസ്കാരം മുറിയും?', opts: [{ t: '3 അനക്കങ്ങൾ', ok: true }, { t: '1 അനക്കം', ok: false }, { t: '2 അനക്കം', ok: false }], exp: 'തുടർച്ചയായ 3 വലിയ അനക്കങ്ങൾ നിസ്കാരം മുറിക്കും.' },
+  { tier: 2, q: 'പ്രബലമായ (മുഅക്കദ്) റവാത്തിബ് സുന്നത്തുകൾ ആകെ എത്ര റക്അത്താണ്?', opts: [{ t: '10 റക്അത്ത്', ok: true }, { t: '6 റക്അത്ത്', ok: false }, { t: '14 റക്അത്ത്', ok: false }], exp: 'ആകെ 10 റക്അത്ത് മുഅക്കദ് റവാത്തിബ് സുന്നത്തുകളാണ്.' },
+  { tier: 2, q: 'ജമാഅത്ത് നിസ്കാരത്തിന് ഒറ്റയ്ക്ക് നിസ്കരിക്കുന്നതിനേക്കാൾ എത്ര ഇരട്ടി പ്രതിഫലമുണ്ട്?', opts: [{ t: '27 ഇരട്ടി', ok: true }, { t: '10 ഇരട്ടി', ok: false }, { t: '50 ഇരട്ടി', ok: false }], exp: 'ജമാഅത്ത് നിസ്കാരത്തിന് 27 ഇരട്ടി പ്രതിഫലമുണ്ട്.' },
+  { tier: 2, q: 'ഒരു തയമ്മും കൊണ്ട് എത്ര ഫർള് നിസ്കാരം നിർവ്വഹിക്കാം?', opts: [{ t: 'ഒരു ഫർള് നിസ്കാരം മാത്രം', ok: true }, { t: 'അഞ്ചു ഫർളുകളും', ok: false }, { t: 'രണ്ടു ഫർളുകൾ', ok: false }], exp: 'ഒരു തയമ്മും കൊണ്ട് ഒരു ഫർള് നിസ്കാരം മാത്രമേ നിർവ്വഹിക്കാനാകൂ (സുന്നത്തുകൾ എത്രയും ആകാം).' },
+  { tier: 2, q: 'നോമ്പുകാരൻ മറന്നുകൊണ്ട് ഭക്ഷണം കഴിച്ചാൽ നോമ്പ് മുറിയുമോ?', opts: [{ t: 'മുറിയില്ല', ok: true }, { t: 'മുറിയും', ok: false }, { t: 'വെള്ളം കുടിച്ചാൽ മാത്രം മുറിയും', ok: false }], exp: 'മറന്നുകൊണ്ട് തിന്നുകയോ കുടിക്കുകയോ ചെയ്താൽ നോമ്പ് മുറിയില്ല.' },
+  // Tier 3 (15+)
+  { tier: 3, q: 'സ്വർണ്ണത്തിന്റെ സകാത്ത് നിസാബ് (പരിധി) എത്രയാണ്?', opts: [{ t: '85 ഗ്രാം (20 മിസ്ഖാൽ)', ok: true }, { t: '40 ഗ്രാം', ok: false }, { t: '120 ഗ്രാം', ok: false }], exp: 'സ്വർണ്ണത്തിന് 85 ഗ്രാം തികഞ്ഞ് ഒരു വർഷം (ഹൗൽ) പൂർത്തിയായാൽ 2.5% സകാത്ത് നൽകണം.' },
+  { tier: 3, q: 'ഹജ്ജിന്റെ റുക്‌നുകൾ (പ്രധാന ഘടകങ്ങൾ) എത്രയാണ്?', opts: [{ t: '6 റുക്‌നുകൾ', ok: true }, { t: '3 റുക്‌നുകൾ', ok: false }, { t: '9 റുക്‌നുകൾ', ok: false }], exp: 'ഇഹ്റാം, അറഫ, ത്വവാഫുൽ ഇഫാള, സഅ്‌യ്, മുടി നീക്കൽ, തർത്തീബ് എന്നിവയാണ് ഹജ്ജിന്റെ 6 റുക്‌നുകൾ.' },
+  { tier: 3, q: 'വിവാഹത്തിന്റെ (നികാഹ്) റുക്‌നുകൾ എത്രയാണ്?', opts: [{ t: '5 റുക്‌നുകൾ', ok: true }, { t: '3 റുക്‌നുകൾ', ok: false }, { t: '7 റുക്‌നുകൾ', ok: false }], exp: 'വരൻ, വധു, വലിയ്യ്, 2 നീതിമാന്മാരായ മുസ്‌ലിം പുരുഷ സാക്ഷികൾ, ഈജാബ്-ഖബൂൽ എന്നിവയാണ് 5 റുക്‌നുകൾ.' },
+  { tier: 3, q: 'മയ്യിത്ത് നിസ്കാരത്തിൽ എത്ര തക്ബീറുകളാണ് ഉള്ളത്?', opts: [{ t: '4 തക്ബീർ', ok: true }, { t: '2 തക്ബീർ', ok: false }, { t: '6 തക്ബീർ', ok: false }], exp: 'റുകൂഉം സുജൂദും ഇല്ലാതെ 4 തക്ബീറുകളാണ് മയ്യിത്ത് നിസ്കാരത്തിലുള്ളത്.' }
+];
+
+let activeQuizQs = [], qIdx = 0, qScore = 0, qLocked = false;
+
+function prepareQuiz() {
+  const tier = getUserTier();
+  const pool = baseQuizQs.filter(q => q.tier <= tier);
+  activeQuizQs = pool.map(q => ({ ...q, opts: shuffleArr(q.opts) }));
+  qIdx = 0; qScore = 0;
+  document.getElementById('quiz-score').textContent = '0';
+  document.getElementById('quiz-heading').textContent = `${activeQuizQs.length} ചോദ്യങ്ങൾ • സർട്ടിഫിക്കറ്റ് നേടാം!`;
+  renderQuiz();
+}
+
+function renderQuiz() {
+  qLocked = false;
+  const item = activeQuizQs[qIdx];
+  document.getElementById('quiz-qnum').textContent = `ചോദ്യം ${qIdx + 1} / ${activeQuizQs.length}`;
+  document.getElementById('quiz-qtext').textContent = item.q;
+  document.getElementById('quiz-progress').style.width = `${((qIdx + 1) / activeQuizQs.length) * 100}%`;
+  document.getElementById('quiz-opts').innerHTML = item.opts.map((o, i) => `
+    <button onclick="pickOpt(${i})" id="qopt-${i}"
+      class="w-full text-left px-4 py-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-emerald-400 hover:bg-emerald-50/40 font-bold text-slate-800 transition flex items-center justify-between">
+      <span>${o.t}</span><span class="q-ico text-lg"></span>
+    </button>`).join('');
+  document.getElementById('quiz-fb').className = 'hidden rounded-2xl p-4 text-sm sm:text-base';
+  document.getElementById('quiz-next-btn').classList.add('hidden');
+}
+
+function pickOpt(i) {
+  if (qLocked) return;
+  qLocked = true;
+  const item = activeQuizQs[qIdx];
+  const ok = Boolean(item.opts[i].ok);
+  if (ok) { qScore++; document.getElementById('quiz-score').textContent = qScore; playChime('success'); }
+  else { playChime('hint'); }
+
+  item.opts.forEach((o, idx) => {
+    const b = document.getElementById(`qopt-${idx}`);
+    b.disabled = true;
+    if (o.ok) { b.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-900'); b.querySelector('.q-ico').textContent = '✅'; }
+    else if (idx === i && !ok) { b.classList.add('border-orange-400', 'bg-orange-50', 'text-orange-900'); b.querySelector('.q-ico').textContent = '❌'; }
+  });
+  const fb = document.getElementById('quiz-fb');
+  fb.classList.remove('hidden');
+  fb.classList.add(ok ? 'bg-emerald-50' : 'bg-orange-50', 'border', ok ? 'border-emerald-200' : 'border-orange-200', ok ? 'text-emerald-900' : 'text-orange-900');
+  fb.innerHTML = ok ? `<strong>⭐ ശരിയുത്തരം!</strong> ${item.exp}` : `<strong>സാരമില്ല, പഠിക്കാം!</strong> ${item.exp}`;
+  const nb = document.getElementById('quiz-next-btn');
+  nb.textContent = qIdx === activeQuizQs.length - 1 ? 'സർട്ടിഫിക്കറ്റ് കാണാം 🏆' : 'അടുത്ത ചോദ്യം →';
+  nb.classList.remove('hidden');
+}
+
+function nextQuizQ() {
+  if (qIdx < activeQuizQs.length - 1) { qIdx++; renderQuiz(); }
+  else {
+    profile.stars += qScore;
+    saveProfile();
+    applyProfileUI();
+    playChime('cheer');
+    document.getElementById('quiz-active').classList.add('hidden');
+    document.getElementById('quiz-result').classList.remove('hidden');
+    document.getElementById('quiz-final-score').textContent = `${qScore} / ${activeQuizQs.length} ⭐`;
+    document.getElementById('quiz-res-sub').textContent = qScore >= Math.ceil(activeQuizQs.length * 0.75)
+      ? `അസാധ്യം ${profile.name || ''}! നീ ഒരു യഥാർത്ഥ el-fiqh.EC സ്റ്റാർ ആണ്!`
+      : 'വളരെ നന്നായി ചെയ്തു! പാഠങ്ങൾ ഒരിക്കൽ കൂടി കണ്ടു മുഴുവൻ നക്ഷത്രങ്ങളും നേടാം.';
+    const layer = document.getElementById('confetti-layer');
+    const cols = ['#059669', '#0284C7', '#EF5A29', '#F59E0B', '#10B981'];
+    layer.innerHTML = Array.from({ length: 28 }).map((_, i) => `<div class="confetti-bit absolute top-0 w-2.5 h-4 rounded-sm" style="left:${Math.random() * 100}%;background:${cols[i % 5]};animation-delay:${(Math.random() * 0.6).toFixed(2)}s;"></div>`).join('');
+  }
+}
+
+function restartQuiz() {
+  document.getElementById('confetti-layer').innerHTML = '';
+  document.getElementById('quiz-result').classList.add('hidden');
+  document.getElementById('quiz-active').classList.remove('hidden');
+  prepareQuiz();
+}
+
+// ============================================================================
+// 11. FULL 15-LESSON CUMULATIVE SYLLABUS + AGE-FILTERED Q&A + STUDY GUIDE
+// ============================================================================
+function switchMasalaSub(sub) {
+  ['syllabus', 'qa', 'guide'].forEach(k => {
+    document.getElementById(`msub-${k}`).classList.toggle('active', k === sub);
+    document.getElementById(`mpanel-${k}`).classList.toggle('hidden', k !== sub);
+  });
+}
+
+const syllabusLessons = [
+  // ---------- LEVEL 1 (< 9) ----------
+  {
+    id: 'syl_01', tier: 1, title: '1. ഇസ്ലാമിക വിധികൾ (അൽ-അഹ്കാമുശ്ശർഇയ്യ)',
+    html: `<p>മനുഷ്യന്റെ കർമ്മങ്ങളുമായി ബന്ധപ്പെട്ട മതവിധികൾ പ്രധാനമായും അഞ്ചാണ്:</p>
+      <div class="syl-table-wrap"><table class="syl-table">
+        <thead><tr><th>വിധി</th><th>നിർവ്വചനം</th><th>ഉദാഹരണം</th></tr></thead>
+        <tbody>
+          <tr><td><strong>വാജിബ് / ഫർള് (നിർബന്ധം)</strong></td><td>ചെയ്താൽ പ്രതിഫലം ലഭിക്കുകയും ഉപേക്ഷിച്ചാൽ ശിക്ഷ ലഭിക്കുകയും ചെയ്യുന്നത്. (ഫർളു ഐൻ: വ്യക്തിപരമായി നിർബന്ധം; ഫർളു കിഫായ: സമൂഹത്തിൽ ചിലർ ചെയ്‌താൽ മതിയാകുന്നത്).</td><td>അഞ്ചു നേരത്തെ നിസ്‌കാരം, റമളാൻ നോമ്പ്; മയ്യിത്ത് നിസ്കാരം (കിഫായ).</td></tr>
+          <tr><td><strong>മൻദൂബ് / സുന്നത്ത് (ഐച്ഛികം)</strong></td><td>ചെയ്താൽ പ്രതിഫലം ലഭിക്കുകയും ഉപേക്ഷിച്ചാൽ ശിക്ഷ ഇല്ലാത്തതുമായ കാര്യം.</td><td>വിത്ർ നിസ്കാരം, ളുഹാ, തഹിയ്യത്ത് നിസ്കാരം.</td></tr>
+          <tr><td><strong>ഹറാം (നിഷിദ്ധം)</strong></td><td>ഉപേക്ഷിച്ചാൽ പ്രതിഫലവും ചെയ്‌താൽ ശിക്ഷയും ലഭിക്കുന്ന കാര്യം.</td><td>മാതാപിതാക്കളെ ധിക്കരിക്കൽ, വ്യഭിചാരം, മദ്യപാനം.</td></tr>
+          <tr><td><strong>മക്റൂഹ് (അനിഷ്ടകരം)</strong></td><td>ഉപേക്ഷിച്ചാൽ പ്രതിഫലം ലഭിക്കുകയും ചെയ്‌താൽ ശിക്ഷ ഇല്ലാത്തതുമായ കാര്യം. (കറാഹത്തു തൻസീഹ്, കറാഹത്തു തഹ്‌രീം എന്നിങ്ങനെ രണ്ടുവിധം).</td><td>പള്ളിയിൽ പ്രവേശിച്ചാൽ തഹിയ്യത്ത് നിസ്കരിക്കാതെ ഇരിക്കൽ.</td></tr>
+          <tr><td><strong>മുബാഹ് / ഹലാൽ (അനുവദനീയം)</strong></td><td>ചെയ്യുന്നതിനോ ഉപേക്ഷിക്കുന്നതിനോ പ്രത്യേക പ്രതിഫലമോ ശിക്ഷയോ ഇല്ലാത്തത്.</td><td>പാൽ കുടിക്കൽ, അനുവദനീയമായ ഭക്ഷണം കഴിക്കൽ.</td></tr>
+        </tbody>
+      </table></div>`
+  },
+  {
+    id: 'syl_02', tier: 1, title: '2. ശുദ്ധീകരണവും വെള്ളവും (അത്ത്വഹാറത്ത്)',
+    html: `<p><strong>ത്വഹാറത്ത്:</strong> ചെറിയ അശുദ്ധി (ഹദസ് അസ്‌ഗർ - വുളു കൊണ്ട് നീങ്ങുന്നത്), വലിയ അശുദ്ധി (ഹദസ് അക്‌ബർ - കുളി കൊണ്ട് നീങ്ങുന്നത്), നജസ് (മലിനവസ്തു) എന്നിവയിൽ നിന്നുള്ള ശുദ്ധീകരണം.</p>
+      <p><strong>മുത്ലഖായ വെള്ളം (ത്വഹൂർ):</strong> സ്വയം ശുദ്ധിയുള്ളതും മറ്റുള്ളവയെ ശുദ്ധിയാക്കാൻ കഴിവുള്ളതുമായ വെള്ളം. മഴവെള്ളം, കടൽവെള്ളം, നദീജലം, കിണർ വെള്ളം എന്നിവ ഇതിൽപ്പെടുന്നു.</p>
+      <p><strong>ശുദ്ധീകരണത്തിന് പറ്റാത്ത വെള്ളം:</strong> പനിനീർ പോലെ പേരിൽ മാറ്റം വന്ന വെള്ളം, നജസ് കലർന്ന വെള്ളം, ഫർളായ ശുദ്ധീകരണത്തിന് ഉപയോഗിച്ച വെള്ളം (മുസ്‌തഅ്‌മൽ), മഷി/മാവ് പോലുള്ളവ കലർന്ന് വെള്ളം എന്ന പേര് നഷ്‌ടപ്പെട്ടത്.</p>
+      <p><strong>നജസ് ശുദ്ധീകരണം:</strong> നായ, പന്നി എന്നിവയുടെ നജസ് (മുഗല്ലള) ഏഴു തവണ കഴുകണം (അതിൽ ഒന്ന് ശുദ്ധമായ മണ്ണു കലർന്ന വെള്ളമായിരിക്കണം). സാധാരണ നജസുകൾ (മുതവസ്സിത) നിറവും മണവും രുചിയും നീങ്ങുംവിധം വെള്ളമൊഴിച്ച് കഴുകണം. കഴുകാൻ പ്രയാസമായി നിറമോ മണമോ ഒന്നു മാത്രം ശേഷിച്ചാൽ വിരോധമില്ല; രുചി നീങ്ങണം (ഫത്ഹുൽ മുഈൻ, പേജ് 90).</p>`
+  },
+  {
+    id: 'syl_03', tier: 1, title: '3. വുളു (അൽ-വുളൂഅ്)',
+    html: `<p><strong>വുളുവിന്റെ 6 ഫർളുകൾ:</strong></p>
+      <ol>
+        <li><strong>നിയ്യത്ത്:</strong> മുഖം കഴുകുന്നതിനോടൊപ്പം മനസ്സിൽ കരുതുക ("വുളു നിർവ്വഹിക്കാൻ ഞാൻ കരുതുന്നു").</li>
+        <li><strong>മുഖം കഴുകൽ:</strong> നീളത്തിൽ തലമുടി മുളക്കുന്ന സ്ഥലം മുതൽ താടിയെല്ലിന്റെ അറ്റം വരെയും, വീതിയിൽ ഒരു ചെവി മുതൽ മറ്റേ ചെവി വരെയും.</li>
+        <li><strong>ഇരുകൈകൾ കഴുകൽ:</strong> കൈമുട്ടുകൾ ഉൾപ്പെടെ മുഴുവൻ ഭാഗവും.</li>
+        <li><strong>തല തടവൽ:</strong> തലയുടെ അല്പഭാഗമെങ്കിലും നനഞ്ഞ കൈകൊണ്ട് തടവുക.</li>
+        <li><strong>ഇരുകാലുകൾ കഴുകൽ:</strong> ഞെരിയാണി ഉൾപ്പെടെ മുഴുവൻ ഭാഗവും.</li>
+        <li><strong>തർത്തീബ്:</strong> മേൽപറഞ്ഞ ക്രമം പാലിക്കുക.</li>
+      </ol>
+      <p><strong>വുളുവില്ലാത്തപ്പോൾ നിഷിദ്ധമായ 6 കാര്യങ്ങൾ:</strong> 1) നിസ്കാരം (ഫർളും സുന്നത്തും), 2) ത്വവാഫ്, 3) സജദ (തിലാവത്തിന്റെയും ശുക്റിന്റെയും), 4) ജുമുഅ ഖുതുബ, 5) മുസ്ഹഫ് ചുമക്കൽ, 6) മുസ്ഹഫ് തൊടൽ.</p>
+      <p><strong>പ്രധാന സുന്നത്തുകൾ:</strong> ബിസ്‌മി ചൊല്ലൽ, മിസ്‌വാക്ക്, വലതുഭാഗം മുന്തിക്കൽ, മൂന്ന് തവണ കഴുകൽ, വുളുവിന് ശേഷമുള്ള ദിക്റും 2 റക്അത്ത് സുന്നത്തും.</p>`
+  },
+  {
+    id: 'syl_04', tier: 1, title: '4. നിസ്കാരം: അടിസ്ഥാന പാഠങ്ങൾ',
+    html: `<p><strong>പ്രധാന ശർത്തുകൾ (നിബന്ധനകൾ):</strong> ചെറിയ-വലിയ അശുദ്ധിയിൽ നിന്ന് ശുദ്ധിയാകൽ, ശരീരത്തിലും വസ്ത്രത്തിലും സ്ഥലത്തും നജസില്ലാതിരിക്കൽ, ഔറത്ത് മറക്കൽ, നിസ്‌കാര സമയം അറിഞ്ഞിരിക്കൽ, ഖിബ്ലക്ക് മുന്നിടൽ.</p>
+      <p><strong>ബാങ്കും ഇഖാമത്തും:</strong> അഞ്ചു നേരത്തെ നിസ്‌കാരങ്ങൾക്ക് ബാങ്കും ഇഖാമത്തും സുന്നത്താണ്. ക്രമവും തുടർച്ചയും പാലിച്ച് ഒരാൾ തന്നെ ചൊല്ലണം.</p>
+      <p><strong>നിസ്കാരത്തിൽ ഒഴിവാക്കേണ്ടവ (മക്റൂഹുകൾ):</strong> ആവശ്യമില്ലാതെ മുഖം തിരിച്ചുനോക്കൽ, ആകാശത്തേക്ക് നോക്കൽ, ശ്രദ്ധ തെറ്റിക്കുന്ന ചിത്രങ്ങളുള്ള വസ്ത്രത്തിലോ സ്ഥലത്തോ നോക്കൽ, അരക്കെട്ടിൽ കൈവെക്കൽ, വായ പൊത്തൽ.</p>
+      <p><strong>ജമാഅത്ത് മര്യാദകൾ:</strong> ശാന്തതയോടെ പള്ളിയിലേക്ക് നടന്നുപോകൽ, ഇമാമിനെ കൃത്യമായി പിന്തുടരൽ (ഇമാമിന് മുമ്പേ തക്ബീറോ റുകൂഓ സുജൂദോ ചെയ്യാതിരിക്കൽ).</p>`
+  },
+
+  // ---------- LEVEL 2 (9–15) ----------
+  {
+    id: 'syl_05', tier: 2, title: '5. വുളു വിശദാംശങ്ങളും സംശയ നിവാരണവും',
+    html: `<p><strong>വുളു മുറിയുന്ന കാര്യങ്ങൾ:</strong> മുൻ-പിൻ ദ്വാരങ്ങളിലൂടെ വല്ലതും പുറപ്പെടൽ, നിതംബം ഉറപ്പിച്ചിരിക്കാതെയുള്ള ഉറക്കം, ബുദ്ധി നീങ്ങൽ (മയക്കം, ഭ്രാന്ത്), മുൻ-പിൻ ദ്വാരങ്ങളിൽ കൈപ്പത്തി കൊണ്ട് തൊടൽ, അന്യസ്ത്രീ-പുരുഷന്മാർ തമ്മിൽ മറയില്ലാതെ തൊലി സ്‌പർശിക്കൽ (നിർബന്ധിച്ചാലും വികാരമില്ലെങ്കിലും രണ്ടുപേരുടെയും വുളു മുറിയും; മുടി, പല്ല്, നഖം, കണ്ണിന്റെ ഉൾഭാഗം, മഹ്റമുകൾ എന്നിവ തൊട്ടാൽ മുറിയില്ല).</p>
+      <p><strong>വുളുവിലെ സംശയങ്ങൾ (അശ്ശക്കു ഫിത്ത്വഹാറ):</strong> വുളു ഉണ്ട് എന്ന് ഉറപ്പുള്ള ഒരാൾക്ക് അത് മുറിഞ്ഞോ എന്ന് സംശയിച്ചാൽ വുളു നഷ്‌ടപ്പെടില്ല. അതുപോലെ അശുദ്ധി ഉറപ്പുള്ളയാൾ വുളു എടുത്തോ എന്ന് സംശയിച്ചാൽ വുളു എടുക്കണം. തൊട്ടത് മുടിയാണോ തൊലിയാണോ, മഹ്റമാണോ അന്യയാണോ എന്ന് സംശയിച്ചാലും വുളു മുറിയില്ല.</p>
+      <p><strong>വുളു സുന്നത്താകുന്ന സന്ദർഭങ്ങൾ:</strong> ഖുർആൻ പാരായണം, ഹദീസ് പഠനം, ദിക്ർ, പള്ളിയിൽ പ്രവേശിക്കൽ, ഉറങ്ങാൻ നേരം, അശുദ്ധിയുള്ളവൻ ഭക്ഷണം കഴിക്കുമ്പോഴും കുടിക്കുമ്പോഴും, ദേഷ്യം വരുമ്പോൾ.</p>`
+  },
+  {
+    id: 'syl_06', tier: 2, title: '6. കുളി (അൽ-ഗുസ്‌ല്), ഹൈള്, നിഫാസ്, തയമ്മും',
+    html: `<div class="syl-table-wrap"><table class="syl-table">
+        <thead><tr><th>വിഷയം</th><th>പ്രധാന മസ്അലകൾ</th></tr></thead>
+        <tbody>
+          <tr><td><strong>കുളി (ഗുസ്‌ല്)</strong></td><td>2 ഫർളുകൾ: 1) നിയ്യത്ത് (വലിയ അശുദ്ധി ഉയർത്താൻ കരുതുക), 2) ശരീരത്തിലെ എല്ലാ ഭാഗത്തും (മുടിയും നഖവും ഉൾപ്പെടെ) വെള്ളമെത്തിക്കൽ. സുന്നത്തായ കുളികൾ: ജുമുഅ, രണ്ടു പെരുന്നാളുകൾ, ഗ്രഹണ നിസ്കാരം, ഇഅ്തികാഫ്, മയ്യിത്ത് കുളിപ്പിച്ച ശേഷം, പ്രായപൂർത്തിയായതിന് ശേഷം.</td></tr>
+          <tr><td><strong>ഹൈള്, നിഫാസ്, ഇസ്തിഹാളത്ത്</strong></td><td>ഹൈളിലും നിഫാസിലും ജനാബത്തിൽ നിഷിദ്ധമായവയ്ക്ക് പുറമെ നോമ്പ്, ത്വലാഖ്, സംയോഗം, മുട്ടുപൊക്കിളിനിടയിലുള്ള ആസ്വാദനം എന്നിവ നിഷിദ്ധമാണ്. രക്തം നിന്നാൽ നോമ്പും ത്വലാഖും അനുവദനീയമാകും; എന്നാൽ സംയോഗം കുളിക്ക് ശേഷമേ അനുവദനീയമാകൂ. <strong>ഇസ്‌തിഹാളത്ത് (രോഗരക്തം):</strong> 9 വയസ്സിന് മുമ്പ് വരുന്നതോ, ചുരുങ്ങിയ ആർത്തവ കാലയളവിൽ (1 രാപ്പകൽ) കുറഞ്ഞതോ ആയ രക്തം. ഇത് നിസ്‌കാരത്തെയോ നോമ്പിനെയോ തടയില്ല; ഓരോ ഫർള് നിസ്‌കാരത്തിനും സമയം പ്രവേശിച്ച ശേഷം ഗുഹ്യസ്ഥാനം കഴുകി പഞ്ഞി/പാഡ് വെച്ച് കെട്ടി വുളു എടുത്ത് ഉടൻ നിസ്കരിക്കണം.</td></tr>
+          <tr><td><strong>തയമ്മും</strong></td><td>6 ശർത്തുകൾ: 1) വെള്ളം ഉപയോഗിക്കാൻ കഴിയാത്ത അവസ്ഥ, 2) ആദ്യം നജസ് നീക്കൽ, 3) തയമ്മുമിന് മുമ്പ് ഖിബ്ല അറിയാൻ ശ്രമിക്കൽ, 4) നിസ്‌കാര സമയം പ്രവേശിച്ച ശേഷം ചെയ്യൽ, 5) പൊടിയുള്ള ശുദ്ധമായ മണ്ണ് ആയിരിക്കൽ, 6) രണ്ടടി (ഒന്നാമത്തേത് മുഖത്തിന്, രണ്ടാമത്തേത് കൈകൾക്ക്). ഒരു തയമ്മും കൊണ്ട് ഒരു ഫർള് നിസ്കാരം മാത്രമേ നിർവ്വഹിക്കാനാകൂ (സുന്നത്തുകളും ജനാസ നിസ്‌കാരവും എത്രയും ആകാം).</td></tr>
+          <tr><td><strong>ഖുഫ്ഫയിൽ തടവൽ</strong></td><td>നാട്ടുകാരന് 1 രാവും പകലും, യാത്രക്കാരന് 3 രാവും പകലും. 5 ശർത്തുകൾ: പൂർണ്ണ ശുദ്ധിയോടെ ധരിക്കൽ, ഫർളായ ഭാഗം മറയ്ക്കൽ, ഖുഫ്‌ഫ ശുദ്ധിയുള്ളതാകൽ, വെള്ളം ഉള്ളിലേക്ക് കടക്കാതിരിക്കൽ, ആവശ്യങ്ങൾക്കായി നടക്കാൻ പറ്റുന്നതാകൽ.</td></tr>
+        </tbody>
+      </table></div>`
+  },
+  {
+    id: 'syl_07', tier: 2, title: '7. നിസ്കാരത്തിലെ വിശദാംശങ്ങളും ആധുനിക മസ്അലകളും',
+    html: `<p><strong>തർത്തീബും മറവിയും:</strong> റുക്‌നുകളിൽ ക്രമം തെറ്റിച്ചാൽ (ഉദാ: റുകൂഇന് മുമ്പ് സുജൂദ് ചെയ്‌താൽ) നിസ്‌കാരം ബാത്വിലാകും. മറവി കൊണ്ട് റുക്ന് ഒഴിവായാൽ അത് പരിഹരിക്കുകയും സഹ്‌വിന്റെ സുജൂദ് ചെയ്യുകയും വേണം.</p>
+      <p><strong>സഹ്‌വിന്റെ സുജൂദ്:</strong> അബ്‌ആള് സുന്നത്തുകൾ (ഒന്നാം തശഹ്ഹുദ്, ഖുനൂത്ത് മുതലായവ) ഉപേക്ഷിച്ചാലോ, റക്അത്തുകളുടെ എണ്ണത്തിൽ സംശയിച്ചാലോ, സുന്നത്തായ കാര്യം മറന്ന് അധികരിപ്പിച്ചാലോ സലാം വീട്ടുന്നതിന് മുമ്പ് 2 സുജൂദ് ചെയ്യുക. മഅ്‌മൂമിന് ഇമാമിന്റെ മറവി ബാധകമാണ്; മഅ്‌മൂമിന്റെ മറവി ഇമാം വഹിക്കും.</p>
+      <p><strong>തിലാവത്തിന്റെയും ശുക്റിന്റെയും സുജൂദ്:</strong> സുജൂദിന്റെ ആയത്ത് ഓതുമ്പോഴോ കേൾക്കുമ്പോഴോ നിസ്‌കാരത്തിന് അകത്തും പുറത്തും സുജൂദ് സുന്നത്താണ് (നിസ്‌കാരത്തിൽ ഇമാം ചെയ്‌താലല്ലാതെ മഅ്‌മൂം ചെയ്യരുത്). അനുഗ്രഹം ലഭിക്കുമ്പോഴോ ആപത്ത് നീങ്ങുമ്പോഴോ നിസ്കാരത്തിന് പുറത്ത് ശുക്‌റിന്റെ സുജൂദ് സുന്നത്താണ്.</p>
+      <p><strong>യാത്രക്കാരന്റെയും വാഹനങ്ങളിലെയും നിസ്കാരം:</strong> സുന്നത്ത് നിസ്കാരങ്ങൾ യാത്രയിൽ വാഹനത്തിലിരുന്ന് (കാർ, ബസ്, വിമാനം, കപ്പൽ) നിർവ്വഹിക്കാം; തക്ബീറത്തുൽ ഇഹ്റാമിൽ മാത്രം സാധിക്കുമെങ്കിൽ ഖിബ്‌ലക്ക് മുന്നിടുകയും റുകൂഉം സുജൂദും തലകൊണ്ട് ആംഗ്യം കാണിക്കുകയും ചെയ്യാം. എന്നാൽ ഫർള് നിസ്‌കാരങ്ങളിൽ യാത്രക്കാരന് ഖിബ്‌ലക്ക് മുന്നിടലും റുക്‌നുകൾ പൂർത്തിയാക്കലും നിർബന്ധമാണ് (വാഹനത്തിൽ നിന്നിറങ്ങാൻ കടുത്ത പ്രയാസമോ കൂട്ടുകാരെ നഷ്‌ടപ്പെടുമെന്ന ഭയമോ ഇല്ലെങ്കിൽ). കപ്പലിൽ യാത്ര ചെയ്യുന്നവൻ നിസ്‌കാരം മുഴുവൻ ഖിബ്ലക്ക് മുന്നിട്ട് റുക്‌നുകൾ പൂർത്തിയാക്കണം.</p>
+      <p><strong>സുന്നത്ത് നിസ്കാരങ്ങൾ:</strong> വിത്ർ (കുറഞ്ഞത് 1, പൂർണ്ണം 11 റക്അത്ത്), ളുഹാ (കുറഞ്ഞത് 2, ഉത്തമം 8, പരമാവധി 12), തഹിയ്യത്ത് (2 റക്അത്ത്), പെരുന്നാൾ നിസ്കാരം (ആദ്യ റക്അത്തിൽ 7-ഉം രണ്ടാം റക്അത്തിൽ 5-ഉം അധിക തക്ബീറുകൾ), ഗ്രഹണ നിസ്കാരം, മഴക്ക് വേണ്ടിയുള്ള നിസ്കാരം.</p>`
+  },
+  {
+    id: 'syl_08', tier: 2, title: '8. നോമ്പും സകാത്തുൽ ഫിത്റും',
+    html: `<p><strong>നോമ്പിന്റെ 4 ശർത്തുകൾ:</strong> ഇസ്‌ലാം, ശുദ്ധി (ഹൈള്/നിഫാസ് ഇല്ലാതിരിക്കൽ), പകൽ മുഴുവൻ ബുദ്ധിസ്ഥിരത, നോമ്പ് സ്വീകാര്യമായ ദിനമായിരിക്കൽ (പെരുന്നാൾ ദിനങ്ങളിലും അയ്യാമുത്തശ്‌രീഖിലും നോമ്പ് ഹറാമാണ്).</p>
+      <p><strong>ഖളാഉം ഫിദ്‌യയും:</strong> കാരണത്തോടെ നോമ്പ് നഷ്‌ടപ്പെട്ടാൽ അടുത്ത റമളാനിന് മുമ്പ് ഖളാഅ് വീട്ടണം. മതിയായ കാരണമില്ലാതെ അടുത്ത റമളാൻ വരെ പിന്തിപ്പിച്ചാൽ ഖളാഇനൊപ്പം ഓരോ ദിവസത്തിനും ഒരു മുദ്ദ് (ഏകദേശം 800 ഗ്രാം) വീതം ഫിദ്‌യ നൽകണം.</p>
+      <p><strong>സുന്നത്ത് നോമ്പുകൾ:</strong> അറഫ, ആശൂറാഅ് (മുഹറം 10), താസൂആഅ് (മുഹറം 9), ശവ്വാലിലെ 6 നോമ്പുകൾ, തിങ്കൾ-വ്യാഴം, അയ്യാമുൽ ബീള് (13, 14, 15).</p>
+      <p><strong>സകാത്തുൽ ഫിത്ർ:</strong> റമളാനിലെ അവസാന സൂര്യാസ്‌തമയത്തിന് ശേഷം ജീവിച്ചിരിക്കുന്ന എല്ലാ മുസ്‌ലിംകൾക്കും (തന്റെയും ആശ്രിതരുടെയും പേരിൽ) 1 സ്വാഅ് (4 മുദ്ദ് = 3.2 കിലോഗ്രാം) നാട്ടിലെ പ്രധാന ഭക്ഷ്യധാന്യം നൽകൽ നിർബന്ധമാണ്. പെരുന്നാൾ നിസ്‌കാരത്തിന് മുമ്പ് നൽകലാണ് സുന്നത്ത്; പെരുന്നാൾ ദിനം അസ്‌തമിക്കുന്നത് വരെ പിന്തിപ്പിക്കൽ ഹറാമാണ്.</p>`
+  },
+
+  // ---------- LEVEL 3 (15+) ----------
+  {
+    id: 'syl_09', tier: 3, title: '9. ജനാസ വിധികളും ദാഇമുൽ ഹദസും',
+    html: `<p><strong>ദാഇമുൽ ഹദസ് (നിരന്തര അശുദ്ധിയുള്ളവർ):</strong> നിസ്‌കാര സമയം പ്രവേശിച്ച ശേഷമേ വുളു എടുക്കാവൂ; ഒരു വുളു കൊണ്ട് ഒരു ഫർള് നിസ്കാരം മാത്രമേ പറ്റൂ. ഓരോ ഫർളിനും ഗുഹ്യസ്ഥാനം കഴുകി പഞ്ഞി/വസ്ത്രം മാറ്റിക്കെട്ടി ഉടൻ നിസ്കരിക്കണം.</p>
+      <p><strong>ജനാസ (ഫർളു കിഫായ):</strong> മയ്യിത്ത് കുളിപ്പിക്കൽ, കഫൻ ചെയ്യൽ (കുറഞ്ഞത് ശരീരം മുഴുവൻ മറയുന്ന ഒരു വസ്ത്രം; ഉത്തമം പുരുഷന് 3 തുണികൾ), മയ്യിത്ത് നിസ്കാരം, മറവു ചെയ്യൽ. <strong>ശഹീദ്:</strong> കുളിപ്പിക്കലും നിസ്‌കരിക്കലും ഹറാമാണ്; രക്തക്കറയുള്ള വസ്ത്രത്തിൽ മറവു ചെയ്യണം. <strong>അലസിപ്പോയ കുഞ്ഞ് (സിഖ്ത്വ്):</strong> ജീവന്റെ ലക്ഷണം കണ്ടാൽ മുതിർന്നവരെപ്പോലെ എല്ലാം ചെയ്യണം; ആകൃതി വ്യക്തമായാൽ നിസ്‌കാരം ഒഴികെയുള്ളവയും, ആകൃതിയില്ലെങ്കിൽ തുണിയിൽ പൊതിഞ്ഞ് മറവു ചെയ്യലും വേണം.</p>
+      <p><strong>മയ്യിത്ത് നിസ്കാരത്തിന്റെ 7 റുക്‌നുകൾ:</strong> 1) നിയ്യത്ത്, 2) കഴിവുള്ളവൻ നിൽക്കൽ, 3) 4 തക്ബീറുകൾ, 4) ഫാതിഹ (ആദ്യ തക്ബീറിന് ശേഷം), 5) നബി(സ)യുടെ മേലുള്ള സ്വലാത്ത് (രണ്ടാം തക്ബീറിന് ശേഷം), 6) മയ്യിത്തിന് വേണ്ടിയുള്ള ദുആ (മൂന്നാം തക്ബീറിന് ശേഷം), 7) സലാം.</p>
+      <p><strong>നിഷിദ്ധമായവ:</strong> ഒപ്പാരി (നിയാഹത്ത്), മുഖത്തടിക്കൽ, വസ്ത്രം കീറൽ എന്നിവ ഹറാമാണ്. അനുശോചനം (തഅ്‌സിയത്ത്) സുന്നത്താണ്.</p>`
+  },
+  {
+    id: 'syl_10', tier: 3, title: '10. സകാത്ത്: സമ്പൂർണ്ണ വിധികൾ',
+    html: `<div class="syl-table-wrap"><table class="syl-table">
+        <thead><tr><th>സകാത്ത് ഇനം</th><th>നിസാബ് (പരിധി)</th><th>നൽകേണ്ട വിഹിതവും നിബന്ധനയും</th></tr></thead>
+        <tbody>
+          <tr><td><strong>സ്വർണ്ണം, വെള്ളി, കറൻസി</strong></td><td>സ്വർണ്ണം: 85 ഗ്രാം (20 മിസ്ഖാൽ). വെള്ളി: 595 ഗ്രാം (200 ദിർഹം). കറൻസി: സ്വർണ്ണത്തിന്റെ / വെള്ളിയുടെ മൂല്യത്തിന് തുല്യമായത്.</td><td>ഒരു വർഷം (ഹൗൽ) പൂർത്തിയായാൽ 2.5% (1/40). നിയ്യത്ത് നിർബന്ധമാണ്.</td></tr>
+          <tr><td><strong>കച്ചവടച്ചരക്കുകൾ</strong></td><td>വർഷാവസാനത്തെ മൂല്യം സ്വർണ്ണം/വെള്ളി നിസാബിന് തുല്യമാകണം.</td><td>കച്ചവട വർഷാവസാനം വിലയിരുത്തി 2.5% നൽകണം.</td></tr>
+          <tr><td><strong>കൃഷിയും ധാന്യങ്ങളും</strong></td><td>300 സ്വാഅ് (തൊലിയോടു കൂടിയ നെല്ല് പോലുള്ളവ 600 സ്വാഅ്).</td><td>മഴവെള്ളം കൊണ്ടാണെങ്കിൽ 10% (ഉശ്ർ), ചെലവെടുത്ത് നനച്ചതാണെങ്കിൽ 5%. വർഷം തികയേണ്ടതില്ല.</td></tr>
+          <tr><td><strong>ഖനിയും നിധിയും (മഅ്ദിൻ, രികാസ്)</strong></td><td>സ്വർണ്ണം/വെള്ളി നിസാബിന് തുല്യമാകണം.</td><td>ഖനിയിൽ നിന്ന് 2.5%; ജാഹിലിയ്യാ നിധിയിൽ (രികാസ്) നിന്ന് 20% (ഖുമുസ്) ഉടനെ നൽകണം.</td></tr>
+        </tbody>
+      </table></div>`
+  },
+  {
+    id: 'syl_11', tier: 3, title: '11. ഹജ്ജും ഉംറയും',
+    html: `<p><strong>ഹജ്ജിന്റെ 6 റുക്‌നുകൾ:</strong> 1) ഇഹ്റാം, 2) അറഫയിൽ നിൽക്കൽ, 3) ത്വവാഫുൽ ഇഫാള, 4) സഫാ-മർവയ്ക്കിടയിലെ സഅ്‌യ്, 5) മുടി നീക്കൽ (കുറഞ്ഞത് 3 മുടി), 6) ഭൂരിഭാഗം റുക്‌നുകളിലും ക്രമം (തർത്തീബ്). (റുക്‌ന് ഒഴിവായാൽ പ്രായശ്ചിത്തം കൊണ്ട് പരിഹരിക്കപ്പെടില്ല; ഹജ്ജ് പൂർത്തിയാകില്ല).</p>
+      <p><strong>ഹജ്ജിന്റെ 5 വാജിബുകൾ:</strong> 1) മീഖാത്തിൽ നിന്ന് ഇഹ്റാം ചെയ്യൽ, 2) മുസ്‌ദലിഫയിൽ രാപാർക്കൽ, 3) അയ്യാമുത്തശ്‌രീഖിൽ മിനായിൽ രാപാർക്കൽ, 4) ജംറകളിൽ കല്ലേറ്, 5) വിടവാങ്ങൽ ത്വവാഫ് (ത്വവാഫുൽ വദാഅ്). (വാജിബ് ഒഴിവായാൽ 'ദം'/ബലി വഴി പരിഹരിക്കാം).</p>
+      <p><strong>ഉംറയുടെ 5 റുക്‌നുകൾ:</strong> ഇഹ്റാം, ത്വവാഫ്, സഅ്‌യ്, മുടി നീക്കൽ, തർത്തീബ്.</p>
+      <p><strong>ഇഹ്റാമിൽ നിഷിദ്ധമായവ:</strong> പുരുഷന് തുന്നിയ വസ്ത്രവും തല മറക്കലും; സ്ത്രീക്ക് മുഖം മറക്കലും കയ്യുറയും. ഇരുവർക്കും: സുഗന്ധം, എണ്ണ തേക്കൽ (തലയിലും താടിയിലും), നഖവും മുടിയും നീക്കൽ, വേട്ടയാടൽ, വിവാഹം, സംയോഗം (ഹജ്ജ് അസാധുവാകും; ഒട്ടകം ഫിദ്‌യ നൽകണം).</p>`
+  },
+  {
+    id: 'syl_12', tier: 3, title: '12. സാമ്പത്തിക ഇടപാടുകൾ (അൽ-മുആമലാത്ത്)',
+    html: `<p><strong>കച്ചവടവും ആധുനിക രൂപങ്ങളും:</strong> ഈജാബ്-ഖബൂൽ വഴി കച്ചവടം സാധുവാകും. എഴുത്ത്, ഫോൺ സംഭാഷണം എന്നിവയിലൂടെയുള്ള കച്ചവടം (കിനായയായി) നിയ്യത്തോടെ സാധുവാകും. മുആത്വാത്ത് (പണം നൽകി സാധനം എടുക്കൽ) പതിവായ ഇടപാടുകളിൽ അനുവദനീയമാണെന്ന് പ്രമുഖ പണ്ഡിതർ അഭിപ്രായപ്പെടുന്നു. <strong>ഖിയാറുകൾ (റദ്ദാക്കാനുള്ള അവകാശം):</strong> ഖിയാറുൽ മജ്‌ലിസ് (സദസ്സിൽ പിരിയുന്നത് വരെ), ഖിയാറുശ്ശർത്വ് (3 ദിവസം വരെ), ഖിയാറുൽ ഐബ് (ന്യൂനത കണ്ടാൽ).</p>
+      <p><strong>പലിശയുടെ (രിബാ) 4 ഇനങ്ങൾ</strong> (ഭക്ഷ്യവസ്തുക്കളും സ്വർണ്ണം-വെള്ളി/കറൻസികളും):</p>
+      <ol>
+        <li><strong>രിബൽ ഫള്ൽ:</strong> ഒരേ ഇനം കൈമാറുമ്പോൾ അളവിലോ തൂക്കത്തിലോ കൂടുതൽ വാങ്ങൽ.</li>
+        <li><strong>രിബൽ യദ്:</strong> കൈമാറ്റം പൂർത്തിയാകുന്നതിന് മുമ്പ് സദസ്സിൽ നിന്ന് പിരിയൽ.</li>
+        <li><strong>രിബന്നസാഅ്:</strong> പലിശ ബാധകമായ വസ്തുക്കളിൽ അവധി നിശ്ചയിക്കൽ.</li>
+        <li><strong>രിബൽ ഖർള്:</strong> കടം നൽകുന്നയാൾക്ക് ലാഭം ലഭിക്കുന്ന വ്യവസ്ഥയോടെ കടം നൽകൽ.</li>
+      </ol>
+      <p><strong>മറ്റു പ്രധാന ഇടപാടുകൾ:</strong> സലം (മുൻകൂർ പണം നൽകി നിശ്ചിത ഗുണനിലവാരമുള്ള സാധനം പിന്നീട് വാങ്ങൽ), ഇജാറ (വാടക/കൂലി കരാർ), വദീഅത്ത് (സൂക്ഷിപ്പ് സ്വത്ത് - അമാനത്തായി സൂക്ഷിക്കൽ; പ്രായപൂർത്തിയായവർ കുട്ടികളിൽ നിന്നോ ബുദ്ധിഹീനരിൽ നിന്നോ ഏറ്റെടുക്കരുത്).</p>`
+  },
+  {
+    id: 'syl_13', tier: 3, title: '13. വഖ്ഫ്, നേർച്ച, അനന്തരാവകാശം (ഫറാഇള്)',
+    html: `<p><strong>വഖ്ഫ്:</strong> മൂലധനം നിലനിർത്തിക്കൊണ്ട് അനുവദനീയമായ പ്രയോജനം എടുക്കാവുന്ന വിധം സ്വത്ത് സമർപ്പിക്കൽ. 4 റുക്‌നുകൾ: വാഖിഫ് (ദാതാവ്), മൗഖൂഫ് അലൈഹി (ഗുണഭോക്താവ്), മൗഖൂഫ് (സ്വത്ത്), സ്വീഗത്ത് (വാചകം). വഖ്ഫ് ചെയ്‌ത വസ്തു വിൽക്കാനോ ദാനം ചെയ്യാനോ അനന്തരമെടുക്കാനോ പാടില്ല.</p>
+      <p><strong>നേർച്ച (അന്നദ്ർ):</strong> നിർബന്ധമല്ലാത്ത ഒരു പുണ്യകർമ്മം സ്വയം നിർബന്ധമാക്കൽ. നിബന്ധനകളില്ലാത്ത നേർച്ച ഉടനെയും, നിബന്ധനയോടെയുള്ളത് (ഉദാ: രോഗം മാറിയാൽ) ആ കാര്യം സംഭവിച്ചാലും നിറവേറ്റണം. നോമ്പ് എന്ന് മാത്രം നേർന്നാൽ 1 ദിവസവും, മഅ്സിയത്തായ (തെറ്റായ) കാര്യം നേർന്നാൽ അത് നിറവേറ്റാൻ പാടില്ലാത്തതുമാണ്.</p>
+      <p><strong>അനന്തരാവകാശം (ഫറാഇള്):</strong> മയ്യിത്തിന്റെ സ്വത്തിൽ നിന്ന് കടവും വസ്വിയ്യത്തും തീർത്ത ശേഷം അവകാശികൾക്ക് വീതിക്കണം. പുരുഷന്മാരിൽ മകൻ, ഭർത്താവ്, പിതാവ് എന്നിവരും സ്ത്രീകളിൽ മകൾ, മകന്റെ മകൾ, ഉമ്മ, ഭാര്യ, സഹോദരി എന്നിവരും പ്രധാന അവകാശികളാണ്. ഓഹരികളുടെ ആകെത്തുക അടിസ്ഥാന സംഖ്യയേക്കാൾ കൂടിയാൽ <strong>ഔൽ (العول)</strong> നിയമപ്രകാരം (ഉദാ: 12 എന്നത് 13, 15, 17 ആയി ഉയർത്തൽ) ആനുപാതികമായി വീതിക്കും.</p>`
+  },
+  {
+    id: 'syl_14', tier: 3, title: '14. വിവാഹം, കുടുംബ നിയമങ്ങൾ, ത്വലാഖ്',
+    html: `<p><strong>വിവാഹത്തിന്റെ 5 റുക്‌നുകൾ:</strong> വരൻ, വധു, വലിയ്യ് (രക്ഷിതാവ്), നീതിമാന്മാരായ 2 മുസ്‌ലിം പുരുഷ സാക്ഷികൾ, ഈജാബ്-ഖബൂൽ. വിവാഹത്തിന് മുമ്പ് വധൂവരന്മാർ പരസ്‌പരം കാണൽ (മുഖവും മുൻകൈയും) സുന്നത്താണ്.</p>
+      <p><strong>ദാമ്പത്യ കടമകളും നുശൂസും:</strong> ഭർത്താവ് ഭാര്യക്ക് ചെലവിനും വസ്ത്രത്തിനും താമസത്തിനും നൽകണം. ഭാര്യ ഭർത്താവിനെ ധിക്കരിച്ചാൽ (നുശൂസ്) ആ ദിവസത്തെ ചെലവിനുള്ള അവകാശം നഷ്‌ടപ്പെടും. ഒന്നിലധികം ഭാര്യമാരുള്ളവൻ നീതി പാലിക്കൽ നിർബന്ധമാണ്; പരമാവധി 4 ഭാര്യമാർ മാത്രമേ അനുവദനീയമാകൂ.</p>
+      <p><strong>ത്വലാഖിന്റെ 5 വിധികൾ:</strong> വാജിബ് (ഈലാഅ് ചെയ്‌തവൻ 4 മാസം കഴിഞ്ഞാൽ), സുന്നത്ത് (ചെലവ് നൽകാൻ കഴിയാത്തപ്പോഴോ ഭാര്യയുടെ സ്വഭാവദൂഷ്യം കൊണ്ടോ), മുബാഹ് (സ്നേഹമില്ലായ്മ), ഹറാം (ആർത്തവസമയത്തോ സംയോഗം നടന്ന ശുദ്ധികാലത്തോ ഉള്ള ബിദ്ഈ ത്വലാഖ്), മക്റൂഹ് (കാരണമില്ലാതെ). തമാശയ്ക്ക് ചൊല്ലിയാലും ത്വലാഖ് സംഭവിക്കും. ഇദ്ദ കാലയളവിൽ റജ്ഈ ത്വലാഖ് തിരിച്ചെടുക്കാം.</p>`
+  },
+  {
+    id: 'syl_15', tier: 3, title: '15. ഉള്ഹിയ്യത്ത്, അഖീഖ, ശിക്ഷാനിയമങ്ങൾ, മതപരിത്യാഗം',
+    html: `<p><strong>ഉള്ഹിയ്യത്തും അഖീഖയും:</strong> പ്രബലമായ സുന്നത്താണ് (നേർച്ചയാക്കിയാൽ നിർബന്ധമാകും; നേർച്ചയാക്കിയതിന്റെ മാംസം മുഴുവൻ ദാനം ചെയ്യണം). അഖീഖയിൽ എല്ലുകൾ പൊട്ടിക്കാതെ പാകം ചെയ്‌ത്‌ പാവങ്ങൾക്ക് എത്തിക്കലും, പ്രസവിച്ച സ്ത്രീക്ക് തുടയുടെ ഭാഗം പച്ചയായി നൽകലും സുന്നത്താണ്.</p>
+      <p><strong>ശിക്ഷാനിയമങ്ങൾ (അൽ-ഹുദൂദ് - ഫത്ഹുൽ മുഈൻ):</strong> വ്യഭിചാരം (അവിവാഹിതന് 100 അടിയും 1 വർഷം നാടുകടത്തലും; വിവാഹിതന് എറിഞ്ഞുകൊല്ലൽ - തെളിവിന് 4 സാക്ഷികൾ അല്ലെങ്കിൽ കുറ്റസമ്മതം), വ്യഭിചാര ആരോപണം (ഖദ്ഫ് - 80 അടി), മദ്യപാനം (40 അടി). ഹദ്ദുകൾ നടപ്പാക്കാൻ ഇമാമിനോ പ്രതിനിധിക്കോ മാത്രമേ അധികാരമുള്ളൂ. <strong>ലഹരിവസ്തുക്കൾ:</strong> മത്തുണ്ടാക്കുന്ന ഏതൊരു പാനീയവും വസ്തുവും (കഞ്ചാവ്, ഹശീഷ്, അഫിൻ മുതലായവ) ഹറാമാണ്.</p>
+      <p><strong>മതപരിത്യാഗം (രിദ്ദത്ത്):</strong> കുഫ്റിലുള്ള സംശയം, മറ്റൊരു മുസ്‌ലിമിനെ തെളിവില്ലാതെ കാഫിറാക്കൽ, സൃഷ്‌ടിക്ക് സുജൂദ് ചെയ്യൽ, ഖുർആനിന്റെ അമാനുഷികതയോ ഒരു അക്ഷരമോ നിഷേധിക്കൽ, മതവിധികളെ പരിഹസിക്കൽ എന്നിവ മതത്തിൽ നിന്ന് പുറത്തുപോകാൻ കാരണമാകുന്ന ഗുരുതരമായ കാര്യങ്ങളാണ്.</p>`
+  }
+];
+
+let sylDone = [];
+try { sylDone = JSON.parse(localStorage.getItem('elf_syl_done')) || []; } catch (e) {}
+
+function toggleSylDone(id, checked) {
+  sylDone = checked ? [...new Set([...sylDone, id])] : sylDone.filter(x => x !== id);
+  try { localStorage.setItem('elf_syl_done', JSON.stringify(sylDone)); } catch (e) {}
+  updateSyllabusProgress();
+}
+
+function updateSyllabusProgress() {
+  const tier = getUserTier();
+  const visible = syllabusLessons.filter(l => l.tier <= tier);
+  const doneCnt = visible.filter(l => sylDone.includes(l.id)).length;
+  const pct = visible.length ? Math.round((doneCnt / visible.length) * 100) : 0;
+  const txt = document.getElementById('syl-progress-text');
+  const bar = document.getElementById('syl-progress-fill');
+  if (txt) txt.textContent = `${doneCnt} / ${visible.length} പാഠങ്ങൾ പഠിച്ചു (${pct}%)`;
+  if (bar) bar.style.width = `${pct}%`;
+}
+
+function renderSyllabus() {
+  const container = document.getElementById('syllabus-list');
+  if (!container) return;
+  const tier = getUserTier();
+  const q = (document.getElementById('syl-search-input')?.value || '').trim().toLowerCase();
+
+  const levelMeta = [
+    { t: 1, cls: 'syl-l1', title: '🐣 തലം 1: 9 വയസ്സിന് താഴെയുള്ള കുട്ടികൾക്ക് (പാഠം 1–4)' },
+    { t: 2, cls: 'syl-l2', title: '📚 തലം 2: 9 മുതൽ 15 വയസ്സ് വരെയുള്ളവർക്ക് (പാഠം 5–8)' },
+    { t: 3, cls: 'syl-l3', title: '🎓 തലം 3: 15 വയസ്സിന് മുകളിലുള്ളവർക്കും മുതിർന്നവർക്കും (പാഠം 9–15)' }
+  ];
+
+  let out = '';
+  let matchCount = 0;
+
+  levelMeta.filter(m => m.t <= tier).forEach(meta => {
+    const items = syllabusLessons.filter(l => {
+      if (l.tier !== meta.t) return false;
+      if (!q) return true;
+      return (l.title + ' ' + l.html.replace(/<[^>]*>/g, '')).toLowerCase().includes(q);
+    });
+    if (!items.length) return;
+    out += `<div class="syl-level-hdr ${meta.cls}">${meta.title}</div>`;
+    items.forEach(l => {
+      matchCount++;
+      const checked = sylDone.includes(l.id);
+      const plain = (l.title + '. ' + l.html.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').replace(/'/g, '');
+      out += `
+        <details class="syl-lesson" ${q ? 'open' : ''}>
+          <summary>
+            <span>${checked ? '✅ ' : ''}${l.title}</span>
+            <span class="text-xs text-slate-400">▾</span>
+          </summary>
+          <div class="syl-lesson-body">
+            ${l.html}
+            <div class="syl-actions">
+              <button type="button" onclick="readMalayalam('${plain}')" class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 font-bold text-xs">🔊 വായിച്ചു തരൂ</button>
+              <label class="syl-check">
+                <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleSylDone('${l.id}', this.checked); renderSyllabus();" />
+                <span>പഠിച്ചു ✅</span>
+              </label>
+            </div>
+          </div>
+        </details>`;
+    });
+  });
+
+  if (!matchCount) {
+    out = `<div class="elf-card text-center text-sm font-bold text-slate-500">തിരയുന്ന വിവരം ഈ പ്രായവിഭാഗത്തിലെ സിലബസിൽ കണ്ടെത്തിയില്ല.</div>`;
+  }
+
+  container.innerHTML = out;
+  updateSyllabusProgress();
+}
+
+/* Age-Filtered Quick Mas'alas */
+const ageMasalasData = {
+  1: [
+    ['പൂച്ച കുടിച്ച ബാക്കി വെള്ളം ശുദ്ധമാണോ?', 'പൂച്ചയുടെ വായിൽ നജസില്ലെങ്കിൽ അത് കുടിച്ച ബാക്കി വെള്ളം ശുദ്ധമാണ്.'],
+    ['ജ്യൂസ്, ചായ എന്നിവ കൊണ്ട് വുളൂഅ് ചെയ്യാമോ?', 'പാടില്ല. മഴവെള്ളം, കിണർവെള്ളം, പുഴവെള്ളം, കടൽവെള്ളം പോലുള്ള ശുദ്ധജലം കൊണ്ട് മാത്രമേ വുളൂഅ് ശരിയാകൂ.'],
+    ['വുളൂഇൽ ആദ്യം മുഖം കഴുകണോ, വായയും മൂക്കും കഴുകണോ?', 'ബിസ്‌മി ചൊല്ലി കൈകൾ കഴുകിയ ശേഷം വായയും മൂക്കും കഴുകൽ സുന്നത്താണ്. അതിന് ശേഷമാണ് നിയ്യത്തോടെ മുഖം കഴുകേണ്ടത്.'],
+    ['നിസ്കാരത്തിൽ ചിരിച്ചാലോ സംസാരിച്ചാലോ എന്ത് സംഭവിക്കും?', 'ഉറക്കെ ചിരിക്കുകയോ മനഃപൂർവ്വം സംസാരിക്കുകയോ ചെയ്താൽ നിസ്കാരം മുറിയും.'],
+    ['സലാം പറയലും മടക്കലും എങ്ങനെയാണ്?', 'ആദ്യം "അസ്സലാമു അലൈകും" പറയൽ സുന്നത്തും, "വഅലൈകുമുസ്സലാം" എന്ന് മടക്കൽ ഫർളുമാണ്.']
+  ],
+  2: [
+    ['വുളൂഅ് ഉണ്ടോ എന്ന് സംശയിച്ചാൽ?', 'വുളൂഅ് ചെയ്തെന്ന് ഉറപ്പുണ്ടെങ്കിൽ, മുറിഞ്ഞോ എന്ന സംശയം പരിഗണിക്കേണ്ടതില്ല.'],
+    ['ഇരുന്നുറങ്ങിയാൽ വുളൂഅ് മുറിയുമോ?', 'ഇരിപ്പിടം ഉറപ്പിച്ചാണ് ഉറങ്ങിയതെങ്കിൽ മുറിയില്ല.'],
+    ['ഛർദ്ദിച്ചാൽ വുളൂഅ് മുറിയുമോ?', 'മുറിയില്ല. എന്നാൽ ഛർദ്ദി നജസായതിനാൽ വായ കഴുകണം.'],
+    ['നെയിൽ പോളിഷ് ഇട്ട് വുളൂഅ് ചെയ്താൽ?', 'വെള്ളം ചേരുന്നത് തടയുന്നതിനാൽ ശരിയാവില്ല; നീക്കം ചെയ്യണം.'],
+    ['മറന്ന് ഭക്ഷണം കഴിച്ചാൽ നോമ്പ് മുറിയുമോ?', 'മുറിയില്ല. ഓർമ്മ വന്നാൽ ഉടനെ നിർത്തി നോമ്പ് തുടരുക.'],
+    ['ഇമാമിനെ റുകൂഇൽ കിട്ടിയാൽ ആ റക്അത്ത് ലഭിക്കുമോ?', 'ഇമാമിനോടൊപ്പം റുകൂഇൽ അടങ്ങിനിൽക്കാൻ (തുമഅ്‌നീനത്ത്) കിട്ടിയാൽ ആ റക്അത്ത് ലഭിച്ചു.']
+  ],
+  3: [
+    ['ഭാര്യാഭർത്താക്കന്മാർ തൊട്ടാൽ വുളൂഅ് മുറിയുമോ?', 'മറയില്ലാതെ തൊലി തമ്മിൽ തൊട്ടാൽ ശാഫിഈ മദ്ഹബിൽ വുളൂഅ് മുറിയും.'],
+    ['കുളി നിർബന്ധമാകുന്നത് എപ്പോൾ?', 'ജനാബത്ത്, ആർത്തവം അവസാനിക്കൽ, പ്രസവം, പ്രസവരക്തം അവസാനിക്കൽ, മരണം.'],
+    ['ഒരു തയമ്മും കൊണ്ട് എത്ര ഫർള് നിസ്കരിക്കാം?', 'ഒരു ഫർള് നിസ്കാരം മാത്രമേ പറ്റൂ; എന്നാൽ സുന്നത്ത് നിസ്കാരങ്ങൾ എത്രയും നിസ്കരിക്കാം.'],
+    ['സ്വർണ്ണത്തിനും കറൻസിക്കും സകാത്ത് എപ്പോൾ നിർബന്ധമാകും?', '85 ഗ്രാം സ്വർണ്ണമോ അതിന്റെ മൂല്യമോ തികഞ്ഞ് ഒരു വർഷം (ഹൗൽ) പൂർത്തിയായാൽ 2.5% സകാത്ത് നൽകണം.']
+  ]
+};
+
+function makeQaCard(q, a) {
+  const d = document.createElement('details');
+  d.className = 'elf-card';
+  const s = document.createElement('summary');
+  s.className = 'font-extrabold cursor-pointer';
+  s.textContent = q;
+  const p = document.createElement('p');
+  p.className = 'mt-2 text-sm leading-relaxed';
+  p.textContent = a;
+  d.append(s, p);
+  return d;
+}
+
+function renderAgeMasalas() {
+  const box = document.getElementById('elf-age-masalas');
+  if (!box) return;
+  const tier = getUserTier();
+  let list = [...ageMasalasData[1]];
+  if (tier >= 2) list = [...ageMasalasData[2], ...list];
+  if (tier >= 3) list = [...ageMasalasData[3], ...list];
+  box.replaceChildren(...list.map(([q, a]) => makeQaCard(q, a)));
+}
+
+window.elfAnswers = (list) => {
+  const box = document.getElementById('elf-cloud-answers');
+  if (!box) return;
+  box.replaceChildren(...list.map(x => makeQaCard('📌 ' + x.q, x.a)));
+};
+
+/* 4-Topic Study Guide with Fathul Mueen Page Citations */
+const studyGuideTopics = [
+  ['💧 ശുദ്ധിയും വുളൂഉം', '#0369A1', [
+    ['കഴുകിയിട്ടും നജസിന്റെ നിറമോ മണമോ പോകുന്നില്ലെങ്കിൽ?', 'രുചി നീങ്ങണം. നീക്കാൻ പ്രയാസമായി നിറമോ മണമോ ഒന്നു മാത്രം ശേഷിച്ചാൽ വിരോധമില്ല. രണ്ടും ഒരുമിച്ച് ശേഷിച്ചാൽ ശുദ്ധിയാവില്ല.'],
+    ['ഉറങ്ങി എണീറ്റാൽ വെള്ളപ്പാത്രത്തിൽ കൈ ഇടാമോ?', 'കൈ ശുദ്ധമാണെന്ന് ഉറപ്പില്ലെങ്കിൽ ആദ്യം മൂന്ന് തവണ കഴുകുക. കഴുകാതെ ഇടുന്നത് കറാഹത്താണ്.'],
+    ['വുളൂഇൽ ഓരോ അവയവവും എത്ര തവണ കഴുകണം?', 'ഒരു തവണ നിർബന്ധം. മൂന്ന് തവണ സുന്നത്ത്.'],
+    ['മിസ്‌വാക്ക് ചെയ്യൽ എന്താണ്?', 'സുന്നത്താണ്. വുളൂഇന്റെയും നിസ്കാരത്തിന്റെയും സമയത്ത് പ്രത്യേകം സുന്നത്തുണ്ട്.'],
+    ['വുളൂഅ് ഇല്ലാതെ മുസ്ഹഫ് തൊടാമോ?', 'പാടില്ല. എന്നാൽ വകതിരിവുള്ള കുട്ടിക്ക് പഠനാവശ്യത്തിന് ഇളവുണ്ട്.'],
+    ['രണ്ട് ഖുല്ലത്തിൽ കുറഞ്ഞ വെള്ളത്തിൽ നജസ് വീണാൽ?', 'പകർച്ച ഇല്ലെങ്കിലും വെള്ളം നജസാകും. വിട്ടുവീഴ്ചയുള്ള ചില നജസുകൾ ഇതിൽ നിന്ന് ഒഴിവാണ്.', 1],
+    ['മുസ്തഅ്മലായ വെള്ളം എന്താണ്?', 'ഫർളായ ശുദ്ധീകരണത്തിന് ഉപയോഗിച്ച, രണ്ട് ഖുല്ലത്തിൽ കുറഞ്ഞ വെള്ളം. അത് ശുദ്ധമാണ്, പക്ഷേ വീണ്ടും ശുദ്ധീകരണത്തിന് പറ്റില്ല.', 1]
+  ]],
+  ['🤲 നിസ്കാരം', '#047857', [
+    ['നിസ്കാരത്തിൽ മറയ്ക്കേണ്ട ഭാഗം (ഔറത്ത്) ഏത്?', 'ആണിന് പൊക്കിളിനും മുട്ടിനും ഇടയിലുള്ളത്. പെണ്ണിന് മുഖവും മുൻകൈയും ഒഴികെ ശരീരം മുഴുവൻ.'],
+    ['ഫാതിഹയിൽ ബിസ്മി ഓതണോ?', 'ഓതണം. ബിസ്മി ഫാതിഹയിലെ ഒരു ആയത്താണ്.'],
+    ['ഇമാമിന്റെ പിന്നിൽ ഫാതിഹ ഓതണോ?', 'ഓതണം. റുകൂഇൽ എത്തിച്ചേരുന്ന മസ്ബൂഖിനെപ്പോലുള്ളവർക്ക് ഇളവുണ്ട്.'],
+    ['നിൽക്കാൻ കഴിയാത്തവൻ എങ്ങനെ നിസ്കരിക്കും?', 'ഇരുന്ന് നിസ്കരിക്കുക. അതിനും കഴിയില്ലെങ്കിൽ ചെരിഞ്ഞു കിടന്ന്.'],
+    ['ഒരു സുജൂദ് മറന്നത് പിന്നീട് ഓർമ്മ വന്നാൽ?', 'അടുത്ത റക്അത്തിലെ അതേ സ്ഥാനത്ത് എത്തിയിട്ടില്ലെങ്കിൽ മടങ്ങി ചെയ്യണം. എത്തിയെങ്കിൽ അത് മറന്നതിന് പകരമാകും, ഒരു റക്അത്ത് കൂടി നിസ്കരിക്കണം.', 1],
+    ['കാരണമില്ലാത്ത സുന്നത്ത് നിസ്കാരം പാടില്ലാത്ത സമയങ്ങൾ?', 'സുബ്ഹ് നിസ്കരിച്ച ശേഷം, സൂര്യൻ ഉദിച്ചുയരുന്നതു വരെ, നട്ടുച്ച (വെള്ളിയാഴ്ച ഒഴികെ), അസ്വർ നിസ്കരിച്ച ശേഷം അസ്തമയം വരെ. മക്കയിലെ ഹറമിൽ ഈ വിലക്കില്ല.', 1],
+    ['ജുമുഅ ആർക്കാണ് നിർബന്ധം?', 'പ്രായപൂർത്തിയും ബുദ്ധിയുമുള്ള, സ്ഥിരതാമസക്കാരനായ, തടസ്സമില്ലാത്ത പുരുഷന്.', 1]
+  ]],
+  ['🌙 നോമ്പും സകാത്തും', '#6D28D9', [
+    ['നോമ്പുള്ളപ്പോൾ ഉമിനീർ ഇറക്കിയാൽ?', 'മറ്റൊന്നും കലരാത്ത ശുദ്ധമായ സ്വന്തം ഉമിനീർ വായിൽ നിന്ന് ഇറക്കിയാൽ നോമ്പ് മുറിയില്ല.'],
+    ['നോമ്പുകാരന് ഉച്ചയ്ക്ക് ശേഷം മിസ്‌വാക്ക് ചെയ്യാമോ?', 'ചെയ്താൽ നോമ്പ് മുറിയില്ല, പക്ഷേ കറാഹത്താണ്.', 1],
+    ['ഫിത്വർ സകാത്ത് ആർക്കാണ് നിർബന്ധം?', 'പെരുന്നാൾ രാവിലും പകലിലും തനിക്കും ചെലവ് കൊടുക്കേണ്ടവർക്കും വേണ്ടത് കഴിച്ച് മിച്ചമുള്ളവന്.', 1]
+  ]],
+  ['😊 നല്ല മര്യാദകൾ', '#BE185D', [
+    ['ഭക്ഷണം എങ്ങനെ തുടങ്ങണം?', 'ബിസ്മി ചൊല്ലി വലതുകൈ കൊണ്ട് കഴിക്കുക.'],
+    ['തുമ്മിയാൽ എന്ത് പറയണം?', 'തുമ്മിയവൻ "അൽഹംദുലില്ലാഹ്" എന്നും കേട്ടവൻ "യർഹമുകല്ലാഹ്" എന്നും പറയുക.']
+  ]]
+];
+
+const studyGuidePages = {
+  'നിറമോ മണമോ': '90', 'മുസ്ഹഫ്': '77', 'നജസ് വീണാൽ': '59', 'മുസ്തഅ്മലായ': '56',
+  'ബിസ്മി ഓതണോ': '110', 'ഇമാമിന്റെ പിന്നിൽ': '110', 'പാടില്ലാത്ത സമയങ്ങൾ': '101 (ഭാഗികം)',
+  'ജുമുഅ ആർക്കാണ്': '200', 'ഫിത്വർ സകാത്ത്': '242 (ഭാഗികം)'
+};
+
+function renderStudyGuide() {
+  const host = document.getElementById('study-guide-list');
+  if (!host) return;
+  let learnt = [];
+  try { learnt = JSON.parse(localStorage.getItem('elf_learnt')) || []; } catch (e) {}
+
+  const make = (tag, text, cls) => Object.assign(document.createElement(tag), { textContent: text || '', className: cls || '' });
+  const source = q => {
+    const key = Object.keys(studyGuidePages).find(k => q.includes(k));
+    return key ? 'ഫത്ഹുൽ മുഈൻ പരിഭാഷ, പേജ് ' + studyGuidePages[key] : 'പുസ്തകവുമായി ഒത്തുനോക്കിയിട്ടില്ല';
+  };
+
+  host.replaceChildren();
+  studyGuideTopics.forEach(([title, colour, items]) => {
+    const group = make('details', '', 'kfm-topic');
+    group.style.setProperty('--c', colour);
+    group.append(make('summary', title));
+    items.forEach(([q, a, adult]) => {
+      const card = make('details', '', 'kfm-q' + (adult ? ' kfm-a' : ''));
+      const label = make('label');
+      const box = make('input');
+      box.type = 'checkbox';
+      box.checked = learnt.includes(q);
+      box.onchange = () => {
+        learnt = box.checked ? [...learnt, q] : learnt.filter(x => x !== q);
+        try { localStorage.setItem('elf_learnt', JSON.stringify(learnt)); } catch (e) {}
+      };
+      label.append(box, 'പഠിച്ചു');
+      card.append(make('summary', q), make('p', a), make('small', source(q)), label);
+      group.append(card);
+    });
+    host.append(group);
+  });
+}
+
+// ============================================================================
+// 12. UNIFIED FORM MODAL (Ask Mas'ala, Mistake Report, Forgot PIN, Admin Inbox)
+// ============================================================================
+function openElfForm(type, title, fields, quote = '') {
+  const modal = document.getElementById('elf-modal');
+  const box = modal.firstElementChild;
+  const make = (tag, text = '', cls = '') => Object.assign(document.createElement(tag), { textContent: text, className: cls });
+
+  box.replaceChildren(make('h3', title, 'font-extrabold text-lg'));
+  if (quote) box.append(make('p', '“' + quote + '”', 'elf-card'));
+
+  const inputs = fields.map(hint => Object.assign(make('textarea', '', 'elf-in'), { placeholder: hint, rows: 2, maxLength: 500 }));
+  const send = make('button', 'അയക്കുക', 'elf-btn w-full');
+  const close = make('button', 'അടയ്ക്കുക', 'w-full mt-3 underline');
+  close.onclick = () => { modal.style.display = 'none'; };
+
+  send.onclick = async () => {
+    const text = inputs.map(i => i.value.trim());
+    if (!text[0]) return showToast('ആദ്യത്തെ കള്ളി പൂരിപ്പിക്കൂ');
+    send.disabled = true;
+    try {
+      await window.elf.send({ type, text: text.join(' | '), quote, at: Date.now() });
+      modal.style.display = 'none';
+      showToast('അഡ്മിന് അയച്ചു ✅');
+    } catch (e) {
+      send.disabled = false;
+      showToast('അയക്കാൻ പറ്റിയില്ല. വീണ്ടും ശ്രമിക്കൂ.');
+    }
+  };
+
+  box.append(...inputs, send, close);
+  modal.style.display = 'flex';
+}
+
+function openAskMasalaForm() {
+  openElfForm('question', 'മസ്അല ചോദിക്കുക', ['നിങ്ങളുടെ ചോദ്യം']);
+}
+
+function openForgotPinForm() {
+  document.getElementById('kf-login').style.display = 'none';
+  openElfForm('password', 'PIN മറന്നു', ['യൂസർനെയിം', 'നിങ്ങളുടെ ഫോൺ / WhatsApp നമ്പർ']);
+}
+
+async function openAdminInbox() {
+  const modal = document.getElementById('elf-modal');
+  const box = modal.firstElementChild;
+  const make = (tag, text = '', cls = '') => Object.assign(document.createElement(tag), { textContent: text, className: cls });
+  try {
+    const items = await window.elf.inbox();
+    const close = make('button', 'അടയ്ക്കുക', 'w-full mt-3 underline');
+    close.onclick = () => { modal.style.display = 'none'; };
+    box.replaceChildren(make('h3', `ഇൻബോക്സ് (${items.length})`, 'font-extrabold text-lg'));
+    if (!items.length) {
+      box.append(make('p', 'പുതിയ സന്ദേശങ്ങളൊന്നുമില്ല ✅', 'elf-card text-sm'));
+    }
+    items.forEach(m => {
+      const d = make('div', '', 'elf-card');
+      d.append(make('b', { question: 'ചോദ്യം', report: 'തെറ്റ്', password: 'PIN' }[m.type] || m.type), make('p', m.text));
+      if (m.quote) d.append(make('p', '“' + m.quote + '”', 'text-xs text-slate-500 mt-1'));
+      const reply = Object.assign(make('textarea', '', 'elf-in'), { placeholder: 'ഉത്തരം (എല്ലാവർക്കും കാണാം)' });
+      const done = make('button', m.type === 'question' ? 'പ്രസിദ്ധീകരിക്കുക' : 'പരിഹരിച്ചു', 'elf-btn');
+      done.onclick = async () => {
+        if (m.type === 'question' && !reply.value.trim()) return showToast('ഉത്തരം എഴുതൂ');
+        try { await window.elf.close(m, reply.value.trim()); d.remove(); showToast('പൂർത്തിയായി ✅'); }
+        catch (e) { showToast('സേവ് ആയില്ല'); }
+      };
+      if (m.type === 'question') d.append(reply);
+      d.append(done);
+      box.append(d);
+    });
+    box.append(close);
+    modal.style.display = 'flex';
+  } catch (e) {
+    showToast('ഇൻബോക്സ് തുറക്കാൻ പറ്റിയില്ല (Rules പരിശോധിക്കൂ)');
+  }
+}
+
+/* Select text anywhere to report a mistake */
+let pickedReportText = '';
+function initSelectionReport() {
+  const reportBtn = document.getElementById('elf-report');
+  const modal = document.getElementById('elf-modal');
+  document.addEventListener('selectionchange', () => {
+    const s = String(window.getSelection()).trim();
+    if (s) pickedReportText = s.slice(0, 300);
+    reportBtn.style.display = s && modal.style.display !== 'flex' ? 'block' : 'none';
+  });
+  reportBtn.onpointerdown = e => e.preventDefault();
+  reportBtn.onclick = () => {
+    reportBtn.style.display = 'none';
+    openElfForm('report', 'തെറ്റ് റിപ്പോർട്ട്', ['എന്താണ് തെറ്റ്?'], pickedReportText);
+  };
+}
+
+// ============================================================================
+// 13. FIREBASE MODULES (Admin Auth, Child Login, Inbox/Answers, Direct Upload)
+// ============================================================================
+window.fbAdmin = {
+  configured: false,
+  signIn: async () => { throw new Error('Firebase Auth ലോഡ് ആകുന്നു...'); },
+  signOut: async () => {},
+  saveConfig: async () => {}
+};
+window.elf = {
+  send: async () => { throw new Error('Firebase ലഭ്യമല്ല'); },
+  inbox: async () => [],
+  close: async () => {}
+};
+
+let openChildLoginHandler = () => showToast('അക്കൗണ്ട് സൗകര്യം ലോഡ് ആകുന്നു...');
+function openChildLogin() { openChildLoginHandler(); }
+
+async function initFirebaseModules() {
+  const base = 'https://www.gstatic.com/firebasejs/11.6.1/';
+  try {
+    const [AppMod, AuthMod, FsMod, StorageMod] = await Promise.all([
+      import(base + 'firebase-app.js'),
+      import(base + 'firebase-auth.js'),
+      import(base + 'firebase-firestore.js'),
+      import(base + 'firebase-storage.js')
+    ]);
+
+    // --- A. Main App: Admin Auth, Public Config, Inbox/Answers & Storage ---
+    const mainApp = AppMod.initializeApp(FIREBASE_CONFIG);
+    const adminAuth = AuthMod.getAuth(mainApp);
+    const db = FsMod.getFirestore(mainApp);
+    const storage = StorageMod.getStorage(mainApp);
+    const configDocRef = FsMod.doc(db, 'artifacts', APP_ID, 'public', 'data', 'kunju_fiqh_config', 'media');
+    const col = name => FsMod.collection(db, 'artifacts', APP_ID, 'public', 'data', name);
+
+    window.fbAdmin.configured = true;
+    window.fbAdmin.signIn = (email, pass) => AuthMod.signInWithEmailAndPassword(adminAuth, email, pass);
+    window.fbAdmin.signOut = () => AuthMod.signOut(adminAuth);
+    window.fbAdmin.saveConfig = async (payload) => {
+      const u = adminAuth.currentUser;
+      if (!u || u.isAnonymous) return;
+      await FsMod.setDoc(configDocRef, { ...payload, updatedAt: Date.now(), updatedBy: u.email || u.uid }, { merge: true });
+    };
+
+    AuthMod.onAuthStateChanged(adminAuth, (user) => {
+      const verifiedAdmin = Boolean(user && !user.isAnonymous);
+      onFirebaseAdminState(verifiedAdmin, user ? (user.email || user.uid) : '');
+    });
+
+    FsMod.onSnapshot(configDocRef, (snap) => {
+      if (snap.exists()) applyCloudConfig(snap.data());
+    }, (err) => console.warn('Public config read:', err.message));
+
+    // Mas'ala Inbox & Published Answers
+    window.elf = {
+      send: data => FsMod.addDoc(col('el_fiqh_inbox'), data),
+      inbox: async () => (await FsMod.getDocs(col('el_fiqh_inbox'))).docs.map(d => ({ id: d.id, ...d.data() })),
+      close: async (m, a) => {
+        if (a) await FsMod.addDoc(col('el_fiqh_answers'), { q: m.text, a, at: Date.now() });
+        await FsMod.deleteDoc(FsMod.doc(col('el_fiqh_inbox'), m.id));
+      }
+    };
+    FsMod.onSnapshot(col('el_fiqh_answers'), s => window.elfAnswers(s.docs.map(d => d.data())), () => {});
+
+    // Direct video upload to Firebase Storage (with clear fallback notice)
+    window.saveFileToSlot = async (key, file) => {
+      if (file.size > 50 * 1024 * 1024) return showToast('50 MB-ൽ താഴെയുള്ള ഫയൽ തിരഞ്ഞെടുക്കൂ');
+      try {
+        const target = StorageMod.ref(storage, `el-fiqh/${key}/${Date.now()}_${file.name}`);
+        const task = StorageMod.uploadBytesResumable(target, file, { contentType: file.type });
+        task.on('state_changed', t => showToast(`അപ്‌ലോഡ്: ${Math.round(100 * t.bytesTransferred / t.totalBytes)}%`));
+        await task;
+        cloudUrls[key] = await StorageMod.getDownloadURL(target);
+        await window.fbAdmin.saveConfig({ cloudUrls });
+        await idbDelete(key); delete localMedia[key];
+        updateAdminCount(); renderMedia('wudu'); renderMedia('salah');
+        if (!document.getElementById('modal-manager').classList.contains('hidden')) renderManagerList();
+        showToast('വീഡിയോ എല്ലാവർക്കുമായി സേവ് ചെയ്തു ✅');
+      } catch (e) {
+        showToast('ക്ലൗഡ് അപ്‌ലോഡ് പരാജയപ്പെട്ടു; ഈ ഉപകരണത്തിൽ സേവ് ചെയ്യുന്നു...');
+        await saveFileToSlotLocal(key, file);
+      }
+    };
+
+    // --- B. Separate Child App: Student Accounts & Cloud Progress Sync ---
+    const childApp = AppMod.initializeApp(FIREBASE_CONFIG, 'child');
+    const childAuth = AuthMod.getAuth(childApp);
+    const childDb = FsMod.getFirestore(childApp);
+    const DOMAIN = '@child.kunjufiqh.example';
+    const userRef = uid => FsMod.doc(childDb, 'artifacts', APP_ID, 'users', uid, 'profile', 'main');
+    const overlay = document.getElementById('kf-login');
+    const authBtn = document.getElementById('child-auth-btn');
+    const profileLink = document.getElementById('profile-account-link');
+    let ready = false, isNew = false;
+
+    const upload = () => FsMod.setDoc(userRef(childAuth.currentUser.uid), { ...profile })
+      .catch(() => showToast('ഇന്റർനെറ്റിൽ സേവ് ചെയ്യാൻ പറ്റിയില്ല'));
+    cloudUploadProfile = () => { if (ready && childAuth.currentUser) upload(); };
+
+    AuthMod.onAuthStateChanged(childAuth, async user => {
+      ready = false;
+      if (authBtn) authBtn.textContent = user ? '🚪 ലോഗ് ഔട്ട്' : '👤 ലോഗിൻ';
+      if (profileLink) profileLink.style.display = user ? 'none' : '';
+      if (!user) return;
+      try {
+        const snap = await FsMod.getDoc(userRef(user.uid));
+        const cloud = snap.exists() ? snap.data() : null;
+        const same = profile.uid === user.uid;
+        if (cloud) {
+          if (same) {
+            cloud.completedLessons = [...new Set([...(cloud.completedLessons || []), ...profile.completedLessons])];
+            cloud.stars = Math.max(cloud.stars || 0, profile.stars);
+            cloud.badges = [...new Map([...(cloud.badges || []), ...profile.badges].map(b => [b.name, b])).values()];
+          }
+          Object.assign(profile, cloud);
+        } else if (profile.uid && !same) {
+          Object.assign(profile, { name: '', stars: 0, completedLessons: [], badges: [], deedDoneDate: '' });
+        }
+        profile.uid = user.uid;
+        profile.onboarded = true;
+        ready = true;
+        saveProfile();
+        closeModal('modal-profile');
+        applyProfileUI();
+        restartQuiz();
+        if (isNew) { isNew = false; openProfileModal(); }
+      } catch (e) {
+        showToast('പഴയ പുരോഗതി എടുക്കാൻ പറ്റിയില്ല. വീണ്ടും ശ്രമിക്കൂ.');
+      }
+    });
+
+    openChildLoginHandler = async () => {
+      if (!childAuth.currentUser) { overlay.style.display = 'flex'; return; }
+      if (!confirm('ലോഗ് ഔട്ട് ചെയ്യണോ?')) return;
+      if (ready) await upload();
+      await AuthMod.signOut(childAuth);
+      localStorage.removeItem(PROFILE_KEY);
+      location.reload();
+    };
+
+    document.getElementById('kf-login-form').onsubmit = async event => {
+      event.preventDefault();
+      const form = event.target;
+      isNew = event.submitter?.value === 'new';
+      try {
+        const make = isNew ? AuthMod.createUserWithEmailAndPassword : AuthMod.signInWithEmailAndPassword;
+        await make(childAuth, form.user.value.trim().toLowerCase() + DOMAIN, form.pin.value);
+        overlay.style.display = 'none';
+        form.reset();
+      } catch (e) {
+        isNew = false;
+        showToast(e.code === 'auth/email-already-in-use'
+          ? 'ഈ യൂസർനെയിം മറ്റൊരാൾ എടുത്തു'
+          : 'ലോഗിൻ ആയില്ല. പേരും PIN-ഉം നോക്കൂ.');
+      }
+    };
+  } catch (e) {
+    console.warn('Firebase modules failed to initialize:', e.message);
+    document.getElementById('firebase-setup-note')?.classList.remove('hidden');
+  }
+}
+
+// ============================================================================
+// 14. APP INITIALIZATION
+// ============================================================================
+window.addEventListener('DOMContentLoaded', async () => {
+  initTheme();
+  initSelectionReport();
+  await openVideoDB().catch(() => {});
+  await idbLoadAll().catch(() => {});
+  renderStudyGuide();
+  setCharacter('boy');
+  hydrateAudioWidgets();
+  switchGame(1);
+  initOrderGame('wudu');
+  initSortGame('water');
+  initTapGame('wudu');
+  applyProfileUI();
+  prepareQuiz();
+  initFirebaseModules();
+  if (!profile.onboarded) openProfileModal();
+});
