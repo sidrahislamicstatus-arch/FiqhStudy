@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>കുഞ്ഞു ഫിഖ്ഹ് (Kunju Fiqh) — ഫത്ഹുൽ മുഈൻ ലളിത പഠനവേദി</title>
+  <title>el-fiqh.EC — ഫിഖ്ഹ് പഠനവേദി</title>
 
   <!-- Google Fonts: Anek Malayalam, Manjari & Amiri -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -31,188 +31,10 @@
     };
   </script>
 
-  <style>
-    :root { --spd: 1; }
-
-    body {
-      background-color: #F8FAFC;
-      font-family: 'Anek Malayalam', 'Manjari', sans-serif;
-      color: #0F172A;
-    }
-
-    .font-arabic {
-      font-family: 'Amiri', serif;
-      direction: rtl;
-      line-height: 2;
-    }
-
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-    .media-card {
-      background: #FFFFFF;
-      border: 1.5px solid #E2E8F0;
-      border-radius: 24px;
-      box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.07);
-      position: relative;
-      overflow: hidden;
-    }
-
-    .paused * { animation-play-state: paused !important; }
-    .slow-mo { --spd: 2; }
-
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .fade-up { animation: fadeUp 0.25s ease-out forwards; }
-
-    @keyframes floatAnim {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-6px); }
-    }
-    .anim-float { animation: floatAnim 2.6s ease-in-out infinite; }
-
-    @keyframes crossfadeTop {
-      0%, 34% { opacity: 0; }
-      46%, 84% { opacity: 1; }
-      96%, 100% { opacity: 0; }
-    }
-    .crossfade-end-img {
-      animation: crossfadeTop calc(3.6s * var(--spd)) ease-in-out infinite;
-    }
-
-    @keyframes coralPulse {
-      0%, 100% { opacity: 0.45; }
-      50% { opacity: 0.98; }
-    }
-    .coral-glow { animation: coralPulse calc(1.6s * var(--spd)) ease-in-out infinite; }
-
-    @keyframes gentleBreathe {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-2.5px); }
-    }
-    .anim-breathe { animation: gentleBreathe calc(2.8s * var(--spd)) ease-in-out infinite; }
-
-    @keyframes takbeerRaiseL {
-      0%, 14% { transform: rotate(48deg) translateY(14px); }
-      40%, 72% { transform: rotate(0deg) translateY(0px); }
-      90%, 100% { transform: rotate(48deg) translateY(14px); }
-    }
-    @keyframes takbeerRaiseR {
-      0%, 14% { transform: rotate(-48deg) translateY(14px); }
-      40%, 72% { transform: rotate(0deg) translateY(0px); }
-      90%, 100% { transform: rotate(-48deg) translateY(14px); }
-    }
-    .anim-takbeer-l { transform-origin: 158px 104px; animation: takbeerRaiseL calc(3.2s * var(--spd)) ease-in-out infinite; }
-    .anim-takbeer-r { transform-origin: 202px 104px; animation: takbeerRaiseR calc(3.2s * var(--spd)) ease-in-out infinite; }
-
-    @keyframes rukuMotion {
-      0%, 14% { transform: rotate(-68deg); }
-      38%, 74% { transform: rotate(0deg); }
-      92%, 100% { transform: rotate(-68deg); }
-    }
-    .anim-ruku { transform-origin: 148px 146px; animation: rukuMotion calc(3.8s * var(--spd)) ease-in-out infinite; }
-
-    @keyframes itidalMotion {
-      0%, 14% { transform: rotate(58deg); }
-      42%, 80% { transform: rotate(0deg); }
-      96%, 100% { transform: rotate(58deg); }
-    }
-    .anim-itidal { transform-origin: 162px 146px; animation: itidalMotion calc(3.8s * var(--spd)) ease-in-out infinite; }
-
-    @keyframes sujoodMotion {
-      0%, 14% { transform: translateY(-16px) rotate(-14deg); }
-      40%, 78% { transform: translateY(0px) rotate(0deg); }
-      94%, 100% { transform: translateY(-16px) rotate(-14deg); }
-    }
-    .anim-sujood { transform-origin: 150px 190px; animation: sujoodMotion calc(4s * var(--spd)) ease-in-out infinite; }
-
-    @keyframes jalsaMotion {
-      0%, 14% { transform: rotate(22deg); }
-      40%, 78% { transform: rotate(0deg); }
-      94%, 100% { transform: rotate(22deg); }
-    }
-    .anim-jalsa { transform-origin: 154px 180px; animation: jalsaMotion calc(3.6s * var(--spd)) ease-in-out infinite; }
-
-    @keyframes fingerLift {
-      0%, 24% { transform: rotate(24deg); }
-      46%, 80% { transform: rotate(-16deg); }
-      100% { transform: rotate(24deg); }
-    }
-    .anim-finger { transform-origin: 212px 168px; animation: fingerLift calc(3s * var(--spd)) ease-in-out infinite; }
-
-    @keyframes salamTurn {
-      0%, 14% { transform: translateX(0px); }
-      28%, 46% { transform: translateX(-12px); }
-      56% { transform: translateX(0px); }
-      70%, 88% { transform: translateX(12px); }
-      100% { transform: translateX(0px); }
-    }
-    .anim-salam { animation: salamTurn calc(4.2s * var(--spd)) ease-in-out infinite; }
-
-    @keyframes dropFall {
-      0% { transform: translateY(-8px) scale(0.75); opacity: 0; }
-      25% { opacity: 1; }
-      85% { transform: translateY(28px) scale(1.05); opacity: 0.9; }
-      100% { transform: translateY(36px) scale(0.6); opacity: 0; }
-    }
-    .w-drop-1 { animation: dropFall calc(1.5s * var(--spd)) ease-in infinite; }
-    .w-drop-2 { animation: dropFall calc(1.5s * var(--spd)) ease-in infinite 0.45s; }
-    .w-drop-3 { animation: dropFall calc(1.5s * var(--spd)) ease-in infinite 0.9s; }
-
-    @keyframes waveFlow {
-      0% { stroke-dashoffset: 48; }
-      100% { stroke-dashoffset: 0; }
-    }
-    .w-wave { stroke-dasharray: 12 8; animation: waveFlow calc(1.5s * var(--spd)) linear infinite; }
-
-    @keyframes wipeHead {
-      0%, 100% { transform: translateX(-16px); }
-      50% { transform: translateX(16px); }
-    }
-    .anim-wipe { animation: wipeHead calc(2s * var(--spd)) ease-in-out infinite; }
-
-    @keyframes tawafOrbit {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(-360deg); }
-    }
-    .anim-tawaf { transform-origin: 110px 90px; animation: tawafOrbit 9s linear infinite; }
-
-    @keyframes confettiFall {
-      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
-      100% { transform: translateY(280px) rotate(360deg); opacity: 0; }
-    }
-    .confetti-bit { animation: confettiFall 2.3s ease-out forwards; }
-
-    .body-hotspot { cursor: pointer; transition: all 0.2s ease; }
-    .body-hotspot:hover { opacity: 0.85; }
-
-    @media print {
-      body * { visibility: hidden; }
-      #certificate-card, #certificate-card * { visibility: visible; }
-      #certificate-card {
-        position: fixed;
-        inset: 20px;
-        margin: auto;
-        box-shadow: none !important;
-      }
-    }
-  </style>
-  <script>
-    if (typeof window.__firebase_config === 'undefined') {
-      window.__firebase_config = JSON.stringify({
-        apiKey: "AIzaSyAxXN0CfcmsukceycEANaniKFr3U3zqyL8",
-        authDomain: "kunju-fiqh.firebaseapp.com",
-        projectId: "kunju-fiqh",
-        storageBucket: "kunju-fiqh.firebasestorage.app",
-        messagingSenderId: "738804772794",
-        appId: "1:738804772794:web:d00e620cd7d4f615e8b783"
-      });
-    }
-  </script>
+  <!-- Separate Stylesheet -->
+  <link rel="stylesheet" href="style.css" />
 </head>
-<body class="min-h-screen flex flex-col antialiased selection:bg-emerald-100 selection:text-emerald-950">
+<body data-tab="home" class="min-h-screen flex flex-col antialiased selection:bg-emerald-100 selection:text-emerald-950">
 
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[100] hidden bg-slate-900 text-white text-xs sm:text-sm font-bold px-5 py-3 rounded-2xl shadow-xl transition text-center max-w-[90vw]"></div>
@@ -235,15 +57,14 @@
           <div class="w-11 h-11 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-2xl shadow-sm shrink-0">🕌</div>
           <div>
             <h1 class="text-lg sm:text-2xl font-extrabold text-slate-900 tracking-tight leading-tight">
-              കുഞ്ഞു ഫിഖ്ഹ് <span class="text-emerald-600 font-semibold text-sm sm:text-base">(Kunju Fiqh)</span>
+              el-fiqh.EC
             </h1>
             <p class="text-slate-500 text-[11px] sm:text-xs">ഫത്ഹുൽ മുഈൻ (ശാഫിഈ മദ്ഹബ്) ലളിത പഠനവേദി</p>
           </div>
         </div>
 
-        <!-- Right Controls: Profile Pill, Mute, Admin -->
+        <!-- Right Controls: Profile Pill, Child Login, Dark/Light, Mute -->
         <div class="flex flex-wrap items-center gap-2">
-          <!-- Child Profile Pill -->
           <button onclick="openProfileModal()" id="header-profile-pill"
             class="inline-flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-950 font-bold text-xs transition">
             <span id="header-mascot-mini" class="w-6 h-6 inline-flex items-center justify-center"></span>
@@ -251,49 +72,39 @@
             <span class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px]">⭐ <span id="header-stars">0</span></span>
           </button>
 
-          <!-- Global Sound Mute/Unmute -->
+          <button id="child-auth-btn" onclick="openChildLogin()"
+            class="px-3 py-2 rounded-xl bg-white border border-slate-200 font-bold text-xs transition">
+            👤 ലോഗിൻ
+          </button>
+
+          <button id="theme-btn" onclick="toggleTheme()"
+            class="px-3 py-2 rounded-xl bg-white border border-slate-200 font-bold text-xs transition">
+            🌙 ഡാർക്ക്
+          </button>
+
           <button onclick="toggleGlobalMute()" id="mute-btn" aria-label="Sound Toggle"
             class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs border border-slate-200 transition">
             🔊 ശബ്ദം
           </button>
-
-          <!-- Admin Button -->
-          <button onclick="handleAdminHeaderClick()" id="admin-btn-header"
-            class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs border border-slate-200 transition">
-            🔐 അഡ്മിൻ
-          </button>
         </div>
       </div>
 
-      <!-- Second Row: Age Level Toggle + Color Legend -->
+      <!-- Hidden Legacy Row (preserved for compatibility) -->
       <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100">
-        <!-- Age Level Switcher -->
         <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
-          <button onclick="setAgeLevel('little')" id="age-btn-little" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">
-            🐣 കുഞ്ഞുങ്ങൾ (5–8)
-          </button>
-          <button onclick="setAgeLevel('big')" id="age-btn-big" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">
-            📚 വലിയ കുട്ടികൾ (9+)
-          </button>
+          <button onclick="setAgeLevel('little')" id="age-btn-little" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">🐣 9 വയസ്സിന് താഴെ</button>
+          <button onclick="setAgeLevel('big')" id="age-btn-big" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">📚 9–15 വയസ്സ്</button>
         </div>
-
-        <!-- Legend -->
         <div class="flex flex-wrap items-center gap-2 text-[11px]">
-          <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold">
-            <span class="w-2 h-2 rounded-full bg-emerald-600"></span> ഫർള്
-          </span>
-          <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-800 border border-sky-200 font-bold">
-            <span class="w-2 h-2 rounded-full bg-sky-600"></span> സുന്നത്ത്
-          </span>
-          <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-orange-50 text-orange-800 border border-orange-200 font-bold">
-            <span class="w-2 h-2 rounded-full bg-[#EF5A29]"></span> ശ്രദ്ധിക്കാൻ
-          </span>
+          <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold"><span class="w-2 h-2 rounded-full bg-emerald-600"></span> ഫർള്</span>
+          <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-800 border border-sky-200 font-bold"><span class="w-2 h-2 rounded-full bg-sky-600"></span> സുന്നത്ത്</span>
+          <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-orange-50 text-orange-800 border border-orange-200 font-bold"><span class="w-2 h-2 rounded-full bg-[#EF5A29]"></span> ശ്രദ്ധിക്കാൻ</span>
         </div>
       </div>
     </div>
   </header>
 
-  <!-- ==================== ADMIN CONTROL BAR (Authenticated Email/Password Admin Only) ==================== -->
+  <!-- ==================== ADMIN CONTROL BAR ==================== -->
   <div id="admin-bar" class="hidden bg-slate-900 text-white border-b border-slate-800">
     <div class="max-w-6xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5 text-xs sm:text-sm">
       <div class="flex flex-wrap items-center gap-2.5">
@@ -303,6 +114,9 @@
         <span id="admin-video-count" class="text-slate-300 font-semibold">0 / 28 സ്ലോട്ടുകൾ</span>
       </div>
       <div class="flex flex-wrap items-center gap-2">
+        <button onclick="openAdminInbox()" id="admin-inbox-btn" class="elf-btn">
+          📥 ഇൻബോക്സ്
+        </button>
         <button onclick="openVideoManager()" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition">
           🎬 വീഡിയോ &amp; ഓഡിയോ മാനേജർ
         </button>
@@ -316,7 +130,7 @@
     </div>
   </div>
 
-  <!-- ==================== STICKY NAVIGATION ==================== -->
+  <!-- ==================== FIXED BOTTOM NAVIGATION ==================== -->
   <nav class="sticky top-0 z-30 bg-page/95 backdrop-blur-md border-b border-slate-200">
     <div class="max-w-6xl mx-auto px-3 py-2.5">
       <div class="flex gap-2 overflow-x-auto no-scrollbar" role="tablist" id="main-nav"></div>
@@ -327,16 +141,16 @@
   <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
 
     <!-- ========================================================= -->
-    <!-- TAB 1: തുടക്കം (Home: Mascot, Learning Map, Garden, Deed) -->
+    <!-- TAB 1: തുടക്കം (Home: Welcome, Road Map, Garden, Deed)    -->
     <!-- ========================================================= -->
     <section id="panel-home" class="tab-panel fade-up space-y-6">
 
-      <!-- Mascot Greeting Card -->
+      <!-- Welcome Card (Automatically adapts: Sky/Mosque for <15, Teal/Gold for 15+) -->
       <div class="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200 shadow-sm flex flex-col md:flex-row items-center gap-5">
         <div id="home-mascot-svg" class="w-28 h-28 sm:w-32 sm:h-32 shrink-0 anim-float"></div>
         <div class="flex-1 text-center md:text-left space-y-2">
           <div class="flex flex-wrap items-center justify-center md:justify-start gap-2">
-            <span class="px-3 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200" id="home-level-badge">🐣 കുഞ്ഞുങ്ങൾ (5–8)</span>
+            <span class="px-3 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200" id="home-level-badge">🐣 9 വയസ്സിന് താഴെ</span>
             <button onclick="readMalayalam(document.getElementById('home-greeting-text').textContent + ' ' + document.getElementById('home-greeting-sub').textContent)"
               class="px-2.5 py-0.5 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-800 text-xs font-bold border border-sky-200 transition">
               🔊 വായിച്ചു തരൂ
@@ -347,20 +161,15 @@
             ഞാൻ നിന്റെ പഠനക്കൂട്ടുകാരനാണ്. നമുക്ക് ഇന്ന് ശുദ്ധിയും വുളൂഉം നിസ്കാരവും സന്തോഷത്തോടെ പഠിക്കാം!
           </p>
           <div class="flex flex-wrap justify-center md:justify-start gap-2.5 pt-1">
-            <button onclick="switchTab('wudu')" class="px-5 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition">
-              🧼 വുളൂഅ് പഠിക്കാം
-            </button>
-            <button onclick="switchTab('salah')" class="px-5 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-sm transition">
-              🤲 നിസ്കാരം പഠിക്കാം
-            </button>
-            <button onclick="switchTab('games')" class="px-5 py-2.5 rounded-2xl bg-orange-50 hover:bg-orange-100 text-[#EF5A29] border border-orange-200 font-bold text-sm transition">
-              🎮 കളിക്കാം
-            </button>
+            <button onclick="switchTab('wudu')" class="px-5 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition">🧼 വുളൂഅ് പഠിക്കാം</button>
+            <button onclick="switchTab('salah')" class="px-5 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-sm transition">🤲 നിസ്കാരം പഠിക്കാം</button>
+            <button onclick="switchTab('games')" class="px-5 py-2.5 rounded-2xl bg-orange-50 hover:bg-orange-100 text-[#EF5A29] border border-orange-200 font-bold text-sm transition">🎮 കളിക്കാം</button>
           </div>
+          <button id="kf-next" onclick="goNextLesson()">▶ പഠനം തുടരാം</button>
         </div>
       </div>
 
-      <!-- Interactive Mosque & Garden Visual Progress + Learning Path -->
+      <!-- Interactive Mosque & Garden Visual Progress + Winding Road Learning Path -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         <!-- SVG Mosque & Garden -->
         <div class="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm flex flex-col justify-between space-y-4">
@@ -374,22 +183,19 @@
 
           <div id="mosque-garden-wrap" class="media-card p-3 bg-gradient-to-b from-sky-50 via-white to-emerald-50"></div>
 
-          <!-- Collectible Badges -->
           <div class="space-y-2">
             <p class="text-xs font-bold text-slate-500">എന്റെ ബാഡ്ജുകൾ (Collectible Badges):</p>
             <div id="badges-shelf" class="flex flex-wrap gap-2"></div>
           </div>
         </div>
 
-        <!-- Learning Path + Today's One Good Deed -->
+        <!-- Winding Road Map + Today's One Good Deed -->
         <div class="lg:col-span-5 flex flex-col gap-5">
-          <!-- Learning Map Path -->
           <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-3">
             <h3 class="text-base sm:text-lg font-extrabold text-slate-900">🗺️ എന്റെ പഠനവഴി</h3>
             <div id="learning-map-list" class="space-y-2.5"></div>
           </div>
 
-          <!-- Today's One Good Deed Card -->
           <div class="bg-gradient-to-br from-orange-50 via-white to-amber-50 rounded-3xl p-5 border-2 border-orange-200 shadow-sm space-y-3">
             <div class="flex items-center justify-between">
               <span class="px-2.5 py-0.5 rounded-full bg-[#EF5A29] text-white text-xs font-bold">🌟 ഇന്നത്തെ ഒരു നന്മ</span>
@@ -408,28 +214,12 @@
           </div>
         </div>
       </div>
-
-      <!-- 5 Daily Prayers (Simple One-Idea Card) -->
-      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
-        <div class="flex items-center justify-between">
-          <h3 class="text-lg font-extrabold text-slate-900">ദിവസത്തിലെ 5 ഫർള് നിസ്കാരങ്ങൾ</h3>
-          <span class="px-3 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">ഫർള്</span>
-        </div>
-        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-center">
-          <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200"><div class="text-2xl">🌅</div><div class="font-bold text-slate-900 text-sm mt-1">സുബ്ഹ്</div><div class="text-xs text-emerald-700 font-bold">2 റക്അത്ത്</div></div>
-          <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200"><div class="text-2xl">☀️</div><div class="font-bold text-slate-900 text-sm mt-1">ളുഹ്ർ</div><div class="text-xs text-emerald-700 font-bold">4 റക്അത്ത്</div></div>
-          <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200"><div class="text-2xl">🌤️</div><div class="font-bold text-slate-900 text-sm mt-1">അസ്വർ</div><div class="text-xs text-emerald-700 font-bold">4 റക്അത്ത്</div></div>
-          <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200"><div class="text-2xl">🌇</div><div class="font-bold text-slate-900 text-sm mt-1">മഗ്‌രിബ്</div><div class="text-xs text-emerald-700 font-bold">3 റക്അത്ത്</div></div>
-          <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200 col-span-2 sm:col-span-1"><div class="text-2xl">🌙</div><div class="font-bold text-slate-900 text-sm mt-1">ഇശാഅ്</div><div class="text-xs text-emerald-700 font-bold">4 റക്അത്ത്</div></div>
-        </div>
-      </div>
     </section>
 
     <!-- ========================================================= -->
-    <!-- TAB 2: ശുദ്ധിയും നജസും (Purity & Najis)                    -->
+    <!-- TAB 2: ശുദ്ധിയും നജസും (Purity & Najis + Page 90 Note)    -->
     <!-- ========================================================= -->
     <section id="panel-purity" class="tab-panel hidden fade-up space-y-6">
-      <!-- Card 1: Pure Water -->
       <div class="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200 shadow-sm space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span class="px-3 py-0.5 rounded-full bg-sky-100 text-sky-800 text-xs font-bold">പാഠം 1 • ശുദ്ധജലം</span>
@@ -464,11 +254,11 @@
         </div>
       </div>
 
-      <!-- Card 2: Washing Najis (CRITICAL FIX: പോകുന്നത് വരെ) -->
+      <!-- Washing Najis (with Fathul Mueen p.90 note included) -->
       <div class="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200 shadow-sm space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span class="px-3 py-0.5 rounded-full bg-orange-100 text-[#EF5A29] text-xs font-bold">നജസ് ശുദ്ധീകരണം • ഫത്ഹുൽ മുഈൻ</span>
-          <button onclick="readMalayalam('സാധാരണ നജസ് വൃത്തിയാക്കാൻ നിറം, മണം, രുചി എന്നിവ പോകുന്നത് വരെ ശുദ്ധവെള്ളം ഒഴിച്ച് കഴുകുക. നായയുടെയോ പന്നിയുടെയോ നജസ് ഏഴ് തവണ കഴുകണം, അതിലൊന്ന് മണ്ണ് കലക്കിയ വെള്ളം കൊണ്ടാവണം.')"
+          <button onclick="readMalayalam('സാധാരണ നജസ് വൃത്തിയാക്കാൻ നിറം, മണം, രുചി എന്നിവ പോകുന്നത് വരെ ശുദ്ധവെള്ളം ഒഴിച്ച് കഴുകുക. കഴുകാൻ പ്രയാസമായി നിറമോ മണമോ ഒന്നു മാത്രം ശേഷിച്ചാൽ വിരോധമില്ല; രുചി നീങ്ങണം. നായയുടെയോ പന്നിയുടെയോ നജസ് ഏഴ് തവണ കഴുകണം, അതിലൊന്ന് മണ്ണ് കലക്കിയ വെള്ളം കൊണ്ടാവണം.')"
             class="px-3 py-1 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-800 text-xs font-bold border border-sky-200">🔊 വായിച്ചു തരൂ</button>
         </div>
         <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">നജസ് എങ്ങനെ വൃത്തിയാക്കാം?</h3>
@@ -476,7 +266,7 @@
           <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-1.5">
             <span class="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-xs font-bold">സാധാരണ നജസ് (മുതവസ്സിത്വ)</span>
             <p class="text-slate-700 leading-relaxed pt-1">
-              മൂത്രം, മലം, രക്തം, ഛർദ്ദി തുടങ്ങിയവ. <strong>നിറം, മണം, രുചി എന്നിവ പോകുന്നത് വരെ ശുദ്ധവെള്ളം ഒഴിച്ച് കഴുകുക.</strong> ഉണങ്ങിയ കാണാത്ത നജസിന് ഒരു തവണ വെള്ളം ഒലിപ്പിച്ചാൽ മതി.
+              മൂത്രം, മലം, രക്തം, ഛർദ്ദി തുടങ്ങിയവ. <strong>നിറം, മണം, രുചി എന്നിവ പോകുന്നത് വരെ ശുദ്ധവെള്ളം ഒഴിച്ച് കഴുകുക.</strong> ഉണങ്ങിയ കാണാത്ത നജസിന് ഒരു തവണ വെള്ളം ഒലിപ്പിച്ചാൽ മതി. കഴുകാൻ പ്രയാസമായി നിറമോ മണമോ ഒന്നു മാത്രം ശേഷിച്ചാൽ വിരോധമില്ല. രുചി നീങ്ങണം; നിറവും മണവും ഒരുമിച്ച് ശേഷിക്കരുത് (പേജ് 90).
             </p>
           </div>
           <div class="p-4 rounded-2xl bg-orange-50/70 border border-orange-200 space-y-1.5">
@@ -520,7 +310,6 @@
         </div>
       </div>
 
-      <!-- Lesson Complete Button -->
       <div class="flex justify-center pt-2">
         <button onclick="completeLesson('purity', 'ശുദ്ധി സ്റ്റാർ', '💧')" id="complete-btn-purity"
           class="px-6 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm sm:text-base shadow-md transition">
@@ -530,7 +319,7 @@
     </section>
 
     <!-- ========================================================= -->
-    <!-- TAB 3: വുളൂഅ് (Wudu: CORRECT ORDER starting with Mouth/Nose) -->
+    <!-- TAB 3: വുളൂഅ് (Wudu 6 Steps)                              -->
     <!-- ========================================================= -->
     <section id="panel-wudu" class="tab-panel hidden fade-up space-y-6">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -546,7 +335,6 @@
 
       <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1" id="wudu-pills"></div>
 
-      <!-- Main Wudu Stage -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div class="lg:col-span-7 space-y-3">
           <div id="wudu-card" class="media-card aspect-[4/3] sm:aspect-[16/10] w-full flex items-center justify-center">
@@ -558,7 +346,6 @@
             </div>
             <div id="wudu-svg-wrap" class="w-full h-full flex items-center justify-center p-4"></div>
 
-            <!-- Bottom-Right Charcoal Play/Pause -->
             <button onclick="toggleMediaPlay('wudu')" id="wudu-play-btn" aria-label="Play or Pause"
               class="absolute bottom-4 right-4 z-20 w-11 h-11 rounded-full bg-[#1E293B] hover:bg-slate-800 text-white flex items-center justify-center shadow-lg transition active:scale-95">
               <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
@@ -577,7 +364,6 @@
             </div>
           </div>
 
-          <!-- Admin-Only Controls -->
           <div id="wudu-admin-controls" class="admin-only hidden bg-slate-50 border border-slate-200 rounded-2xl p-3 flex flex-wrap items-center gap-2">
             <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition inline-flex items-center gap-1">
               <span>📤 വീഡിയോ</span>
@@ -593,7 +379,6 @@
         <div class="lg:col-span-5 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4" id="wudu-info"></div>
       </div>
 
-      <!-- Wudu Dua with Recitation Widget -->
       <div class="bg-white rounded-3xl p-5 sm:p-6 border border-sky-200 shadow-sm text-center space-y-2">
         <span class="inline-block px-3 py-0.5 rounded-full bg-sky-100 text-sky-800 text-xs font-bold">വുളൂഇന് ശേഷമുള്ള ദുആ (സുന്നത്ത്)</span>
         <p class="font-arabic text-xl sm:text-2xl text-slate-900 font-bold">أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ، اللَّهُمَّ اجْعَلْنِي مِنَ التَّوَّابِينَ وَاجْعَلْنِي مِنَ الْمُتَطَهِّرِينَ</p>
@@ -601,7 +386,6 @@
         <div class="audio-widget-slot flex justify-center pt-1" data-audio-key="dua_wudu_after"></div>
       </div>
 
-      <!-- Nullifiers & Ghusl/Tayammum (9+) -->
       <div class="big-only grid grid-cols-1 md:grid-cols-3 gap-4">
         <div class="bg-white rounded-3xl p-5 border border-orange-200 shadow-sm space-y-2">
           <span class="px-2.5 py-0.5 rounded-full bg-orange-100 text-[#EF5A29] text-xs font-bold">വുളൂഅ് മുറിയുന്ന 4 കാര്യങ്ങൾ</span>
@@ -626,7 +410,6 @@
         </div>
       </div>
 
-      <!-- Lesson Complete Button -->
       <div class="flex justify-center pt-2">
         <button onclick="completeLesson('wudu', 'വുളൂഅ് സ്റ്റാർ', '🧼')" id="complete-btn-wudu"
           class="px-6 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm sm:text-base shadow-md transition">
@@ -636,7 +419,7 @@
     </section>
 
     <!-- ========================================================= -->
-    <!-- TAB 4: നിസ്കാരം (Salah 8 Steps + Recitation + 9+ Rules)    -->
+    <!-- TAB 4: നിസ്കാരം (Salah 8 Steps + 5 Prayers + 9+ Rules)    -->
     <!-- ========================================================= -->
     <section id="panel-salah" class="tab-panel hidden fade-up space-y-6">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -681,7 +464,6 @@
             </div>
           </div>
 
-          <!-- Admin-Only Controls -->
           <div id="salah-admin-controls" class="admin-only hidden bg-slate-50 border border-slate-200 rounded-2xl p-3 flex flex-wrap items-center gap-2">
             <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition inline-flex items-center gap-1">
               <span>📤 വീഡിയോ</span>
@@ -697,7 +479,22 @@
         <div class="lg:col-span-5 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4" id="salah-info"></div>
       </div>
 
-      <!-- 9+ Level Salah Rules: Adhan, Sujud Sahw, Nullifiers -->
+      <!-- 5 Daily Prayers -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-extrabold text-slate-900">ദിവസത്തിലെ 5 ഫർള് നിസ്കാരങ്ങൾ</h3>
+          <span class="px-3 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">ഫർള്</span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-center">
+          <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200"><div class="text-2xl">🌅</div><div class="font-bold text-slate-900 text-sm mt-1">സുബ്ഹ്</div><div class="text-xs text-emerald-700 font-bold">2 റക്അത്ത്</div></div>
+          <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200"><div class="text-2xl">☀️</div><div class="font-bold text-slate-900 text-sm mt-1">ളുഹ്ർ</div><div class="text-xs text-emerald-700 font-bold">4 റക്അത്ത്</div></div>
+          <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200"><div class="text-2xl">🌤️</div><div class="font-bold text-slate-900 text-sm mt-1">അസ്വർ</div><div class="text-xs text-emerald-700 font-bold">4 റക്അത്ത്</div></div>
+          <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200"><div class="text-2xl">🌇</div><div class="font-bold text-slate-900 text-sm mt-1">മഗ്‌രിബ്</div><div class="text-xs text-emerald-700 font-bold">3 റക്അത്ത്</div></div>
+          <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200 col-span-2 sm:col-span-1"><div class="text-2xl">🌙</div><div class="font-bold text-slate-900 text-sm mt-1">ഇശാഅ്</div><div class="text-xs text-emerald-700 font-bold">4 റക്അത്ത്</div></div>
+        </div>
+      </div>
+
+      <!-- 9+ Level Salah Rules -->
       <div class="big-only space-y-6">
         <div class="bg-white rounded-3xl p-5 sm:p-6 border border-sky-200 shadow-sm space-y-4">
           <span class="px-3 py-0.5 rounded-full bg-sky-100 text-sky-800 text-xs font-bold">വലിയ കുട്ടികൾ (9+) • ബാങ്കും ഇഖാമത്തും</span>
@@ -730,7 +527,6 @@
         </div>
       </div>
 
-      <!-- Lesson Complete Button -->
       <div class="flex justify-center pt-2">
         <button onclick="completeLesson('salah', 'നിസ്കാര സ്റ്റാർ', '🤲')" id="complete-btn-salah"
           class="px-6 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm sm:text-base shadow-md transition">
@@ -740,12 +536,65 @@
     </section>
 
     <!-- ========================================================= -->
-    <!-- TAB 5: കുഞ്ഞു കഥകൾ (Short Stories)                        -->
+    <!-- TAB 5: മസ്അല & സമ്പൂർണ്ണ സിലബസ് (15 Lessons + Q&A + Guide) -->
+    <!-- ========================================================= -->
+    <section id="panel-masala" class="tab-panel hidden fade-up space-y-4">
+      <div class="syl-level-bar">
+        <div>
+          <p class="text-xs font-bold text-emerald-700">നിലവിലെ പഠന തലം (Cumulative Syllabus)</p>
+          <p id="masala-level-label" class="text-sm sm:text-base font-extrabold text-slate-900">🐣 തലം 1: 9 വയസ്സിന് താഴെ</p>
+        </div>
+        <button onclick="openProfileModal()" class="px-3.5 py-2 rounded-xl bg-white border border-emerald-300 text-emerald-800 font-extrabold text-xs">
+          പ്രായം മാറ്റാം ✎
+        </button>
+      </div>
+
+      <button id="ask-masala-btn" onclick="openAskMasalaForm()" class="elf-btn w-full">
+        ❓ മസ്അല ചോദിക്കുക
+      </button>
+
+      <!-- 3 Clean Sub-tabs -->
+      <div class="elf-subtabs" role="tablist">
+        <button id="msub-syllabus" class="elf-subtab active" onclick="switchMasalaSub('syllabus')">📚 സിലബസ് (15 പാഠങ്ങൾ)</button>
+        <button id="msub-qa" class="elf-subtab" onclick="switchMasalaSub('qa')">❓ സംശയങ്ങളും ഉത്തരങ്ങളും</button>
+        <button id="msub-guide" class="elf-subtab" onclick="switchMasalaSub('guide')">📖 വിഷയം തിരിച്ചുള്ള പഠനം</button>
+      </div>
+
+      <!-- Sub-panel 1: Full 15-Lesson Syllabus -->
+      <div id="mpanel-syllabus">
+        <input id="syl-search-input" type="search" class="syl-search" placeholder="🔍 സിലബസിൽ തിരയുക (ഉദാ: വുളു, തയമ്മും, സകാത്ത്, നോമ്പ്, വിവാഹം)..." oninput="renderSyllabus()" />
+        <div class="syl-progress-wrap">
+          <div class="flex items-center justify-between text-xs font-extrabold text-slate-700">
+            <span>സിലബസ് പഠനപുരോഗതി</span>
+            <span id="syl-progress-text">0 / 4 പാഠങ്ങൾ പഠിച്ചു</span>
+          </div>
+          <div class="syl-progress-track">
+            <div id="syl-progress-fill" class="syl-progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+        <div id="syllabus-list"></div>
+      </div>
+
+      <!-- Sub-panel 2: Published Admin Answers + Age-Filtered Quick Mas'alas -->
+      <div id="mpanel-qa" class="hidden space-y-3">
+        <div id="elf-cloud-answers"></div>
+        <div id="elf-age-masalas"></div>
+      </div>
+
+      <!-- Sub-panel 3: 4-Topic Study Guide with Fathul Mueen Page Citations -->
+      <div id="mpanel-guide" class="hidden">
+        <h2 class="text-xl font-extrabold pt-2">വിഷയം തിരിച്ചുള്ള പഠനം</h2>
+        <div id="study-guide-list"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 6: കഥകൾ (Stories)                                    -->
     <!-- ========================================================= -->
     <section id="panel-stories" class="tab-panel hidden fade-up space-y-6">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
-          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">📖 കുഞ്ഞു ഫിഖ്ഹ് കഥകൾ</h2>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">📖 ഫിഖ്ഹ് കഥകൾ</h2>
           <p class="text-xs sm:text-sm text-slate-500">ഓരോ കഥയും വായിക്കാം അല്ലെങ്കിൽ 'വായിച്ചു തരൂ' അമർത്തി കേൾക്കാം.</p>
         </div>
       </div>
@@ -761,7 +610,7 @@
     </section>
 
     <!-- ========================================================= -->
-    <!-- TAB 6: കളിക്കാം (3 Interactive Mini-Games)                 -->
+    <!-- TAB 7: കളിക്കാം (3 Interactive Mini-Games)                -->
     <!-- ========================================================= -->
     <section id="panel-games" class="tab-panel hidden fade-up space-y-6">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -856,22 +705,20 @@
     </section>
 
     <!-- ========================================================= -->
-    <!-- TAB 7: സുന്നത്ത് നിസ്കാരങ്ങൾ, ജമാഅത്ത്, യാത്ര & കൂടുതൽ (9+) -->
+    <!-- TAB 8: സുന്നത്ത് നിസ്കാരങ്ങൾ, ജമാഅത്ത്, യാത്ര & കൂടുതൽ (9+) -->
     <!-- ========================================================= -->
     <section id="panel-advanced" class="tab-panel hidden fade-up space-y-6">
-      <!-- Rawatib & Sunnah Prayers -->
       <div class="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200 shadow-sm space-y-4">
         <span class="px-3 py-0.5 rounded-full bg-sky-100 text-sky-800 text-xs font-bold">സുന്നത്ത് നിസ്കാരങ്ങൾ • ഫത്ഹുൽ മുഈൻ</span>
         <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">റവാത്തിബ്, വിത്ർ, ളുഹാ &amp; പെരുന്നാൾ നിസ്കാരം</h2>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 text-sm text-slate-700">
           <div class="p-4 rounded-2xl bg-sky-50/60 border border-sky-200"><strong>റവാത്തിബ് (10 മുഅക്കദ്):</strong> സുബ്ഹ് മുമ്പ് 2, ളുഹ്ർ മുമ്പ് 2 + ശേഷം 2, മഗ്‌രിബ് ശേഷം 2, ഇശാഅ് ശേഷം 2.</div>
           <div class="p-4 rounded-2xl bg-sky-50/60 border border-sky-200"><strong>വിത്ർ:</strong> ഇശാഇന് ശേഷം സുബ്ഹ് വരെ. കുറഞ്ഞത് 1, ഉത്തമം 3 (2+1), കൂടിയത് 11 റക്അത്ത്.</div>
-          <div class="p-4 rounded-2xl bg-sky-50/60 border border-sky-200"><strong>ളുഹാ:</strong> രാവിലെ സൂര്യൻ ഉയർന്നത് മുതൽ ളുഹ്‌റിന് മുമ്പ് വരെ (2 മുതൽ 8 റക്അത്ത്).</div>
+          <div class="p-4 rounded-2xl bg-sky-50/60 border border-sky-200"><strong>ളുഹാ:</strong> രാവിലെ സൂര്യൻ ഉയർന്നത് മുതൽ ളുഹ്‌റിന് മുമ്പ് വരെ (2 മുതൽ 8 റക്അത്ത്, പരമാവധി 12).</div>
           <div class="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200"><strong>പെരുന്നാൾ:</strong> 2 റക്അത്ത് — 1-ാം റക്അത്തിൽ <strong>7</strong>, 2-ാം റക്അത്തിൽ <strong>5</strong> അധിക തക്ബീറുകൾ.</div>
         </div>
       </div>
 
-      <!-- Jama'ah & Travel (Qasr/Jam') -->
       <div class="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200 shadow-sm space-y-4">
         <span class="px-3 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">ജമാഅത്തും യാത്രയിലെ ഇളവുകളും (9+)</span>
         <h3 class="text-xl font-extrabold text-slate-900">27 ഇരട്ടി പ്രതിഫലവും യാത്രയിലെ ഖസ്‌ർ-ജംഉം ✈️</h3>
@@ -885,12 +732,11 @@
         </div>
       </div>
 
-      <!-- Fasting, Zakat, Hajj & Janazah -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm text-slate-700">
         <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-2">
           <span class="px-3 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">🌙 നോമ്പും സകാത്തും</span>
-          <p><strong>നോമ്പ്:</strong> രാത്രി നിയ്യത്ത് + സുബ്ഹ് മുതൽ മഗ്‌രിബ് വരെ ഭക്ഷണപാനീയങ്ങൾ ഉപേക്ഷിക്കൽ. <strong>മറന്നുകൊണ്ട്</strong> തിന്നാൽ നോമ്പ് മുറിയില്ല.</p>
-          <p><strong>ഫിത്വർ സകാത്ത്:</strong> റമളാൻ അവസാനം പെരുന്നാൾ നിസ്കാരത്തിന് മുമ്പ് ഒരു സ്വാഅ് (~2.6–3 കിലോ) മുഖ്യാഹാരം.</p>
+          <p><strong>നോമ്പ്:</strong> രാത്രി നിയ്യത്ത് + സുബ്ഹ് മുതൽ മഗ്‌രിബ് വരെ ഭക്ഷണപാനീയങ്ങളും നോമ്പ് മുറിക്കുന്ന മറ്റ് കാര്യങ്ങളും ഉപേക്ഷിക്കൽ. <strong>മറന്നുകൊണ്ട്</strong> തിന്നാൽ നോമ്പ് മുറിയില്ല.</p>
+          <p><strong>ഫിത്വർ സകാത്ത്:</strong> റമളാൻ അവസാനം പെരുന്നാൾ നിസ്കാരത്തിന് മുമ്പ് ഒരു സ്വാഅ് (~3.2 കിലോ) നാട്ടിലെ പ്രധാന ഭക്ഷ്യധാന്യം.</p>
         </div>
         <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-2">
           <span class="px-3 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">🕋 ഹജ്ജും മയ്യിത്ത് നിസ്കാരവും</span>
@@ -908,7 +754,7 @@
     </section>
 
     <!-- ========================================================= -->
-    <!-- TAB 8: കുഞ്ഞു ക്വിസ് (Shuffled Choices + Printable Cert)   -->
+    <!-- TAB 9: ക്വിസ് (Shuffled Choices + Printable Cert)          -->
     <!-- ========================================================= -->
     <section id="panel-quiz" class="tab-panel hidden fade-up">
       <div class="bg-white rounded-3xl p-5 sm:p-8 border border-slate-200 shadow-sm max-w-2xl mx-auto relative overflow-hidden">
@@ -917,7 +763,7 @@
         <div id="quiz-active" class="space-y-5 relative z-10">
           <div class="flex items-center justify-between gap-2">
             <div>
-              <span class="text-xs font-bold text-[#EF5A29] uppercase">കുഞ്ഞു ഫിഖ്ഹ് ക്വിസ്</span>
+              <span class="text-xs font-bold text-[#EF5A29] uppercase">el-fiqh.EC ക്വിസ്</span>
               <h2 id="quiz-heading" class="text-xl sm:text-2xl font-extrabold text-slate-900">ക്വിസ് കളിക്കാം • സർട്ടിഫിക്കറ്റ് നേടാം!</h2>
             </div>
             <div class="flex items-center gap-1.5 bg-amber-50 text-amber-700 px-3.5 py-1.5 rounded-xl border border-amber-200 font-bold">
@@ -950,14 +796,14 @@
         <div id="quiz-result" class="hidden text-center py-4 space-y-5 relative z-10 fade-up">
           <div id="certificate-card" class="bg-gradient-to-br from-emerald-50 via-white to-orange-50 border-4 border-emerald-500 rounded-3xl p-6 sm:p-8 shadow-md space-y-3">
             <div id="cert-mascot-svg" class="w-20 h-20 mx-auto"></div>
-            <span class="inline-block px-3.5 py-1 rounded-full bg-emerald-600 text-white text-xs font-bold">കുഞ്ഞു ഫിഖ്ഹ് സ്റ്റാർ സർട്ടിഫിക്കറ്റ്</span>
-            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900" id="cert-name-display">പ്രിയ കുഞ്ഞു കൂട്ടുകാരൻ</h2>
+            <span class="inline-block px-3.5 py-1 rounded-full bg-emerald-600 text-white text-xs font-bold">el-fiqh.EC സ്റ്റാർ സർട്ടിഫിക്കറ്റ്</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900" id="cert-name-display">പ്രിയ കൂട്ടുകാരൻ</h2>
             <p class="text-slate-600 text-sm sm:text-base" id="quiz-res-sub"></p>
             <div class="inline-flex items-center gap-2 bg-white px-6 py-2.5 rounded-2xl border border-slate-200 text-xl font-extrabold text-emerald-800 shadow-sm">
               <span>ലഭിച്ച സ്കോർ:</span>
               <span id="quiz-final-score" class="text-[#EF5A29]"></span>
             </div>
-            <p class="text-xs text-slate-500 pt-2">ഫത്ഹുൽ മുഈൻ ലളിത പഠനവേദി • കുഞ്ഞു ഫിഖ്ഹ്</p>
+            <p class="text-xs text-slate-500 pt-2">ഫത്ഹുൽ മുഈൻ ലളിത പഠനവേദി • el-fiqh.EC</p>
           </div>
 
           <div class="flex flex-wrap justify-center gap-3">
@@ -970,40 +816,44 @@
 
   </main>
 
-  <!-- ==================== MODALS ==================== -->
+  <!-- ==================== MODALS & OVERLAYS ==================== -->
 
-  <!-- 1. Child Profile & Mascot Onboarding Modal -->
+  <!-- 1. Profile, 3 Age Levels & Mascot Onboarding Modal -->
   <div id="modal-profile" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-200 space-y-5 fade-up">
       <div class="flex items-center justify-between">
-        <h3 class="text-xl font-extrabold text-slate-900">🌟 സ്വാഗതം! കൂട്ടുകാരനെ തിരഞ്ഞെടുക്കൂ</h3>
+        <h3 class="text-xl font-extrabold text-slate-900">🌟 സ്വാഗതം! പ്രൊഫൈൽ ക്രമീകരിക്കൂ</h3>
         <button onclick="closeModal('modal-profile')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
       </div>
       <div class="space-y-4">
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1.5">നിന്റെ പേര് എഴുതൂ:</label>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">നിങ്ങളുടെ പേര് എഴുതൂ:</label>
           <input id="profile-name-input" type="text" placeholder="ഉദാ: അഹ്മദ് / ആയിഷ"
             class="w-full px-4 py-2.5 rounded-xl border-2 border-slate-200 focus:border-emerald-600 focus:outline-none text-sm font-bold" />
         </div>
-        <div>
+        <div id="mascot-picker-wrap">
           <label class="block text-xs font-bold text-slate-700 mb-2">പഠനക്കൂട്ടുകാരനെ (Mascot) തിരഞ്ഞെടുക്കൂ:</label>
           <div class="grid grid-cols-3 gap-2.5" id="mascot-picker"></div>
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-2">നിന്റെ പ്രായം:</label>
+          <label class="block text-xs font-bold text-slate-700 mb-2">നിങ്ങളുടെ പ്രായവിഭാഗം:</label>
           <div class="grid grid-cols-2 gap-2.5">
-            <button type="button" onclick="selectModalAge('little')" id="m-age-little" class="p-3 rounded-2xl border-2 text-xs font-bold transition">🐣 കുഞ്ഞുങ്ങൾ (5–8)</button>
-            <button type="button" onclick="selectModalAge('big')" id="m-age-big" class="p-3 rounded-2xl border-2 text-xs font-bold transition">📚 വലിയ കുട്ടികൾ (9+)</button>
+            <button type="button" onclick="selectModalAge('little')" id="m-age-little" class="p-3 rounded-2xl border-2 text-xs font-bold transition">🐣 9 വയസ്സിന് താഴെ</button>
+            <button type="button" onclick="selectModalAge('big')" id="m-age-big" class="p-3 rounded-2xl border-2 text-xs font-bold transition">📚 9–15 വയസ്സ്</button>
+            <button type="button" onclick="selectModalAge('teen')" id="m-age-teen" class="col-span-2 p-3 rounded-2xl border-2 text-xs font-bold transition">🎓 15 വയസ്സിന് മുകളിൽ (സമ്പൂർണ്ണ സിലബസ്)</button>
           </div>
         </div>
         <button onclick="saveProfileModal()" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-sm transition">
           പഠനം തുടങ്ങാം! 🚀
         </button>
+        <button id="profile-account-link" type="button" onclick="openChildLogin()" class="w-full underline font-bold text-emerald-700 text-sm">
+          എനിക്ക് അക്കൗണ്ട് ഉണ്ട് / വേണം
+        </button>
       </div>
     </div>
   </div>
 
-  <!-- 2. Real Firebase Admin Login Modal (NO hardcoded credentials) -->
+  <!-- 2. Firebase Admin Login Modal -->
   <div id="modal-login" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-200 space-y-5 fade-up">
       <div class="flex items-center justify-between">
@@ -1016,7 +866,7 @@
       <form onsubmit="submitAdminLogin(event)" class="space-y-4">
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">അഡ്മിൻ ഇമെയിൽ (Email)</label>
-          <input id="login-email" type="email" required placeholder="ustad@example.com"
+          <input id="login-email" type="email" required placeholder="muhammedasim711@gmail.com"
             class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-600 focus:outline-none text-sm font-semibold" />
         </div>
         <div>
@@ -1042,7 +892,6 @@
         </div>
         <button onclick="closeModal('modal-manager')" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
       </div>
-
       <div class="px-5 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2.5">
         <div class="flex flex-wrap items-center gap-2">
           <div class="inline-flex rounded-xl bg-white p-1 border border-slate-200">
@@ -1056,7 +905,6 @@
           </div>
         </div>
       </div>
-
       <div id="mgr-slots-list" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
     </div>
   </div>
@@ -1125,14 +973,29 @@
         <h3 class="text-lg font-extrabold text-slate-900">🔒 Firestore സുരക്ഷാ നിയമങ്ങൾ (Security Rules)</h3>
         <button onclick="closeModal('modal-settings')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
       </div>
-      <p class="text-xs text-slate-600">വിദ്യാർത്ഥികൾക്ക് വായിക്കാൻ മാത്രം (Read) അനുമതിയും, അഡ്മിൻ ഇമെയിലിന് മാത്രം മാറ്റങ്ങൾ വരുത്താൻ (Write) അനുമതിയും നൽകുന്ന Firestore Rules:</p>
+      <p class="text-xs text-slate-600">കുട്ടികളുടെ പ്രോഗ്രസ്സ്, മസ്അല ഇൻബോക്സ്, അഡ്മിൻ മീഡിയ സെറ്റിംഗ്സ് എന്നിവ സുരക്ഷിതമാക്കുന്ന Firestore Rules:</p>
       <pre id="firestore-rules-code" class="bg-slate-900 text-emerald-300 p-4 rounded-2xl text-[11px] font-mono overflow-x-auto leading-relaxed">rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /artifacts/{appId}/public/data/kunju_fiqh_config/{docId} {
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email == "muhammedasim711@gmail.com";
+    }
+    match /artifacts/{appId}/public/data/kunju_fiqh_config/{id} {
       allow read: if true;
-      allow write: if request.auth != null
-        && request.auth.token.email == "YOUR_ADMIN_EMAIL@example.com";
+      allow write: if isAdmin();
+    }
+    match /artifacts/{appId}/public/data/el_fiqh_answers/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /artifacts/{appId}/public/data/el_fiqh_inbox/{id} {
+      allow create: if request.resource.data.text is string
+        && request.resource.data.text.size() <= 1100;
+      allow read, update, delete: if isAdmin();
+    }
+    match /artifacts/{appId}/users/{uid}/profile/{id} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
     }
   }
 }</pre>
@@ -1142,1514 +1005,41 @@ service cloud.firestore {
     </div>
   </div>
 
-  <footer class="mt-auto bg-white border-t border-slate-200 py-5 px-4 text-center text-xs sm:text-sm text-slate-500">
-    <p class="font-bold text-slate-800">കുഞ്ഞു ഫിഖ്ഹ് (Kunju Fiqh)</p>
-    <p class="mt-0.5">ശയ്ഖ് സയ്നുദ്ദീൻ മഖ്ദൂം (റ) രചിച്ച 'ഫത്ഹുൽ മുഈൻ' (ശാഫിഈ മദ്ഹബ്) അടിസ്ഥാനമാക്കി കുട്ടികൾക്കായി നിർമ്മിച്ചത്.</p>
+  <!-- 8. 3-Question Lesson Check Overlay -->
+  <div id="kf-check" role="dialog" aria-modal="true"><div class="box"></div></div>
+
+  <!-- 9. Child Account Login Overlay -->
+  <div id="kf-login">
+    <form id="kf-login-form">
+      <h3 style="font-size:20px;font-weight:800">👤 എന്റെ അക്കൗണ്ട്</h3>
+      <input name="user" placeholder="യൂസർനെയിം (ഉദാ: ahmad7)" pattern="[a-z0-9]{3,20}" autocapitalize="none" autocomplete="username" required />
+      <input name="pin" type="password" inputmode="numeric" placeholder="6 അക്ക PIN" pattern="[0-9]{6}" autocomplete="current-password" required />
+      <button value="in">ലോഗിൻ</button>
+      <button value="new">പുതിയ അക്കൗണ്ട്</button>
+      <button type="button" onclick="openForgotPinForm()">PIN മറന്നോ? അഡ്മിനെ അറിയിക്കുക</button>
+      <button type="button" onclick="document.getElementById('kf-login').style.display='none'">പിന്നീട്</button>
+    </form>
+  </div>
+
+  <!-- 10. Unified el-fiqh Modal (Mas'ala Ask, Mistake Report, PIN Forgot, Admin Inbox) -->
+  <div id="elf-modal"><div></div></div>
+
+  <!-- 11. Floating Text-Selection Report Button -->
+  <button id="elf-report" class="elf-btn">⚠️ തെറ്റ് റിപ്പോർട്ട് ചെയ്യുക</button>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="mt-auto bg-white border-t border-slate-200 py-5 px-4 text-center text-xs sm:text-sm text-slate-500 space-y-2">
+    <p class="font-bold text-slate-800">el-fiqh.EC</p>
+    <p>ശയ്ഖ് സയ്നുദ്ദീൻ മഖ്ദൂം (റ) രചിച്ച 'ഫത്ഹുൽ മുഈൻ' (ശാഫിഈ മദ്ഹബ്), 'ഖുലാസത്തുൽ ഫിഖ്ഹിൽ ഇസ്‌ലാമി' എന്നിവ അടിസ്ഥാനമാക്കി നിർമ്മിച്ചത്.</p>
+    <div class="pt-1">
+      <button onclick="handleAdminHeaderClick()" id="admin-btn-header"
+        class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs border border-slate-200 transition">
+        🔐 അഡ്മിൻ
+      </button>
+    </div>
   </footer>
 
-  <!-- ==================== FIREBASE REAL AUTH & FIRESTORE MODULE ==================== -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-    window.fbAdmin = {
-      configured: false,
-      signIn: async () => { throw new Error('Firebase Auth കോൺഫിഗർ ചെയ്തിട്ടില്ല. Firebase Console-ൽ Email/Password ഓൺ ചെയ്യുക.'); },
-      signOut: async () => {},
-      saveConfig: async () => {},
-    };
-
-    try {
-      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-        const firebaseConfig = JSON.parse(__firebase_config);
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'kunju-fiqh-app';
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const db = getFirestore(app);
-        const configDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'kunju_fiqh_config', 'media');
-
-        window.fbAdmin.configured = true;
-        window.fbAdmin.signIn = (email, pass) => signInWithEmailAndPassword(auth, email, pass);
-        window.fbAdmin.signOut = () => signOut(auth);
-        window.fbAdmin.saveConfig = async (payload) => {
-          const u = auth.currentUser;
-          if (!u || u.isAnonymous) return;
-          await setDoc(configDocRef, { ...payload, updatedAt: Date.now(), updatedBy: u.email || u.uid }, { merge: true });
-        };
-
-        onAuthStateChanged(auth, (user) => {
-          const verifiedAdmin = Boolean(user && !user.isAnonymous);
-          window.onFirebaseAdminState(verifiedAdmin, user ? (user.email || user.uid) : '');
-        });
-
-        onSnapshot(configDocRef, (snap) => {
-          if (snap.exists()) window.applyCloudConfig(snap.data());
-        }, (err) => console.warn('Public config read:', err.message));
-      } else {
-        document.getElementById('firebase-setup-note')?.classList.remove('hidden');
-      }
-    } catch (e) {
-      console.warn('Firebase init skipped:', e.message);
-      document.getElementById('firebase-setup-note')?.classList.remove('hidden');
-    }
-  </script>
-
-  <!-- ==================== MAIN APP SCRIPT ==================== -->
-  <script>
-    // =========================================================
-    // 5. SHORT STORIES (Age-Tagged Illustrated Bite-Sized Cards)
-    // =========================================================
-    const storiesData = [
-      {
-        level: 'little',
-        title: '1. മിന്നു പൂച്ചയും ശുദ്ധവെള്ളവും',
-        emoji: '🐱💧',
-        bg: 'from-sky-50 to-white',
-        text: 'ഒരു ദിവസം അഹ്മദ് വുളൂഅ് ചെയ്യാൻ പാത്രത്തിൽ വെള്ളം വെച്ചു. അപ്പോഴാണ് മിന്നു പൂച്ച വന്ന് ആ വെള്ളം അൽപം കുടിച്ചത്! അഹ്മദ് ഉപ്പയോട് ചോദിച്ചു: "ഉപ്പാ, ഇനി ഈ വെള്ളം കൊണ്ട് വുളൂഅ് ചെയ്യാൻ പറ്റുമോ?" ഉപ്പ ചിരിച്ചുകൊണ്ട് പറഞ്ഞു: "അതെ മോനേ! പൂച്ചയുടെ വായിൽ നജസില്ലെങ്കിൽ പൂച്ച കുടിച്ച ബാക്കി വെള്ളം ശുദ്ധമാണ് എന്ന് നബി (സ) പഠിപ്പിച്ചിട്ടുണ്ട്."'
-      },
-      {
-        level: 'little',
-        title: '2. ശാന്തമായ നിസ്കാരം',
-        emoji: '🤲🕊️',
-        bg: 'from-emerald-50 to-white',
-        text: 'ആയിഷ വേഗത്തിൽ നിസ്കരിക്കുന്നത് കണ്ടപ്പോൾ ഉമ്മ അടുത്ത് വിളിച്ചിരുത്തി പറഞ്ഞു: "മോളേ, റുകൂഇലും സുജൂദിലും ഒരു ചെറിയ നിമിഷമെങ്കിലും ശാന്തമായി അടങ്ങി നിൽക്കണം. അതിനാണ് തുമഅ്‌നീനത്ത് എന്ന് പറയുന്നത്." അന്നു മുതൽ ആയിഷ വളരെ ശാന്തമായി അല്ലാഹുവിനെ ഓർത്ത് നിസ്കരിക്കാൻ തുടങ്ങി.'
-      },
-      {
-        level: 'little',
-        title: '3. വുളൂഇന്റെ പ്രകാശം',
-        emoji: '✨🧼',
-        bg: 'from-amber-50 to-white',
-        text: 'തണുപ്പുള്ള രാവിലെ അഹ്മദ് നന്നായി വുളൂഅ് ചെയ്തു — മുഖവും കൈമുട്ടുകളും തലയും ഞെരിയാണികളും കൃത്യമായി കഴുകി. ഉസ്താദ് പറഞ്ഞു: "ഭംഗിയായി വുളൂഅ് ചെയ്യുന്നവരുടെ മുഖവും കൈകാലുകളും പരലോകത്ത് പ്രകാശം പോലെ തിളങ്ങും!"'
-      },
-      {
-        level: 'little',
-        title: '4. സലാമിന്റെ സ്നേഹം',
-        emoji: '🤝❤️',
-        bg: 'from-orange-50 to-white',
-        text: 'മദ്‌റസയിലേക്ക് പോകുമ്പോൾ ആയിഷ കാണുന്ന എല്ലാ കൂട്ടുകാരോടും ചിരിച്ചുകൊണ്ട് "അസ്സലാമു അലൈകും" പറഞ്ഞു. എല്ലാവരും സന്തോഷത്തോടെ "വഅലൈകുമുസ്സലാം" എന്ന് മടക്കി. സലാം പറയൽ സുന്നത്തും മടക്കൽ ഫർളുമാണ് — അത് നമ്മുടെ ഇടയിൽ സ്നേഹം വളർത്തും!'
-      }
-    ];
-
-    function renderStories() {
-      const older = storiesData.filter(s => s.level === 'older');
-      const little = storiesData.filter(s => s.level !== 'older');
-      const visible = profile.ageLevel === 'little' ? little : [...older, ...little];
-      document.getElementById('stories-grid').innerHTML = visible.map((s) => {
-        const idx = storiesData.indexOf(s);
-        const badge = s.level === 'older'
-          ? '<span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[11px] font-bold">✨ 9+ കഥ</span>'
-          : '';
-        return `
-          <div class="bg-gradient-to-br ${s.bg} rounded-3xl p-6 border ${s.level === 'older' ? 'border-amber-200' : 'border-slate-200'} shadow-sm flex flex-col justify-between gap-4">
-            <div class="space-y-3">
-              <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                  <span class="text-3xl">${s.emoji}</span>
-                  ${badge}
-                </div>
-                <button onclick="readMalayalam(storiesData[${idx}].title + '. ' + storiesData[${idx}].text)"
-                  class="px-3 py-1.5 rounded-full bg-white hover:bg-sky-50 text-sky-800 border border-sky-200 font-bold text-xs shadow-sm transition">
-                  🔊 വായിച്ചു തരൂ
-                </button>
-              </div>
-              <h3 class="text-lg font-extrabold text-slate-900">${s.title}</h3>
-              <p class="text-sm sm:text-base text-slate-700 leading-relaxed">${s.text}</p>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    async function uploadUstadAudio(e, key) {
-      const f = e.target.files[0]; if (!f) return;
-      await idbPutRecord({ key, mode: 'audio', blob: f });
-      localAudioBlobs[key] = URL.createObjectURL(f);
-      hydrateAudioWidgets(); renderMedia('salah');
-      showToast('ഓഡിയോ അപ്‌ലോഡ് ചെയ്തു! 🎙️');
-    }
-    async function saveUstadAudioUrl(key) {
-      const val = document.getElementById(`aud-url-${key}`).value.trim();
-      if (val) ustadAudioUrls[key] = val; else delete ustadAudioUrls[key];
-      await window.fbAdmin.saveConfig({ ustadAudioUrls });
-      hydrateAudioWidgets(); renderMedia('salah');
-      showToast('ഓഡിയോ URL സേവ് ചെയ്തു! ✅');
-    }
-    async function toggleAudioVerified(key, checked) {
-      ustadAudioVerified[key] = checked;
-      await window.fbAdmin.saveConfig({ ustadAudioVerified });
-      hydrateAudioWidgets(); renderMedia('salah');
-    }
-
-    // =========================================================
-    // 8. MINI-GAMES (Order Builder, Sorting, Tap Body Parts)
-    // =========================================================
-    function switchGame(num) {
-      [1, 2, 3].forEach(n => {
-        document.getElementById(`game-panel-${n}`).classList.toggle('hidden', n !== num);
-        document.getElementById(`gbtn-${n}`).className = `px-3 py-1.5 rounded-lg text-xs font-bold transition ${n === num ? 'bg-slate-900 text-white' : 'text-slate-600'}`;
-      });
-    }
-
-    function shuffleArr(arr) {
-      const a = [...arr];
-      for (let i = a.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [a[i], a[j]] = [a[j], a[i]];
-      }
-      return a;
-    }
-
-    function awardGameWin() {
-      profile.stars += 5;
-      if (!profile.badges.some(b => b.name === 'കളി ചാമ്പ്യൻ')) {
-        profile.badges.push({ name: 'കളി ചാമ്പ്യൻ', icon: '🎮' });
-      }
-      saveProfile();
-      applyProfileUI();
-      playChime('cheer');
-    }
-
-    // --- Game 1: Order Builder ---
-    const orderSets = {
-      wudu: [
-        { id: 1, label: '1. വായയും മൂക്കും കഴുകൽ' },
-        { id: 2, label: '2. നിയ്യത്തും മുഖം കഴുകലും' },
-        { id: 3, label: '3. കൈകൾ മുട്ടുൾപ്പെടെ' },
-        { id: 4, label: '4. തല തടവൽ' },
-        { id: 5, label: '5. കാലുകൾ ഞെരിയാണി ഉൾപ്പെടെ' }
-      ],
-      salah: [
-        { id: 1, label: 'തക്ബീറത്തുൽ ഇഹ്റാം' },
-        { id: 2, label: 'ഖിയാം & ഫാതിഹ' },
-        { id: 3, label: 'റുകൂഅ് (90°)' },
-        { id: 4, label: 'ഇഅ്തിദാൽ' },
-        { id: 5, label: 'സുജൂദ് (7 അവയവങ്ങൾ)' },
-        { id: 6, label: 'ജൽസ' },
-        { id: 7, label: 'അത്തഹിയ്യാത്ത്' },
-        { id: 8, label: 'സലാം വീട്ടൽ' }
-      ]
-    };
-    let orderMode = 'wudu', orderBank = [], orderPlaced = [];
-
-    function initOrderGame(mode) {
-      orderMode = mode;
-      orderBank = shuffleArr(orderSets[mode]);
-      orderPlaced = [];
-      document.getElementById('ord-mode-wudu').className = `px-3 py-1.5 rounded-lg text-xs font-bold transition ${mode === 'wudu' ? 'bg-slate-900 text-white' : 'text-slate-600'}`;
-      document.getElementById('ord-mode-salah').className = `px-3 py-1.5 rounded-lg text-xs font-bold transition ${mode === 'salah' ? 'bg-slate-900 text-white' : 'text-slate-600'}`;
-      document.getElementById('order-feedback').classList.add('hidden');
-      renderOrderGame();
-    }
-
-    function renderOrderGame() {
-      const slots = document.getElementById('order-slots');
-      slots.ondragover = (e) => e.preventDefault();
-      slots.ondrop = (e) => {
-        e.preventDefault();
-        const id = Number(e.dataTransfer.getData('text/plain'));
-        moveOrderItem(id, 'toSlots');
-      };
-      slots.innerHTML = orderPlaced.length
-        ? orderPlaced.map((it, idx) => `<button onclick="moveOrderItem(${it.id}, 'toBank')" class="px-3 py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs shadow-sm">${idx + 1}. ${it.label.replace(/^\d+\.\s*/, '')} ✕</button>`).join('')
-        : '<span class="text-xs text-emerald-700/60 font-semibold self-center">കാർഡുകൾ ഇവിടെ തൊട്ടോ വലിച്ചിട്ടോ അടുക്കൂ...</span>';
-
-      document.getElementById('order-bank').innerHTML = orderBank.map(it => `
-        <button draggable="true" ondragstart="event.dataTransfer.setData('text/plain', '${it.id}')" onclick="moveOrderItem(${it.id}, 'toSlots')"
-          class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border-2 border-slate-200 text-slate-800 font-bold text-xs shadow-sm cursor-grab">
-          ${it.label.replace(/^\d+\.\s*/, '')}
-        </button>
-      `).join('');
-    }
-
-    function moveOrderItem(id, dir) {
-      if (dir === 'toSlots') {
-        const idx = orderBank.findIndex(x => x.id === id);
-        if (idx > -1) orderPlaced.push(orderBank.splice(idx, 1)[0]);
-      } else {
-        const idx = orderPlaced.findIndex(x => x.id === id);
-        if (idx > -1) orderBank.push(orderPlaced.splice(idx, 1)[0]);
-      }
-      renderOrderGame();
-    }
-
-    function checkOrderGame() {
-      const fb = document.getElementById('order-feedback');
-      fb.classList.remove('hidden');
-      if (orderPlaced.length < orderSets[orderMode].length) {
-        fb.className = 'p-4 rounded-2xl text-sm font-bold bg-amber-50 text-amber-900 border border-amber-200';
-        fb.textContent = 'എല്ലാ കാർഡുകളും മുകളിൽ അടുക്കി വെച്ച ശേഷം പരിശോധിക്കൂ!';
-        return;
-      }
-      const ok = orderPlaced.every((it, i) => it.id === i + 1);
-      if (ok) {
-        fb.className = 'p-4 rounded-2xl text-sm font-bold bg-emerald-50 text-emerald-900 border border-emerald-200';
-        fb.textContent = `അസാധ്യം ${profile.name || 'കൂട്ടുകാരാ'}! 100% കൃത്യമായ ക്രമം! (+5 ⭐)`;
-        awardGameWin();
-      } else {
-        playChime('hint');
-        fb.className = 'p-4 rounded-2xl text-sm font-bold bg-orange-50 text-orange-900 border border-orange-200';
-        fb.textContent = 'ചെറിയൊരു മാറ്റം വേണം! ആദ്യം മുതൽ ഒന്നുകൂടി ശ്രമിച്ചു നോക്കൂ.';
-      }
-    }
-
-    // --- Game 2: Picture Card Sorting ---
-    const sortSets = {
-      water: {
-        bins: [{ key: 'pure', label: '✅ ശുദ്ധജലം (വുളൂഇന് പറ്റും)', cls: 'bg-emerald-600' }, { key: 'not', label: '❌ വുളൂഇന് പറ്റില്ല', cls: 'bg-[#EF5A29]' }],
-        items: [
-          { icon: '🌧️', name: 'മഴവെള്ളം', ans: 'pure' },
-          { icon: '🧃', name: 'ഓറഞ്ച് ജ്യൂസ്', ans: 'not' },
-          { icon: '🐱💧', name: 'പൂച്ച കുടിച്ച ബാക്കി വെള്ളം', ans: 'pure' },
-          { icon: '☕', name: 'ചായ', ans: 'not' },
-          { icon: '🌊', name: 'കടൽവെള്ളം', ans: 'pure' },
-          { icon: '🌹', name: 'പനിനീർ', ans: 'not' }
-        ]
-      },
-      fard: {
-        bins: [{ key: 'fard', label: '🟢 ഫർള്', cls: 'bg-emerald-600' }, { key: 'sunnah', label: '🔵 സുന്നത്ത്', cls: 'bg-sky-600' }],
-        items: [
-          { icon: '🧼', name: 'വുളൂഇൽ മുഖം കഴുകൽ', ans: 'fard' },
-          { icon: '💧', name: 'വായയും മൂക്കും കഴുകൽ', ans: 'sunnah' },
-          { icon: '🤲', name: 'സൂറത്തുൽ ഫാതിഹ ഓതൽ', ans: 'fard' },
-          { icon: '🕌', name: 'തഹിയ്യത്തുൽ മസ്ജിദ്', ans: 'sunnah' },
-          { icon: '🙇', name: 'റുകൂഉം സുജൂദും', ans: 'fard' },
-          { icon: '🌅', name: 'രണ്ടാം സലാം വീട്ടൽ', ans: 'sunnah' }
-        ]
-      }
-    };
-    let sortMode = 'water', sortDeck = [], sortIdx = 0, sortScore = 0;
-
-    function initSortGame(mode) {
-      sortMode = mode; sortDeck = shuffleArr(sortSets[mode].items); sortIdx = 0; sortScore = 0;
-      document.getElementById('sort-mode-water').className = `px-3 py-1.5 rounded-lg text-xs font-bold transition ${mode === 'water' ? 'bg-slate-900 text-white' : 'text-slate-600'}`;
-      document.getElementById('sort-mode-fard').className = `px-3 py-1.5 rounded-lg text-xs font-bold transition ${mode === 'fard' ? 'bg-slate-900 text-white' : 'text-slate-600'}`;
-      document.getElementById('sort-feedback').classList.add('hidden');
-      renderSortGame();
-    }
-
-    function renderSortGame() {
-      const box = document.getElementById('sort-card-box');
-      const bins = document.getElementById('sort-bins');
-      if (sortIdx >= sortDeck.length) {
-        box.innerHTML = `<div class="text-5xl">🏆</div><p class="text-lg font-extrabold text-emerald-900">ഗംഭീരം! ${sortScore} / ${sortDeck.length} ശരി!</p><button onclick="initSortGame('${sortMode}')" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs">🔄 വീണ്ടും കളിക്കാം</button>`;
-        bins.innerHTML = '';
-        awardGameWin();
-        return;
-      }
-      const cur = sortDeck[sortIdx];
-      box.innerHTML = `<p class="text-xs font-bold text-slate-400">കാർഡ് ${sortIdx + 1} / ${sortDeck.length}</p><div class="text-5xl">${cur.icon}</div><p class="text-lg font-extrabold text-slate-900">${cur.name}</p>`;
-      bins.innerHTML = sortSets[sortMode].bins.map(b => `
-        <button onclick="pickSortBin('${b.key}')" class="p-4 rounded-2xl ${b.cls} hover:opacity-90 text-white font-extrabold text-xs sm:text-sm shadow-sm transition">${b.label}</button>
-      `).join('');
-    }
-
-    function pickSortBin(binKey) {
-      const cur = sortDeck[sortIdx];
-      const fb = document.getElementById('sort-feedback');
-      fb.classList.remove('hidden');
-      if (cur.ans === binKey) {
-        sortScore++;
-        playChime('success');
-        fb.className = 'max-w-md mx-auto p-3.5 rounded-2xl text-sm font-bold text-center bg-emerald-50 text-emerald-900 border border-emerald-200';
-        fb.textContent = '⭐ ശരിയുത്തരം!';
-      } else {
-        playChime('hint');
-        fb.className = 'max-w-md mx-auto p-3.5 rounded-2xl text-sm font-bold text-center bg-orange-50 text-orange-900 border border-orange-200';
-        fb.textContent = 'സാരമില്ല! അടുത്ത കാർഡ് നോക്കാം.';
-      }
-      sortIdx++;
-      setTimeout(renderSortGame, 650);
-    }
-
-    // --- Game 3: Tap the Body Parts ---
-    let tapMode = 'wudu', tapFound = new Set();
-    const tapTargets = {
-      wudu: ['head', 'face', 'armL', 'armR', 'footL', 'footR'],
-      sujood: ['forehead', 'palmL', 'palmR', 'kneeL', 'kneeR', 'toesL', 'toesR']
-    };
-
-    function initTapGame(mode) {
-      tapMode = mode; tapFound = new Set();
-      document.getElementById('tap-mode-wudu').className = `px-3 py-1.5 rounded-lg text-xs font-bold transition ${mode === 'wudu' ? 'bg-slate-900 text-white' : 'text-slate-600'}`;
-      document.getElementById('tap-mode-sujood').className = `px-3 py-1.5 rounded-lg text-xs font-bold transition ${mode === 'sujood' ? 'bg-slate-900 text-white' : 'text-slate-600'}`;
-      document.getElementById('tap-game-title').textContent = mode === 'wudu' ? 'വുളൂഇൽ കഴുകേണ്ട 6 ഫർള് ഭാഗങ്ങൾ തൊടൂ!' : 'സുജൂദിൽ നിലത്ത് മുട്ടുന്ന 7 അവയവങ്ങൾ തൊടൂ!';
-      document.getElementById('tap-hint-box').textContent = 'ചിത്രത്തിൽ ശരിയായ അവയവങ്ങളിൽ തൊട്ടു നോക്കൂ!';
-      renderTapGame();
-    }
-
-    function hitTapPart(id, label, isDistractor = false) {
-      const hint = document.getElementById('tap-hint-box');
-      if (isDistractor) {
-        playChime('hint');
-        hint.textContent = `💡 ${label} — ഇത് ഫർള് അവയവമല്ല, മറ്റൊരു ഭാഗം നോക്കൂ!`;
-        return;
-      }
-      if (!tapFound.has(id)) {
-        tapFound.add(id);
-        playChime('success');
-        hint.textContent = `✅ ശരി! ${label} കണ്ടെത്തി!`;
-        if (tapFound.size === tapTargets[tapMode].length) {
-          hint.textContent = `🏆 മാഷാ അല്ലാഹ് ${profile.name || ''}! എല്ലാ അവയവങ്ങളും കൃത്യമായി കണ്ടെത്തി! (+5 ⭐)`;
-          awardGameWin();
-        }
-      }
-      renderTapGame();
-    }
-
-    function renderTapGame() {
-      const total = tapTargets[tapMode].length;
-      document.getElementById('tap-score-text').textContent = `${tapFound.size} / ${total}`;
-      const fill = (id, def) => tapFound.has(id) ? '#EF5A29' : def;
-
-      if (tapMode === 'wudu') {
-        document.getElementById('tap-svg-box').innerHTML = `
-          <svg viewBox="0 0 260 250" class="w-64 h-60" fill="none">
-            <!-- Head (Crown) -->
-            <path onclick="hitTapPart('head','തല (മസ്ഹ്)')" class="body-hotspot" d="M105 42 Q130 14 155 42 Z" fill="${fill('head','#E2E8F0')}" stroke="#1E293B" stroke-width="2.5"/>
-            <!-- Face -->
-            <circle onclick="hitTapPart('face','മുഖം')" class="body-hotspot" cx="130" cy="56" r="22" fill="${fill('face','#F3C6A5')}" stroke="#1E293B" stroke-width="2.5"/>
-            <!-- Torso (Distractor) -->
-            <rect onclick="hitTapPart('chest','നെഞ്ച്', true)" class="body-hotspot" x="98" y="84" width="64" height="82" rx="16" fill="#F8FAFC" stroke="#1E293B" stroke-width="2.5"/>
-            <!-- Arms -->
-            <rect onclick="hitTapPart('armL','വലതുകൈ മുട്ടുൾപ്പെടെ')" class="body-hotspot" x="62" y="90" width="28" height="68" rx="12" fill="${fill('armL','#F3C6A5')}" stroke="#1E293B" stroke-width="2.5"/>
-            <rect onclick="hitTapPart('armR','ഇടതുകൈ മുട്ടുൾപ്പെടെ')" class="body-hotspot" x="170" y="90" width="28" height="68" rx="12" fill="${fill('armR','#F3C6A5')}" stroke="#1E293B" stroke-width="2.5"/>
-            <!-- Feet -->
-            <rect onclick="hitTapPart('footL','വലതുകാൽ ഞെരിയാണി ഉൾപ്പെടെ')" class="body-hotspot" x="96" y="176" width="26" height="54" rx="10" fill="${fill('footL','#F3C6A5')}" stroke="#1E293B" stroke-width="2.5"/>
-            <rect onclick="hitTapPart('footR','ഇടതുകാൽ ഞെരിയാണി ഉൾപ്പെടെ')" class="body-hotspot" x="138" y="176" width="26" height="54" rx="10" fill="${fill('footR','#F3C6A5')}" stroke="#1E293B" stroke-width="2.5"/>
-          </svg>
-        `;
-      } else {
-        document.getElementById('tap-svg-box').innerHTML = `
-          <svg viewBox="0 0 320 210" class="w-full max-w-[320px] h-52" fill="none">
-            <line x1="20" y1="176" x2="300" y2="176" stroke="#CBD5E1" stroke-width="4" stroke-linecap="round"/>
-            <path d="M84 166 L104 140 L150 164" stroke="#334155" stroke-width="14" stroke-linecap="round"/>
-            <path onclick="hitTapPart('back','മുതുക്',true)" class="body-hotspot" d="M150 162 L144 114 Q186 100 222 146" stroke="#E2E8F0" stroke-width="28" stroke-linecap="round"/>
-            <circle cx="242" cy="154" r="18" fill="#F3C6A5" stroke="#1E293B" stroke-width="2.2"/>
-            <!-- 7 Contact Hotspots -->
-            <circle onclick="hitTapPart('forehead','നെറ്റി (1)')" class="body-hotspot" cx="254" cy="168" r="11" fill="${fill('forehead','#38BDF8')}" stroke="#1E293B" stroke-width="2"/>
-            <circle onclick="hitTapPart('palmL','വലതു കൈവെള്ള (2)')" class="body-hotspot" cx="218" cy="168" r="10" fill="${fill('palmL','#38BDF8')}" stroke="#1E293B" stroke-width="2"/>
-            <circle onclick="hitTapPart('palmR','ഇടതു കൈവെള്ള (3)')" class="body-hotspot" cx="194" cy="168" r="10" fill="${fill('palmR','#38BDF8')}" stroke="#1E293B" stroke-width="2"/>
-            <circle onclick="hitTapPart('kneeL','വലതു കാൽമുട്ട് (4)')" class="body-hotspot" cx="152" cy="168" r="10" fill="${fill('kneeL','#38BDF8')}" stroke="#1E293B" stroke-width="2"/>
-            <circle onclick="hitTapPart('kneeR','ഇടതു കാൽമുട്ട് (5)')" class="body-hotspot" cx="128" cy="168" r="10" fill="${fill('kneeR','#38BDF8')}" stroke="#1E293B" stroke-width="2"/>
-            <circle onclick="hitTapPart('toesL','വലതു കാൽവിരലുകൾ (6)')" class="body-hotspot" cx="84" cy="168" r="10" fill="${fill('toesL','#38BDF8')}" stroke="#1E293B" stroke-width="2"/>
-            <circle onclick="hitTapPart('toesR','ഇടതു കാൽവിരലുകൾ (7)')" class="body-hotspot" cx="60" cy="168" r="10" fill="${fill('toesR','#38BDF8')}" stroke="#1E293B" stroke-width="2"/>
-          </svg>
-        `;
-      }
-    }
-
-    // =========================================================
-    // 9. SHUFFLED QUIZ (Fisher-Yates on every start/reset)
-    // =========================================================
-    const baseQuizQs = [
-      { level: 'little', q: 'പൂച്ച കുടിച്ചതിന്റെ ബാക്കി വെള്ളം ശുദ്ധമാണോ?', opts: [{ t: 'അതെ, ശുദ്ധമാണ്', ok: true }, { t: 'അല്ല, നജസാണ്', ok: false }, { t: 'കുടിക്കാൻ മാത്രം പറ്റും', ok: false }], exp: 'പൂച്ചയുടെ വായിൽ നജസില്ലെങ്കിൽ അത് കുടിച്ച ബാക്കി വെള്ളം ശുദ്ധമാണ്.' },
-      { level: 'little', q: 'വുളൂഇൽ മുഖം കഴുകുന്നതിന് മുമ്പ് ഏത് സുന്നത്താണ് ചെയ്യേണ്ടത്?', opts: [{ t: 'വായയും മൂക്കും കഴുകൽ', ok: true }, { t: 'കാലുകൾ കഴുകൽ', ok: false }, { t: 'തല തടവൽ', ok: false }], exp: 'ബിസ്‌മി ചൊല്ലി വായയും മൂക്കും കഴുകിയ ശേഷമാണ് മുഖം കഴുകേണ്ടത്.' },
-      { level: 'little', q: 'വുളൂഇന്റെ ഫർളുകൾ എത്രയാണ്?', opts: [{ t: '6 എണ്ണം', ok: true }, { t: '4 എണ്ണം', ok: false }, { t: '8 എണ്ണം', ok: false }], exp: 'നിയ്യത്ത്, മുഖം, കൈകൾ, തല, കാലുകൾ, ക്രമം എന്നിങ്ങനെ 6 ഫർളുകളാണ്.' },
-      { level: 'little', q: 'സുജൂദിൽ എത്ര അവയവങ്ങൾ നിലത്തു മുട്ടിക്കണം?', opts: [{ t: '7 അവയവങ്ങൾ', ok: true }, { t: '5 അവയവങ്ങൾ', ok: false }, { t: '3 അവയവങ്ങൾ', ok: false }], exp: 'നെറ്റി, 2 കൈവെള്ളകൾ, 2 കാൽമുട്ടുകൾ, 2 കാൽവിരലുകളുടെ ഉൾഭാഗം (ആകെ 7).' },
-      { level: 'little', q: 'സാധാരണ നജസ് എപ്പോഴാണ് ശുദ്ധിയാവുക?', opts: [{ t: 'നിറം, മണം, രുചി എന്നിവ പോകുന്നത് വരെ കഴുകുമ്പോൾ', ok: true }, { t: 'ഒരു തുള്ളി വെള്ളം കുടയുമ്പോൾ', ok: false }, { t: 'തുണി കൊണ്ട് തുടയ്ക്കുമ്പോൾ', ok: false }], exp: 'നിറം, മണം, രുചി എന്നിവ പോകുന്നത് വരെ ശുദ്ധവെള്ളം ഒഴിച്ച് കഴുകണം.' },
-      { level: 'little', q: 'സുബ്ഹ് നിസ്കാരം എത്ര റക്അത്താണ്?', opts: [{ t: '2 റക്അത്ത്', ok: true }, { t: '3 റക്അത്ത്', ok: false }, { t: '4 റക്അത്ത്', ok: false }], exp: 'സുബ്ഹ് നിസ്കാരം 2 റക്അത്താണ്.' },
-      { level: 'little', q: 'താഴെ പറയുന്നവയിൽ വുളൂഇന് പറ്റുന്ന ശുദ്ധജലം ഏത്?', opts: [{ t: 'മഴവെള്ളം', ok: true }, { t: 'ഓറഞ്ച് ജ്യൂസ്', ok: false }, { t: 'ചായ', ok: false }], exp: 'മഴവെള്ളം ശുദ്ധജലമാണ്.' },
-      { level: 'little', q: 'എത്ര വയസ്സാകുമ്പോഴാണ് കുട്ടികളോട് നിസ്കരിക്കാൻ കൽപ്പിക്കേണ്ടത്?', opts: [{ t: '7 വയസ്സ്', ok: true }, { t: '5 വയസ്സ്', ok: false }, { t: '12 വയസ്സ്', ok: false }], exp: '7 വയസ്സ് തികയുമ്പോൾ തന്നെ നിസ്കരിക്കാൻ കൽപ്പിക്കണം.' },
-      // 9+ Advanced Questions
-      { level: 'big', q: 'രണ്ട് ഖുല്ലത്ത് വെള്ളം എന്നാൽ ഏകദേശം എത്ര ലിറ്ററാണ്?', opts: [{ t: '200 ലിറ്റർ', ok: true }, { t: '20 ലിറ്റർ', ok: false }, { t: '50 ലിറ്റർ', ok: false }], exp: 'രണ്ട് ഖുല്ലത്ത് എന്നാൽ ഏകദേശം 200 ലിറ്റർ വെള്ളമാണ്.' },
-      { level: 'big', q: 'നായയുടെയോ പന്നിയുടെയോ നജസ് എത്ര തവണ കഴുകണം?', opts: [{ t: '7 തവണ (ഒന്ന് മണ്ണ് കലക്കിയ വെള്ളം)', ok: true }, { t: '3 തവണ', ok: false }, { t: '5 തവണ', ok: false }], exp: 'കഠിന നജസ് 7 തവണ കഴുകണം; അതിലൊന്ന് മണ്ണ് കലക്കിയ വെള്ളം കൊണ്ടാവണം.' },
-      { level: 'big', q: 'ശൗചാലയത്തിലേക്ക് കടക്കുമ്പോഴും ഇറങ്ങുമ്പോഴും ഏത് കാലാണ് ആദ്യം വെക്കേണ്ടത്?', opts: [{ t: 'കടക്കുമ്പോൾ ഇടതുകാൽ, ഇറങ്ങുമ്പോൾ വലതുകാൽ', ok: true }, { t: 'രണ്ടും വലതുകാൽ', ok: false }, { t: 'കടക്കുമ്പോൾ വലതുകാൽ, ഇറങ്ങുമ്പോൾ ഇടതുകാൽ', ok: false }], exp: 'കടക്കുമ്പോൾ ഇടതുകാലും പുറത്തിറങ്ങുമ്പോൾ വലതുകാലുമാണ് വെക്കേണ്ടത്.' },
-      { level: 'big', q: 'ബാങ്കിൽ "ഹയ്യ അലസ്സ്വലാഹ്" കേൾക്കുമ്പോൾ എന്ത് മറുപടി പറയണം?', opts: [{ t: 'ലാ ഹൗല വലാ ഖുവ്വത്ത ഇല്ലാ ബില്ലാഹ്', ok: true }, { t: 'അല്ലാഹു അക്ബർ', ok: false }, { t: 'സുബ്‌ഹാനല്ലാഹ്', ok: false }], exp: 'ഹയ്യ അലസ്സ്വലാഹ് / ഫലാഹ് കേട്ടാൽ "ലാ ഹൗല വലാ ഖുവ്വത്ത ഇല്ലാ ബില്ലാഹ്" പറയണം.' },
-      { level: 'big', q: 'നിസ്കാരത്തിൽ തുടർച്ചയായി എത്ര വലിയ അനക്കങ്ങൾ ഉണ്ടായാൽ നിസ്കാരം മുറിയും?', opts: [{ t: '3 അനക്കങ്ങൾ', ok: true }, { t: '1 അനക്കം', ok: false }, { t: '2 അനക്കം', ok: false }], exp: 'തുടർച്ചയായ 3 വലിയ അനക്കങ്ങൾ നിസ്കാരം മുറിക്കും.' },
-      { level: 'big', q: 'പ്രബലമായ (മുഅക്കദ്) റവാത്തിബ് സുന്നത്തുകൾ ആകെ എത്ര റക്അത്താണ്?', opts: [{ t: '10 റക്അത്ത്', ok: true }, { t: '6 റക്അത്ത്', ok: false }, { t: '14 റക്അത്ത്', ok: false }], exp: 'ആകെ 10 റക്അത്ത് മുഅക്കദ് റവാത്തിബ് സുന്നത്തുകളാണ്.' },
-      { level: 'big', q: 'ജമാഅത്ത് നിസ്കാരത്തിന് ഒറ്റയ്ക്ക് നിസ്കരിക്കുന്നതിനേക്കാൾ എത്ര ഇരട്ടി പ്രതിഫലമുണ്ട്?', opts: [{ t: '27 ഇരട്ടി', ok: true }, { t: '10 ഇരട്ടി', ok: false }, { t: '50 ഇരട്ടി', ok: false }], exp: 'ജമാഅത്ത് നിസ്കാരത്തിന് 27 ഇരട്ടി പ്രതിഫലമുണ്ട്.' },
-      { level: 'big', q: 'യാത്രയിൽ ഖസ്‌റും ജംഉം അനുവദനീയമാകാൻ ഏകദേശം എത്ര ദൂരം യാത്ര ചെയ്യണം?', opts: [{ t: '82 കിലോമീറ്റർ (2 മർഹല)', ok: true }, { t: '20 കിലോമീറ്റർ', ok: false }, { t: '40 കിലോമീറ്റർ', ok: false }], exp: 'ഏകദേശം 82 കിലോമീറ്ററോ അതിലധികമോ ഉള്ള യാത്രയിലാണ് ഖസ്‌റും ജംഉം അനുവദനീയം.' },
-      { level: 'big', q: 'നോമ്പുകാരൻ മറന്നുകൊണ്ട് ഭക്ഷണം കഴിച്ചാൽ നോമ്പ് മുറിയുമോ?', opts: [{ t: 'മുറിയില്ല', ok: true }, { t: 'മുറിയും', ok: false }, { t: 'വെള്ളം കുടിച്ചാൽ മാത്രം മുറിയും', ok: false }], exp: 'മറന്നുകൊണ്ട് തിന്നുകയോ കുടിക്കുകയോ ചെയ്താൽ നോമ്പ് മുറിയില്ല.' },
-      { level: 'big', q: 'മയ്യിത്ത് നിസ്കാരത്തിൽ എത്ര തക്ബീറുകളാണ് ഉള്ളത്?', opts: [{ t: '4 തക്ബീർ', ok: true }, { t: '2 തക്ബീർ', ok: false }, { t: '6 തക്ബീർ', ok: false }], exp: 'റുകൂഉം സുജൂദും ഇല്ലാതെ 4 തക്ബീറുകളാണ് മയ്യിത്ത് നിസ്കാരത്തിലുള്ളത്.' },
-      // 15+ (Teen & Adult) Questions
-      { level: 'teen', q: 'ഫർള് കുളിയിൽ നിർബന്ധമായ കാര്യങ്ങൾ ഏവ?', opts: [{ t: 'നിയ്യത്തും ശരീരം മുഴുവൻ വെള്ളം ചേർക്കലും', ok: true }, { t: 'വായ കഴുകൽ മാത്രം', ok: false }, { t: 'തല തടവൽ മാത്രം', ok: false }], exp: 'നിയ്യത്തും ശരീരത്തിലെ മുഴുവൻ തൊലിയിലും മുടിയിലും വെള്ളം ചേർക്കലും ഫർള് കുളിയിൽ നിർബന്ധമാണ്.' },
-      { level: 'teen', q: 'തയമ്മും ചെയ്താൽ എത്ര ഫർള് നിസ്കാരം നിസ്കരിക്കാം?', opts: [{ t: 'ഒരു ഫർള് നിസ്കാരം മാത്രം', ok: true }, { t: 'അഞ്ചു നേരവും നിസ്കരിക്കാം', ok: false }, { t: 'രണ്ട് ഫർള് നിസ്കാരം', ok: false }], exp: 'ശാഫിഈ മദ്ഹബിൽ ഓരോ ഫർള് നിസ്കാരത്തിനും വെവ്വേറെ തയമ്മും ചെയ്യണം.' },
-      { level: 'teen', q: 'ആർത്തവ (ഹൈള്) കാലത്ത് നഷ്ടപ്പെട്ടവയിൽ ഏതാണ് ശുദ്ധിയായ ശേഷം ഖളാഅ് വീട്ടേണ്ടത്?', opts: [{ t: 'നോമ്പുകൾ മാത്രം', ok: true }, { t: 'നിസ്കാരങ്ങൾ മാത്രം', ok: false }, { t: 'നിസ്കാരവും നോമ്പും', ok: false }], exp: 'ശുദ്ധിയായ ശേഷം നഷ്ടപ്പെട്ട നോമ്പുകൾ ഖളാഅ് വീട്ടണം; നിസ്കാരങ്ങൾ ഖളാഅ് വീട്ടേണ്ടതില്ല.' },
-      { level: 'teen', q: 'സ്വർണ്ണത്തിനും സമ്പത്തിനും നിസ്വാബും ഒരു വർഷവും തികഞ്ഞാൽ എത്ര ശതമാനമാണ് സകാത്ത്?', opts: [{ t: '2.5%', ok: true }, { t: '5%', ok: false }, { t: '10%', ok: false }], exp: 'നിസ്വാബ് തികഞ്ഞ് ഒരു ചന്ദ്രവർഷം (ഹൗൽ) പൂർത്തിയായാൽ 2.5% സകാത്ത് നൽകൽ നിർബന്ധമാണ്.' }
-    ];
-
-    let activeQuizQs = [], qIdx = 0, qScore = 0, qLocked = false;
-
-    function prepareQuiz() {
-      const pool = profile.ageLevel === 'little'
-        ? baseQuizQs.filter(q => q.level === 'little')
-        : profile.teen
-          ? baseQuizQs.filter(q => q.level === 'big' || q.level === 'teen')
-          : baseQuizQs.filter(q => q.level !== 'teen');
-      activeQuizQs = pool.map(q => ({ ...q, opts: shuffleArr(q.opts) }));
-      qIdx = 0; qScore = 0;
-      document.getElementById('quiz-score').textContent = '0';
-      document.getElementById('quiz-heading').textContent = `${activeQuizQs.length} ചോദ്യങ്ങൾ • സർട്ടിഫിക്കറ്റ് നേടാം!`;
-      renderQuiz();
-    }
-
-    function renderQuiz() {
-      qLocked = false;
-      const item = activeQuizQs[qIdx];
-      document.getElementById('quiz-qnum').textContent = `ചോദ്യം ${qIdx + 1} / ${activeQuizQs.length}`;
-      document.getElementById('quiz-qtext').textContent = item.q;
-      document.getElementById('quiz-progress').style.width = `${((qIdx + 1) / activeQuizQs.length) * 100}%`;
-      document.getElementById('quiz-opts').innerHTML = item.opts.map((o, i) => `
-        <button onclick="pickOpt(${i})" id="qopt-${i}"
-          class="w-full text-left px-4 py-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-emerald-400 hover:bg-emerald-50/40 font-bold text-slate-800 transition flex items-center justify-between">
-          <span>${o.t}</span><span class="q-ico text-lg"></span>
-        </button>
-      `).join('');
-      document.getElementById('quiz-fb').className = 'hidden rounded-2xl p-4 text-sm sm:text-base';
-      document.getElementById('quiz-next-btn').classList.add('hidden');
-    }
-
-    function pickOpt(i) {
-      if (qLocked) return;
-      qLocked = true;
-      const item = activeQuizQs[qIdx];
-      const ok = Boolean(item.opts[i].ok);
-      if (ok) { qScore++; document.getElementById('quiz-score').textContent = qScore; playChime('success'); }
-      else { playChime('hint'); }
-
-      item.opts.forEach((o, idx) => {
-        const b = document.getElementById(`qopt-${idx}`);
-        b.disabled = true;
-        if (o.ok) { b.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-900'); b.querySelector('.q-ico').textContent = '✅'; }
-        else if (idx === i && !ok) { b.classList.add('border-orange-400', 'bg-orange-50', 'text-orange-900'); b.querySelector('.q-ico').textContent = '❌'; }
-      });
-      const fb = document.getElementById('quiz-fb');
-      fb.classList.remove('hidden');
-      fb.classList.add(ok ? 'bg-emerald-50' : 'bg-orange-50', 'border', ok ? 'border-emerald-200' : 'border-orange-200', ok ? 'text-emerald-900' : 'text-orange-900');
-      fb.innerHTML = ok ? `<strong>⭐ ശരിയുത്തരം!</strong> ${item.exp}` : `<strong>സാരമില്ല, പഠിക്കാം!</strong> ${item.exp}`;
-      const nb = document.getElementById('quiz-next-btn');
-      nb.textContent = qIdx === activeQuizQs.length - 1 ? 'സർട്ടിഫിക്കറ്റ് കാണാം 🏆' : 'അടുത്ത ചോദ്യം →';
-      nb.classList.remove('hidden');
-    }
-
-    function nextQuizQ() {
-      if (qIdx < activeQuizQs.length - 1) { qIdx++; renderQuiz(); }
-      else {
-        profile.stars += qScore;
-        saveProfile();
-        applyProfileUI();
-        playChime('cheer');
-        document.getElementById('quiz-active').classList.add('hidden');
-        document.getElementById('quiz-result').classList.remove('hidden');
-        document.getElementById('quiz-final-score').textContent = `${qScore} / ${activeQuizQs.length} ⭐`;
-        document.getElementById('quiz-res-sub').textContent = qScore >= Math.ceil(activeQuizQs.length * 0.75)
-          ? `അസാധ്യം ${profile.name || ''}! നീ ഒരു യഥാർത്ഥ കുഞ്ഞു ഫിഖ്ഹ് സ്റ്റാർ ആണ്!`
-          : 'വളരെ നന്നായി ചെയ്തു! പാഠങ്ങൾ ഒരിക്കൽ കൂടി കണ്ടു മുഴുവൻ നക്ഷത്രങ്ങളും നേടാം.';
-        const layer = document.getElementById('confetti-layer');
-        const cols = ['#059669', '#0284C7', '#EF5A29', '#F59E0B', '#10B981'];
-        layer.innerHTML = Array.from({ length: 28 }).map((_, i) => `<div class="confetti-bit absolute top-0 w-2.5 h-4 rounded-sm" style="left:${Math.random()*100}%;background:${cols[i%5]};animation-delay:${(Math.random()*0.6).toFixed(2)}s;"></div>`).join('');
-      }
-    }
-
-    function restartQuiz() {
-      document.getElementById('confetti-layer').innerHTML = '';
-      document.getElementById('quiz-result').classList.add('hidden');
-      document.getElementById('quiz-active').classList.remove('hidden');
-      prepareQuiz();
-    }
-
-    // =========================================================
-    // 10. INIT
-    // =========================================================
-    window.addEventListener('DOMContentLoaded', async () => {
-      await openVideoDB().catch(() => {});
-      await idbLoadAll().catch(() => {});
-      renderStories();
-      setCharacter('boy');
-      hydrateAudioWidgets();
-      switchGame(1);
-      initOrderGame('wudu');
-      initSortGame('water');
-      initTapGame('wudu');
-      applyProfileUI();
-      prepareQuiz();
-      if (!profile.onboarded) openProfileModal();
-    });
-  </script>
-
-<!-- Kunju Fiqh: road map + chunky buttons. Paste just before </body>. -->
-<style>
-  /* Chunky buttons that press down */
-  main button:is(.bg-emerald-600,.bg-slate-900,.bg-orange-500,.bg-sky-600,.bg-orange-50,.bg-white,.bg-indigo-600) {
-    box-shadow: 0 5px 0 rgba(15,23,42,.22) !important;
-    margin-bottom: 5px;
-    min-height: 44px;
-    transition: translate .08s, box-shadow .08s;
-  }
-  main button:is(.bg-emerald-600,.bg-slate-900,.bg-orange-500,.bg-sky-600,.bg-orange-50,.bg-white,.bg-indigo-600):active {
-    translate: 0 4px;
-    box-shadow: 0 1px 0 rgba(15,23,42,.22) !important;
-  }
-  button:focus-visible { outline: 3px solid #F59E0B; outline-offset: 3px; }
-
-  /* Easier reading for children */
-  main .text-xs { font-size: .875rem; line-height: 1.35rem; }
-  main [class*="text-[11px]"] { font-size: .8125rem; }
-
-  /* Winding road */
-  .kf-road { position: relative; border-radius: 24px; overflow: hidden;
-    background: linear-gradient(#BAE6FD, #ECFDF5 45%, #BBF7D0); }
-  .kf-road > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .kf-stop { position: absolute; translate: -50% 0; width: 46%;
-    display: flex; flex-direction: column; align-items: center; gap: 8px; }
-  .kf-dot { width: 68px; height: 68px; border-radius: 50%; font-size: 30px;
-    display: flex; align-items: center; justify-content: center;
-    background: #fff; border: 4px solid #fff; box-shadow: 0 6px 0 #94A3B8; }
-  .kf-stop.done .kf-dot { background: #FDE68A; box-shadow: 0 6px 0 #D97706; }
-  .kf-stop.now .kf-dot { background: #34D399; box-shadow: 0 6px 0 #047857; }
-  .kf-stop:active .kf-dot { translate: 0 4px; }
-  .kf-name { background: #fff; border-radius: 12px; padding: 2px 10px;
-    font-weight: 800; font-size: 13px; text-align: center; color: #0F172A; }
-  .kf-buddy { position: absolute; width: 72px; height: 72px; left: 50%; translate: -50% 0; }
-  @media (prefers-reduced-motion: reduce) { .anim-float, .kf-buddy { animation: none !important; } }
-</style>
-
-<script>
-(function () {
-  const drawGarden = window.renderLearningMapAndGarden;
-
-  window.renderLearningMapAndGarden = function () {
-    drawGarden(); // keeps the garden, badges and progress count
-
-    const last = profile.ageLevel === 'big'
-      ? { id: 'sunnat', tab: 'advanced', icon: '✨', label: 'സുന്നത്ത് & കൂടുതൽ' }
-      : { id: 'stories', tab: 'stories', icon: '📖', label: 'കുഞ്ഞു കഥകൾ' };
-    const stops = [
-      { id: 'purity', tab: 'purity', icon: '💧', label: 'ശുദ്ധി' },
-      { id: 'wudu', tab: 'wudu', icon: '🧼', label: 'വുളൂഅ്' },
-      { id: 'salah', tab: 'salah', icon: '🤲', label: 'നിസ്കാരം' },
-      last
-    ];
-    const gap = 130, height = stops.length * gap + 20;
-    const x = i => (i % 2 ? 72 : 28);
-    const y = i => 55 + i * gap;
-    const current = stops.findIndex(s => !profile.completedLessons.includes(s.id));
-
-    let path = `M ${x(0)} ${y(0)}`;
-    for (let i = 1; i < stops.length; i++) {
-      const mid = (y(i - 1) + y(i)) / 2;
-      path += ` C ${x(i - 1)} ${mid}, ${x(i)} ${mid}, ${x(i)} ${y(i)}`;
-    }
-    const line = (colour, width, dash = '') =>
-      `<path d="${path}" fill="none" stroke="${colour}" stroke-width="${width}" stroke-linecap="round" stroke-dasharray="${dash}" vector-effect="non-scaling-stroke"/>`;
-
-    const buttons = stops.map((s, i) => {
-      const done = profile.completedLessons.includes(s.id);
-      return `<button class="kf-stop ${done ? 'done' : i === current ? 'now' : ''}"
-        style="left:${x(i)}%;top:${y(i) - 34}px" onclick="switchTab('${s.tab}')">
-        <span class="kf-dot">${s.icon}</span>
-        <span class="kf-name">${done ? '⭐ ' : ''}${s.label}</span></button>`;
-    }).join('');
-
-    const at = current < 0 ? stops.length - 1 : current;
-    const buddy = `<div class="kf-buddy anim-float" style="top:${y(at) - 40}px">${getMascotSVG(profile.mascot)}</div>`;
-
-    document.getElementById('learning-map-list').innerHTML =
-      `<div class="kf-road" style="height:${height}px">
-        <svg viewBox="0 0 100 ${height}" preserveAspectRatio="none" aria-hidden="true">
-          ${line('#D6A15F', 30)}${line('#FDE7C3', 22)}${line('#fff', 3, '8 10')}
-        </svg>${buttons}${buddy}</div>`;
-  };
-})();
-</script>
-
-<!-- Kunju Fiqh: simple look. Paste just before </body>, BELOW the road map add-on. -->
-<style>
-  body { --sky: #E0F2FE; background: linear-gradient(var(--sky), #FFFDF7 420px) no-repeat #FFFDF7;
-    padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
-  body[data-tab="purity"] { --sky: #DBEAFE; }
-  body[data-tab="wudu"] { --sky: #CCFBF1; }
-  body[data-tab="salah"] { --sky: #D1FAE5; }
-  body[data-tab="games"] { --sky: #FFEDD5; }
-  body[data-tab="stories"] { --sky: #FEF3C7; }
-
-  /* Quieter header and cards */
-  header { background: transparent !important; border: 0 !important; }
-  header > div > div:nth-child(2), header h1 + p { display: none !important; }
-  main .rounded-3xl, main .media-card { border: 0 !important; box-shadow: 0 8px 24px -12px rgba(30,64,90,.22) !important; }
-
-  /* Sky and mosque welcome card */
-  #panel-home > div:first-child { flex-direction: column; text-align: center; padding-bottom: 80px;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 70'%3E%3Cpath fill='%2334D399' d='M0 70V55h60V30l6-12 6 12v25h50V40h30a50 34 0 0 1 100 0h30v15h46V30l6-12 6 12v25h60v15z'/%3E%3C/svg%3E") bottom / 100% auto no-repeat,
-      linear-gradient(#BAE6FD, #FEF9C3) !important; }
-  #panel-home > div:first-child > div:last-child { text-align: center; }
-  #home-level-badge, #panel-home > div:first-child .pt-1 { display: none !important; }
-  #panel-home > div:first-child .flex-wrap { justify-content: center; }
-  #kf-next { display: block; width: 100%; max-width: 320px; margin: 14px auto 0; padding: 16px;
-    border-radius: 999px; background: #047857; color: #fff; font-weight: 800; font-size: 18px;
-    box-shadow: 0 6px 0 #064E3B; }
-  #kf-next:active { translate: 0 4px; box-shadow: 0 2px 0 #064E3B; }
-  @media (max-width: 1023px) { #panel-home > .grid > .lg\:col-span-5 { order: -1; } }
-
-  /* Bottom bar */
-  body > nav { position: fixed !important; top: auto !important; bottom: 0; left: 0; right: 0;
-    background: #fff !important; border: 0 !important; border-radius: 24px 24px 0 0;
-    box-shadow: 0 -6px 20px rgba(30,64,90,.12); padding-bottom: env(safe-area-inset-bottom, 0px); }
-  #main-nav { justify-content: space-around; max-width: 480px; margin: auto; }
-  #main-nav button { flex: 1; display: flex; flex-direction: column; align-items: center;
-    padding: 6px; border-radius: 16px; font-weight: 800; font-size: 13px; color: #475569; }
-  #main-nav button span:first-child { font-size: 24px; }
-  #main-nav button[aria-selected="true"] { background: #D1FAE5; color: #064E3B; }
-  #toast { bottom: 100px !important; }
-</style>
-
-<script>
-(function () {
-  const home = document.getElementById('panel-home');
-
-  // Move the prayer times into the salah lesson, and admin into the footer
-  document.getElementById('panel-salah').appendChild(home.lastElementChild);
-  document.querySelector('footer').appendChild(document.getElementById('admin-btn-header'));
-
-  // One big "next lesson" button
-  const next = document.createElement('button');
-  next.id = 'kf-next';
-  home.firstElementChild.lastElementChild.appendChild(next);
-
-  const drawMap = window.renderLearningMapAndGarden;
-  window.renderLearningMapAndGarden = function () {
-    drawMap();
-    const big = profile.ageLevel === 'big';
-    const lessons = [['purity', 'purity'], ['wudu', 'wudu'], ['salah', 'salah'],
-      big ? ['sunnat', 'advanced'] : ['stories', 'stories']];
-    const todo = lessons.find(l => !profile.completedLessons.includes(l[0]));
-    next.textContent = todo ? '▶ പഠനം തുടരാം' : '🎮 കളിക്കാം';
-    next.onclick = () => switchTab(todo ? todo[1] : 'games');
-  };
-
-  window.renderNav = function () {
-    const tabs = [['home', '🏠', 'വീട്'], ['stories', '📖', 'കഥകൾ'],
-      ['games', '🎮', 'കളി'], ['quiz', '⭐', 'ക്വിസ്']];
-    document.getElementById('main-nav').innerHTML = tabs.map(([id, icon, label]) =>
-      `<button onclick="switchTab('${id}')" role="tab" aria-selected="${id === activeTab}">
-        <span>${icon}</span><span>${label}</span></button>`).join('');
-  };
-
-  const go = window.switchTab;
-  window.switchTab = function (id) { document.body.dataset.tab = id; go(id); };
-
-  // The age choice now lives only in the profile window
-  const save = window.saveProfileModal;
-  window.saveProfileModal = function () {
-    save();
-    restartQuiz();
-    if (profile.ageLevel === 'little' && activeTab === 'advanced') switchTab('home');
-  };
-
-  // Play recordings only, never a computer Arabic voice
-  window.speakArabicFallback = () => showToast('ഈ ഓഡിയോ ഇതുവരെ ചേർത്തിട്ടില്ല');
-
-  // Repair the lesson read-aloud button (quotes in the text broke it)
-  const draw = window.renderMedia;
-  window.renderMedia = function (kind) {
-    draw(kind);
-    const info = document.getElementById(`${kind}-info`);
-    const button = info.querySelector('button[onclick^="readMalayalam"]');
-    if (button) button.onclick = () =>
-      readMalayalam(info.querySelector('h3').textContent + '. ' + info.querySelector('h3 + p').textContent);
-  };
-})();
-</script>
-
-<!-- Kunju Fiqh: 3-question lesson check. Paste just before </body>, BELOW the other add-ons. -->
-<style>
-  #kf-check { position: fixed; inset: 0; z-index: 90; display: none; align-items: center;
-    justify-content: center; padding: 16px; background: rgba(15,23,42,.6); }
-  #kf-check .box { width: 100%; max-width: 420px; max-height: 90vh; overflow: auto;
-    background: #fff; border-radius: 28px; padding: 22px; text-align: center; }
-  #kf-check h3 { font-size: 20px; font-weight: 800; margin: 12px 0 16px; }
-  #kf-check .opt { display: block; width: 100%; margin-top: 12px; padding: 14px; border-radius: 18px;
-    border: 2px solid #CBD5E1; box-shadow: 0 4px 0 #CBD5E1; font-weight: 800; }
-  #kf-check .opt.no { background: #FFEDD5; border-color: #FB923C; }
-  #kf-check .opt.yes { background: #D1FAE5; border-color: #059669; }
-</style>
-<div id="kf-check" role="dialog" aria-modal="true"><div class="box"></div></div>
-
-<script>
-(function () {
-  // In every question the FIRST answer is the correct one (they are shuffled on screen)
-  const bank = {
-    purity: [
-      ['വുളൂഇന് പറ്റുന്ന വെള്ളം ഏത്?', 'മഴവെള്ളം', 'ചായ', 'ജ്യൂസ്'],
-      ['വായിൽ നജസില്ലാത്ത പൂച്ച കുടിച്ച ബാക്കി വെള്ളം?', 'ശുദ്ധമാണ്', 'നജസാണ്'],
-      ['സാധാരണ നജസ് എത്ര വരെ കഴുകണം?', 'നിറം, മണം, രുചി പോകുന്നത് വരെ', 'ഒരു തുള്ളി കുടഞ്ഞാൽ മതി']],
-    wudu: [
-      ['മുഖം കഴുകുന്നതിന് മുമ്പുള്ള സുന്നത്ത് ഏത്?', 'വായയും മൂക്കും കഴുകൽ', 'കാൽ കഴുകൽ', 'തല തടവൽ'],
-      ['കൈകൾ എവിടം വരെ കഴുകണം?', 'മുട്ടുൾപ്പെടെ', 'മണിബന്ധം വരെ'],
-      ['കാലുകൾ എവിടം വരെ കഴുകണം?', 'ഞെരിയാണി ഉൾപ്പെടെ', 'വിരലുകൾ മാത്രം']],
-    salah: [
-      ['നിസ്കാരം തുടങ്ങുന്ന തക്ബീറിന്റെ പേര്?', 'തക്ബീറത്തുൽ ഇഹ്റാം', 'സലാം', 'ഇഅ്തിദാൽ'],
-      ['സുജൂദിൽ എത്ര അവയവങ്ങൾ നിലത്തു വെക്കണം?', '7', '5', '3'],
-      ['സുബ്ഹ് എത്ര റക്അത്താണ്?', '2', '3', '4']],
-    stories: [
-      ['സലാം മടക്കൽ എന്താണ്?', 'ഫർള്', 'സുന്നത്ത്'],
-      ['റുകൂഇലും സുജൂദിലും എങ്ങനെ നിൽക്കണം?', 'ശാന്തമായി അടങ്ങി', 'വളരെ വേഗത്തിൽ'],
-      ['പൂച്ചയുടെ വായിൽ നജസില്ലെങ്കിൽ അത് കുടിച്ച ബാക്കി വെള്ളം?', 'ശുദ്ധമാണ്', 'നജസാണ്']],
-    sunnat: [
-      ['മുഅക്കദ് റവാത്തിബ് ആകെ എത്ര റക്അത്ത്?', '10', '6', '14'],
-      ['പെരുന്നാൾ നിസ്കാരത്തിലെ അധിക തക്ബീറുകൾ?', '7, 5', '3, 3'],
-      ['ജമാഅത്തിന് എത്ര ഇരട്ടി പ്രതിഫലം?', '27', '10', '50']]
-  };
-
-  const overlay = document.getElementById('kf-check');
-  const box = overlay.firstElementChild;
-  const finish = window.completeLesson;
-
-  function add(tag, text, className) {
-    const el = document.createElement(tag);
-    el.textContent = text;
-    if (className) el.className = className;
-    box.appendChild(el);
-    return el;
-  }
-
-  window.completeLesson = function (id, badge, icon) {
-    if (profile.completedLessons.includes(id) || !bank[id]) return finish(id, badge, icon);
-    stopAllAudio();
-    let n = 0;
-
-    function show() {
-      const [question, right, ...others] = bank[id][n];
-      let answered = false;
-      box.innerHTML = '';
-      add('p', `⭐ ${n + 1} / ${bank[id].length}`);
-      add('h3', question);
-      shuffleArr([right, ...others]).forEach(answer => {
-        const button = add('button', answer, 'opt');
-        button.onclick = () => {
-          if (answered) return;
-          if (answer !== right) {
-            button.classList.add('no');
-            note.textContent = 'സാരമില്ല, ഒന്നുകൂടി നോക്കൂ!';
-            return playChime('hint');
-          }
-          answered = true;
-          button.classList.add('yes');
-          note.textContent = 'ശരിയുത്തരം! 🌟';
-          playChime('success');
-          setTimeout(() => {
-            if (overlay.style.display === 'none') return;
-            if (++n < bank[id].length) return show();
-            overlay.style.display = 'none';
-            finish(id, badge, icon);
-          }, 900);
-        };
-      });
-      const note = add('p', '', 'mt-4 font-bold');
-      const later = add('button', 'പിന്നീട്', 'mt-3 underline text-slate-500');
-      later.onclick = () => { overlay.style.display = 'none'; };
-    }
-
-    overlay.style.display = 'flex';
-    show();
-  };
-})();
-</script>
-
-<!-- Kunju Fiqh: lessons in order + child login. Paste just before </body>, BELOW all other add-ons. -->
-<style>
-  .kf-stop.locked .kf-dot { background: #E2E8F0; box-shadow: 0 6px 0 #94A3B8; }
-  #kf-login { position: fixed; inset: 0; z-index: 80; display: none; align-items: center;
-    justify-content: center; padding: 16px; background: rgba(15,23,42,.6); }
-  #kf-login form { width: 100%; max-width: 380px; background: #fff; border-radius: 28px; padding: 22px; text-align: center; }
-  #kf-login input, #kf-login button { display: block; width: 100%; margin-top: 12px; padding: 14px;
-    border-radius: 16px; border: 2px solid #CBD5E1; font-weight: 800; font-size: 16px; }
-  #kf-login button[value="in"] { background: #047857; border-color: #047857; color: #fff; }
-</style>
-<div id="kf-login"><form>
-  <h3 style="font-size:20px;font-weight:800">👤 എന്റെ അക്കൗണ്ട്</h3>
-  <input name="user" placeholder="യൂസർനെയിം (ഉദാ: ahmad7)" pattern="[a-z0-9]{3,20}" autocapitalize="none" autocomplete="username" required>
-  <input name="pin" type="password" inputmode="numeric" placeholder="6 അക്ക PIN" pattern="[0-9]{6}" autocomplete="current-password" required>
-  <button value="in">ലോഗിൻ</button>
-  <button value="new">പുതിയ അക്കൗണ്ട്</button>
-  <button type="button" onclick="document.getElementById('kf-login').style.display='none'">പിന്നീട്</button>
-</form></div>
-
-<script>
-/* 1. Lessons open one after another */
-(function () {
-  const path = () => [['purity', 'purity'], ['wudu', 'wudu'], ['salah', 'salah'],
-    profile.ageLevel === 'big' ? ['sunnat', 'advanced'] : ['stories', 'stories']];
-  const done = id => profile.completedLessons.includes(id);
-  const locked = i => !done(path()[i][0]) && path().slice(0, i).some(l => !done(l[0]));
-
-  const go = window.switchTab;
-  window.switchTab = function (tab) {
-    const i = path().findIndex(l => l[1] === tab);
-    if (i > 0 && locked(i)) return showToast('🔒 ആദ്യം മുമ്പത്തെ പാഠം പൂർത്തിയാക്കൂ!');
-    go(tab);
-  };
-
-  const drawMap = window.renderLearningMapAndGarden;
-  window.renderLearningMapAndGarden = function () {
-    drawMap();
-    document.querySelectorAll('.kf-stop').forEach((stop, i) => {
-      if (!locked(i)) return;
-      stop.classList.add('locked');
-      stop.querySelector('.kf-dot').textContent = '🔒';
-    });
-  };
-
-  // A finished lesson's button now leads to the next lesson
-  const update = window.updateCompletionButtons;
-  window.updateCompletionButtons = function () {
-    update();
-    path().forEach(([id], i) => {
-      const button = document.getElementById(`complete-btn-${id}`);
-      if (!button) return;
-      button.kfFirst = button.kfFirst || button.onclick;
-      button.onclick = button.kfFirst;
-      if (!done(id)) return;
-      const next = path()[i + 1];
-      button.textContent = next ? 'അടുത്ത പാഠം ▶' : '🎮 കളിക്കാം';
-      button.onclick = () => switchTab(next ? next[1] : 'games');
-    });
-  };
-})();
-</script>
-
-<script type="module">
-/* 2. Child accounts (needs Firebase) */
-const overlay = document.getElementById('kf-login');
-const button = document.createElement('button');
-button.className = 'px-3 py-2 rounded-xl bg-white border border-slate-200 font-bold text-xs';
-button.textContent = '👤 ലോഗിൻ';
-document.getElementById('mute-btn').before(button);
-
-const link = document.createElement('button');
-link.type = 'button';
-link.className = 'w-full underline font-bold text-emerald-700';
-link.textContent = 'എനിക്ക് അക്കൗണ്ട് ഉണ്ട് / വേണം';
-document.querySelector('#modal-profile .space-y-4').appendChild(link);
-
-let openLogin = () => showToast('അക്കൗണ്ട് സൗകര്യം ഇനിയും സജ്ജീകരിച്ചിട്ടില്ല');
-button.onclick = link.onclick = () => openLogin();
-
-if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-  const base = 'https://www.gstatic.com/firebasejs/11.6.1/';
-  const { initializeApp } = await import(base + 'firebase-app.js');
-  const A = await import(base + 'firebase-auth.js');
-  const F = await import(base + 'firebase-firestore.js');
-
-  // A separate app, so a child's login never mixes with the admin login
-  const app = initializeApp(JSON.parse(__firebase_config), 'child');
-  const auth = A.getAuth(app), db = F.getFirestore(app);
-  const appId = typeof __app_id !== 'undefined' ? __app_id : 'kunju-fiqh-app';
-  const DOMAIN = '@child.kunjufiqh.example';
-  const ref = uid => F.doc(db, 'artifacts', appId, 'users', uid, 'profile', 'main');
-  let ready = false, isNew = false;
-
-  const saveLocal = window.saveProfile;
-  const upload = () => F.setDoc(ref(auth.currentUser.uid), { ...profile })
-    .catch(() => showToast('ഇന്റർനെറ്റിൽ സേവ് ചെയ്യാൻ പറ്റിയില്ല'));
-  window.saveProfile = () => { saveLocal(); if (ready) upload(); };
-
-  // Child accounts must never see the admin tools
-  const adminState = window.onFirebaseAdminState;
-  window.onFirebaseAdminState = (ok, email) => adminState(ok && !email.endsWith(DOMAIN), email);
-
-  A.onAuthStateChanged(auth, async user => {
-    ready = false;
-    button.textContent = user ? '🚪 ലോഗ് ഔട്ട്' : '👤 ലോഗിൻ';
-    link.style.display = user ? 'none' : '';
-    if (!user) return;
-    try {
-      const snap = await F.getDoc(ref(user.uid));
-      const cloud = snap.exists() ? snap.data() : null;
-      const same = profile.uid === user.uid;
-      if (cloud) {
-        if (same) { // keep progress made on either side
-          cloud.completedLessons = [...new Set([...cloud.completedLessons, ...profile.completedLessons])];
-          cloud.stars = Math.max(cloud.stars, profile.stars);
-          cloud.badges = [...new Map([...cloud.badges, ...profile.badges].map(b => [b.name, b])).values()];
-        }
-        Object.assign(profile, cloud);
-      } else if (profile.uid && !same) { // never copy another child's progress
-        Object.assign(profile, { name: '', stars: 0, completedLessons: [], badges: [], deedDoneDate: '' });
-      }
-      profile.uid = user.uid;
-      profile.onboarded = true;
-      ready = true;
-      saveProfile();
-      closeModal('modal-profile');
-      applyProfileUI();
-      restartQuiz();
-      if (isNew) { isNew = false; openProfileModal(); }
-    } catch (e) {
-      showToast('പഴയ പുരോഗതി എടുക്കാൻ പറ്റിയില്ല. വീണ്ടും ശ്രമിക്കൂ.');
-    }
-  });
-
-  openLogin = async () => {
-    if (!auth.currentUser) { overlay.style.display = 'flex'; return; }
-    if (ready) await upload();
-    await A.signOut(auth);
-    localStorage.removeItem(PROFILE_KEY); // next child starts fresh
-    location.reload();
-  };
-
-  overlay.querySelector('form').onsubmit = async event => {
-    event.preventDefault();
-    const form = event.target;
-    isNew = event.submitter?.value === 'new';
-    try {
-      const make = isNew ? A.createUserWithEmailAndPassword : A.signInWithEmailAndPassword;
-      await make(auth, form.user.value + DOMAIN, form.pin.value);
-      overlay.style.display = 'none';
-      form.reset();
-    } catch (e) {
-      isNew = false;
-      showToast(e.code === 'auth/email-already-in-use'
-        ? 'ഈ യൂസർനെയിം മറ്റൊരാൾ എടുത്തു' : 'ലോഗിൻ ആയില്ല. പേരും PIN-ഉം നോക്കൂ.');
-    }
-  };
-}
-</script>
-
-<!-- el-fiqh.EC upgrade. Paste just before </body>, BELOW all other add-ons. -->
-<style>
-  body.elf-teen #panel-home > div:first-child { color:#fff; padding:40px 20px; border-radius:120px 120px 24px 24px;
-    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' fill='none' stroke='%23E8C468' stroke-opacity='.22'%3E%3Cpath d='M12 12h24v24H12zM24 7l17 17-17 17L7 24z'/%3E%3C/svg%3E"), #0F4C49 !important; }
-  body.elf-teen #panel-home > div:first-child :is(h2,p) { color:#fff; }
-  body.elf-teen :is(#home-mascot-svg,#header-mascot-mini,.kf-buddy), .elf-hide { display:none !important; }
-  body.elf-teen #kf-next { background:#E8C468; color:#132A29; box-shadow:0 6px 0 #A57F2A; }
-  .elf-btn { padding:10px 16px; border-radius:14px; background:#0F5E59; color:#fff; font-weight:800; font-size:14px; }
-  .elf-card { background:#fff; border-radius:20px; padding:16px; margin-top:12px; border-inline-start:4px solid #C9962B; }
-  #elf-modal { position:fixed; inset:0; z-index:95; display:none; align-items:center; justify-content:center; padding:16px; background:rgba(5,15,20,.7); }
-  #elf-modal > div { width:100%; max-width:440px; max-height:88vh; overflow:auto; background:#fff; color:#0F172A; border-radius:24px; padding:20px; }
-  .elf-in { display:block; width:100%; margin:8px 0; padding:12px; border:2px solid #CBD5E1; border-radius:14px; background:transparent; color:inherit; }
-  #elf-report { position:fixed; z-index:96; display:none; left:50%; translate:-50% 0; bottom:110px; background:#B45309; }
-
-  html.dark { color-scheme:dark; }
-  html.dark body { background:#0B171C !important; color:#E5EEF0; }
-  html.dark :is(.bg-white,.bg-slate-50,.bg-slate-100,.bg-emerald-50,.bg-sky-50,.bg-orange-50,.bg-amber-50,[class*="bg-emerald-50/"],[class*="bg-sky-50/"],[class*="bg-orange-50/"],[class*="bg-slate-50/"],.media-card,.elf-card,.kf-name,#elf-modal>div,#kf-check .box,#kf-login form) { background-color:#14262D !important; background-image:none !important; }
-  html.dark body > nav { background:#102026 !important; }
-  html.dark :is([class*="text-slate-"],[class*="-800"],[class*="-900"],[class*="-950"],[class*="-700"],.kf-name) { color:#E5EEF0 !important; }
-  html.dark [class*="border"] { border-color:#2B444D !important; }
-</style>
-<div id="elf-modal"><div></div></div>
-<button id="elf-report" class="elf-btn">⚠️ തെറ്റ് റിപ്പോർട്ട് ചെയ്യുക</button>
-
-<script>
-(function () {
-  const $ = s => document.querySelector(s);
-  const el = (tag, text = '', cls = '') => Object.assign(document.createElement(tag), { textContent: text, className: cls });
-
-  /* Dark / light */
-  const theme = el('button', '', 'px-3 py-2 rounded-xl bg-white border border-slate-200 font-bold text-xs');
-  const setTheme = dark => {
-    document.documentElement.classList.toggle('dark', dark);
-    theme.textContent = dark ? '☀️ ലൈറ്റ്' : '🌙 ഡാർക്ക്';
-  };
-  let saved; try { saved = localStorage.getItem('elf_theme'); } catch (e) {}
-  setTheme(saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches);
-  theme.onclick = () => {
-    const dark = !document.documentElement.classList.contains('dark');
-    setTheme(dark);
-    try { localStorage.setItem('elf_theme', dark ? 'dark' : 'light'); } catch (e) {}
-  };
-  $('#mute-btn').before(theme);
-
-  /* Name */
-  document.title = 'el-fiqh.EC — ഫിഖ്ഹ് പഠനവേദി';
-  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-  for (let n; (n = walk.nextNode());) {
-    if (n.parentElement.closest('script,style')) continue;
-    n.nodeValue = n.nodeValue.replace('(Kunju Fiqh)', '')
-      .replace(/കുഞ്ഞു ഫിഖ്ഹ്( \(Kunju Fiqh\))?/g, 'el-fiqh.EC').replace(/കുഞ്ഞു കഥകൾ/g, 'കഥകൾ');
-  }
-
-  /* Third age choice: 15+ (uses the advanced lessons, without mascots) */
-  const littleBtn = $('#m-age-little');
-  if (littleBtn) littleBtn.textContent = '🎈 കുഞ്ഞുങ്ങൾ (5–8)';
-  const bigBtn = $('#m-age-big');
-  bigBtn.textContent = '📚 വലിയ കുട്ടികൾ (9–14)';
-  const teenBtn = el('button', '🎓 15 വയസ്സും അതിനു മുകളിലും');
-  teenBtn.type = 'button'; teenBtn.id = 'm-age-teen';
-  bigBtn.after(teenBtn);
-  let modalTeen = !!profile.teen;
-
-  const choices = window.renderProfileModalChoices;
-  window.renderProfileModalChoices = function () {
-    choices();
-    const style = on => 'p-3 rounded-2xl border-2 text-xs font-bold transition ' +
-      (on ? 'border-emerald-500 bg-emerald-50 text-emerald-900' : 'border-slate-200 text-slate-600');
-    teenBtn.className = 'col-span-2 ' + style(modalTeen);
-    if (modalTeen) bigBtn.className = style(false);
-    $('#mascot-picker').parentElement.classList.toggle('elf-hide', modalTeen);
-  };
-  const pick = window.selectModalAge;
-  window.selectModalAge = a => { modalTeen = a === 'teen'; pick(modalTeen ? 'big' : a); };
-  teenBtn.onclick = () => selectModalAge('teen');
-  const open = window.openProfileModal;
-  window.openProfileModal = () => { modalTeen = !!profile.teen; open(); };
-  const save = window.saveProfileModal;
-  window.saveProfileModal = () => { profile.teen = modalTeen; save(); };
-
-  /* More stories (tagged for 9–14 & 15+) */
-  storiesData.push(
-    { level: 'older', title: 'ഉറങ്ങിപ്പോയ ളുഹ്ർ', emoji: '⏰', bg: 'from-amber-50 to-white', text: 'പരീക്ഷയ്ക്ക് രാത്രി മുഴുവൻ പഠിച്ച ഫാരിസ് ഉച്ചയ്ക്ക് ഉറങ്ങിപ്പോയി. ഉണർന്നപ്പോൾ അസ്വർ ആയിരുന്നു. ഉസ്താദ് പറഞ്ഞു: "ഉറക്കം കൊണ്ടോ മറവി കൊണ്ടോ നഷ്ടപ്പെട്ട നിസ്കാരം ഓർമ്മ വന്ന ഉടനെ ഖളാഅ് വീട്ടുക."' },
-    { level: 'older', title: 'ബാംഗ്ലൂർ യാത്ര', emoji: '🚌', bg: 'from-sky-50 to-white', text: 'ആദ്യമായി ദൂരയാത്ര പോകുന്ന ഹിബയോട് ഉപ്പ പറഞ്ഞു: "അനുവദനീയമായ ദീർഘയാത്രയിൽ നാട്ടിന്റെ അതിർത്തി കടന്നാൽ നാല് റക്അത്തുള്ള നിസ്കാരം രണ്ടാക്കി ചുരുക്കാം. തക്ബീറത്തുൽ ഇഹ്റാമിൽ ഖസ്‌റിന്റെ നിയ്യത്ത് വേണം."' },
-    { level: 'older', title: 'മൂന്നോ നാലോ?', emoji: '🤔', bg: 'from-emerald-50 to-white', text: 'ഇശാ നിസ്കാരത്തിനിടെ മൂന്നാണോ നാലാണോ എന്ന് സിനാന് സംശയമായി. അവൻ ഉറപ്പുള്ള മൂന്ന് കണക്കാക്കി ഒരു റക്അത്ത് കൂടി നിസ്കരിച്ചു, സലാമിന് മുമ്പ് സഹ്‌വിന്റെ സുജൂദും ചെയ്തു.' }
-  );
-
-  /* Age-appropriate Ask Mas'ala page (Fathul Mueen) */
-  const masalaBank = {
-    little: {
-      badge: '🎈 കുഞ്ഞുങ്ങളുടെ മസ്അലകൾ (5–8)',
-      items: [
-        ['വുളൂഇന് പറ്റുന്ന വെള്ളം ഏതൊക്കെയാണ്?', 'മഴവെള്ളം, കിണർവെള്ളം, പുഴവെള്ളം, കടൽവെള്ളം തുടങ്ങിയ ശുദ്ധമായ വെള്ളം മാത്രം. ചായ, ജ്യൂസ്, പാൽ എന്നിവ കൊണ്ട് വുളൂഅ് ശരിയാകില്ല.'],
-        ['പൂച്ച കുടിച്ച ബാക്കി വെള്ളം കൊണ്ട് വുളൂഅ് ചെയ്യാമോ?', 'പൂച്ചയുടെ വായിൽ നജസില്ലെങ്കിൽ അത് കുടിച്ച ബാക്കി വെള്ളം ശുദ്ധമാണ്, വുളൂഇന് ഉപയോഗിക്കാം.'],
-        ['ശൗചാലയത്തിൽ കയറുമ്പോഴും ഇറങ്ങുമ്പോഴും ശ്രദ്ധിക്കേണ്ടത്?', 'ഇടതുകാൽ വെച്ച് ദുആ ചൊല്ലി കയറുക, വലതുകാൽ വെച്ച് ദുആ ചൊല്ലി ഇറങ്ങുക. ഖിബ്‌ലയിലേക്ക് തിരിയുകയോ പിന്തിരിയുകയോ അരുത്.'],
-        ['വുളൂഇൽ മുഖം കഴുകുന്നതിന് മുമ്പുള്ള സുന്നത്ത് ഏത്?', 'ബിസ്മി ചൊല്ലി രണ്ട് കൈപ്പത്തികൾ കഴുകുക, ശേഷം വായയും മൂക്കും നന്നായി കഴുകുക.'],
-        ['വുളൂഇൽ കൈകളും കാലുകളും എവിടം വരെ കഴുകണം?', 'കൈകൾ മുട്ടുൾപ്പെടെയും കാലുകൾ ഞെരിയാണി (കണങ്കാൽ) ഉൾപ്പെടെയും കഴുകണം.'],
-        ['അഞ്ചു നേരത്തെ ഫർള് നിസ്കാരങ്ങൾ എത്ര റക്അത്തുകൾ വീതമാണ്?', 'സുബ്ഹ് 2, ളുഹ്ർ 4, അസ്വർ 4, മഗ്‌രിബ് 3, ഇശാ 4 — ആകെ 17 റക്അത്തുകൾ.'],
-        ['സുജൂദിൽ നിലത്ത് വെക്കേണ്ട 7 അവയവങ്ങൾ ഏവ?', 'നെറ്റി, രണ്ട് കൈപ്പത്തികൾ, രണ്ട് കാൽമുട്ടുകൾ, രണ്ട് കാൽവിരലുകളുടെ ഉൾഭാഗം.'],
-        ['നിസ്കാരത്തിൽ ചിരിച്ചാലോ സംസാരിച്ചാലോ എന്തു സംഭവിക്കും?', 'ഉറക്കെ ചിരിച്ചാലോ മനഃപൂർവ്വം സംസാരിച്ചാലോ നിസ്കാരം മുറിയും. നിസ്കാരത്തിൽ ശാന്തമായി നിൽക്കണം.'],
-        ['വസ്ത്രത്തിൽ നജസായാൽ എങ്ങനെ കഴുകണം?', 'നജസിന്റെ നിറം, മണം, രുചി എന്നിവ പൂർണ്ണമായും പോകുന്നത് വരെ ശുദ്ധമായ വെള്ളം ഒഴിച്ച് കഴുകണം.'],
-        ['ഒരാൾ സലാം പറഞ്ഞാൽ മടക്കേണ്ടതുണ്ടോ?', 'അതെ, "വഅലൈകുമുസ്സലാം" എന്ന് സലാം മടക്കൽ ഫർളാണ്.']
-      ]
-    },
-    big: {
-      badge: '📚 വലിയ കുട്ടികളുടെ മസ്അലകൾ (9–14)',
-      items: [
-        ['വുളൂഅ് ഉണ്ടോ എന്ന് സംശയിച്ചാൽ എന്തു ചെയ്യണം?', 'വുളൂഅ് ചെയ്തെന്ന് ഉറപ്പുണ്ടെങ്കിൽ, പിന്നീട് മുറിഞ്ഞോ എന്ന സംശയം പരിഗണിക്കേണ്ടതില്ല; വുളൂഅ് നിലനിൽക്കും.'],
-        ['ഇരുന്നുറങ്ങിയാൽ വുളൂഅ് മുറിയുമോ?', 'ഇരിപ്പിടം നിലത്ത് ഉറപ്പിച്ചാണ് ഉറങ്ങിയതെങ്കിൽ വുളൂഅ് മുറിയില്ല. കിടന്നുറങ്ങിയാലോ ചാഞ്ഞുറങ്ങി ഇരിപ്പിടം ഇളകിയാലോ വുളൂഅ് മുറിയും.'],
-        ['ഛർദ്ദിച്ചാൽ വുളൂഅ് മുറിയുമോ?', 'ശാഫിഈ മദ്ഹബിൽ ഛർദ്ദി കൊണ്ട് വുളൂഅ് മുറിയില്ല. എന്നാൽ ഛർദ്ദി നജസായതിനാൽ വായ നല്ലപോലെ കഴുകി ശുദ്ധിയാക്കണം.'],
-        ['നെയിൽ പോളിഷോ പശയോ ഇട്ട് വുളൂഅ് ചെയ്താൽ ശരിയാകുമോ?', 'വെള്ളം തൊലിയിലേക്കോ നഖത്തിലേക്കോ ചേരുന്നത് തടയുന്ന ഒന്നും ഉണ്ടാകാൻ പാടില്ല; അവ നീക്കം ചെയ്ത ശേഷമേ വുളൂഅ് ശരിയാകൂ.'],
-        ['നിസ്കാരത്തിൽ എത്ര അനങ്ങിയാൽ നിസ്കാരം മുറിയും?', 'കൈ, കാൽ, തല തുടങ്ങിയ വലിയ അവയവങ്ങൾ തുടർച്ചയായി മൂന്ന് പ്രാവശ്യം അനക്കിയാൽ നിസ്കാരം മുറിയും.'],
-        ['ഒന്നാം അത്തഹിയ്യാത്ത് മറന്നാൽ എന്തു ചെയ്യണം?', 'അബ്ആള് സുന്നത്തായ ഒന്നാം അത്തഹിയ്യാത്ത് മറന്ന് എഴുന്നേറ്റാൽ തിരിച്ചു ഇരിക്കരുത്; അവസാനം സലാം വീട്ടുന്നതിന് മുമ്പ് സഹ്‌വിന്റെ രണ്ട് സുജൂദുകൾ ചെയ്യണം.'],
-        ['ഇമാമിനെ റുകൂഇൽ കിട്ടിയാൽ ആ റക്അത്ത് ലഭിക്കുമോ?', 'അതെ, ഇമാം റുകൂഇൽ നിന്ന് ഉയരുന്നതിന് മുമ്പ് ഇമാമിനോടൊപ്പം റുകൂഇൽ അടങ്ങിനിൽക്കാൻ (തുമഅ്‌നീനത്ത്) കിട്ടിയാൽ ആ റക്അത്ത് ലഭിച്ചു.'],
-        ['യാത്രയിൽ നിസ്കാരം ചുരുക്കാൻ (ഖസ്ർ) ഉള്ള നിബന്ധനകൾ?', 'അനുവദനീയമായ ദീർഘയാത്രയായിരിക്കണം (ഏകദേശം 82 കി.മീ+), നാട്ടിന്റെ അതിർത്തി കടന്നിരിക്കണം, തക്ബീറത്തുൽ ഇഹ്റാമിൽ ഖസ്‌റിന്റെ നിയ്യത്ത് വേണം. 4 റക്അത്തുള്ളവ മാത്രം 2 ആക്കാം.'],
-        ['നോമ്പുകാരൻ മറന്ന് ഭക്ഷണം കഴിച്ചാൽ നോമ്പ് മുറിയുമോ?', 'മുറിയില്ല. ഓർമ്മ വന്നാലുടൻ വായിലുള്ളത് തുപ്പിക്കളഞ്ഞ് നോമ്പ് തുടരുക.'],
-        ['നായയോ പന്നിയോ നനവോടെ തൊട്ടാൽ എങ്ങനെ ശുദ്ധിയാക്കണം?', 'നജസുൽ മുഗല്ലളയായതിനാൽ ഏഴ് പ്രാവശ്യം കഴുകണം; അതിൽ ഒരു പ്രാവശ്യം ശുദ്ധമായ മണ്ണ് കലക്കിയ വെള്ളം കൊണ്ടാകണം.']
-      ]
-    },
-    teen: {
-      badge: '🎓 മുതിർന്നവരുടെ മസ്അലകൾ (15+)',
-      items: [
-        ['കുളി നിർബന്ധമാകുന്ന (ഫർള് കുളി) കാര്യങ്ങൾ ഏവ?', 'ജനാബത്ത് (ഇന്ദ്രിയസ്ഖലനം, സംയോഗം), ആർത്തവം (ഹൈള്) അവസാനിക്കൽ, പ്രസവം, പ്രസവരക്തം (നിഫാസ്) അവസാനിക്കൽ, മരണം.'],
-        ['ഭാര്യാഭർത്താക്കന്മാരോ വിവാഹബന്ധം അനുവദനീയമായവരോ തൊട്ടാൽ വുളൂഅ് മുറിയുമോ?', 'മറയില്ലാതെ തൊലി തമ്മിൽ തൊട്ടാൽ ശാഫിഈ മദ്ഹബിൽ വുളൂഅ് മുറിയും. മുടി, നഖം, പല്ല് എന്നിവ തൊട്ടാൽ മുറിയില്ല.'],
-        ['ഫർള് കുളിയിൽ നിർബന്ധമായ കാര്യങ്ങൾ ഏവ?', 'നിയ്യത്ത് (വലിയ അശുദ്ധി ഉയർത്തുന്നുവെന്ന് കരുതുക), ശരീരത്തിലെ മുഴുവൻ തൊലിയിലും മുടിയിലും (ഉള്ളിലും പുറത്തും) വെള്ളം ചേർക്കുക, ശരീരത്തിലെ നജസ് നീക്കുക.'],
-        ['വുളൂഇൽ സംശയവും ഉറപ്പും എങ്ങനെ പരിഗണിക്കണം?', 'വുളൂഅ് ചെയ്തെന്ന് ഉറപ്പുണ്ടെങ്കിൽ മുറിഞ്ഞോ എന്ന സംശയം കാര്യമാക്കേണ്ട. എന്നാൽ വുളൂഅ് മുറിഞ്ഞെന്ന് ഉറപ്പുണ്ടായിരിക്കെ പിന്നീട് വുളൂഅ് ചെയ്തോ എന്ന് സംശയിച്ചാൽ വുളൂഅ് ചെയ്യണം.'],
-        ['തയമ്മും എപ്പോഴാണ് അനുവദനീയമാകുന്നത്?', 'വെള്ളം ലഭിക്കാതെ വരികയോ, വെള്ളം ഉപയോഗിച്ചാൽ രോഗം കൂടുകയോ സുഖപ്പെടാൻ വൈകുകയോ ചെയ്യുമെന്ന വിശ്വസ്ത ഡോക്ടറുടെ നിർദ്ദേശമോ ഉണ്ടെങ്കിൽ ശുദ്ധമായ മണ്ണുകൊണ്ട് തയമ്മും ചെയ്യാം. ഓരോ ഫർള് നിസ്കാരത്തിനും വെവ്വേറെ തയമ്മും വേണം.'],
-        ['ആർത്തവ (ഹൈള്) കാലത്ത് നിസ്കാരവും നോമ്പും എങ്ങനെ?', 'ഹൈള് സമയത്ത് നിസ്കാരവും നോമ്പും ഹറാമാണ്. ശുദ്ധിയായ ശേഷം നഷ്ടപ്പെട്ട നോമ്പുകൾ ഖളാഅ് വീട്ടണം; എന്നാൽ നിസ്കാരങ്ങൾ ഖളാഅ് വീട്ടേണ്ടതില്ല.'],
-        ['ഉറക്കമോ മറവിയോ കാരണം നഷ്ടപ്പെട്ട നിസ്കാരം (ഖളാഅ്) എപ്പോൾ വീട്ടണം?', 'കാരണത്തോടെ നഷ്ടപ്പെട്ട നിസ്കാരം ഓർമ്മ വന്നാലുടൻ ഖളാഅ് വീട്ടൽ സുന്നത്തും, കാരണമില്ലാതെ ഉപേക്ഷിച്ചത് ഉടൻ ഖളാഅ് വീട്ടൽ നിർബന്ധവുമാണ്.'],
-        ['നിസ്കാരത്തിൽ റക്അത്തുകളുടെ എണ്ണത്തിൽ സംശയിച്ചാൽ?', 'ഉറപ്പുള്ള കുറഞ്ഞ എണ്ണം കണക്കാക്കി ബാക്കി പൂർത്തിയാക്കുകയും സലാം വീട്ടുന്നതിന് മുമ്പ് സഹ്‌വിന്റെ സുജൂദ് ചെയ്യുകയും വേണം.'],
-        ['നോമ്പ് മുറിയുന്ന പ്രധാന കാര്യങ്ങൾ ഏവ?', 'അറിഞ്ഞുകൊണ്ട് തുറന്ന ദ്വാരങ്ങളിലൂടെ ഉള്ളിലേക്ക് വല്ലതും എത്തൽ (ഭക്ഷണം, പാനീയം, പുക, ഇയർ/നോസ് ഡ്രോപ്സ്), മനഃപൂർവ്വം ഛർദ്ദിക്കൽ, ഇന്ദ്രിയസ്ഖലനം, ഹൈള്/നിഫാസ് ഉണ്ടാകൽ.'],
-        ['സ്വർണ്ണത്തിനും സമ്പത്തിനും സകാത്ത് നിർബന്ധമാകുന്നത് എപ്പോൾ?', 'നിസ്വാബ് (ഏകദേശം 85 ഗ്രാം തനി സ്വർണ്ണത്തിന് തുല്യമായ മൂല്യം) തികയുകയും ഒരു ചന്ദ്രവർഷം (ഹൗൽ) പൂർത്തിയാവുകയും ചെയ്താൽ 2.5% സകാത്ത് നൽകൽ നിർബന്ധമാണ്.'],
-        ['പല്ല് തേക്കുമ്പോൾ രക്തം വന്നാലോ ഛർദ്ദിച്ചാലോ വുളൂഅ് മുറിയുമോ?', 'രക്തമോ ഛർദ്ദിയോ കൊണ്ട് ശാഫിഈ മദ്ഹബിൽ വുളൂഅ് മുറിയില്ല. എന്നാൽ അവ നജസായതിനാൽ വായ നല്ലപോലെ കഴുകി ശുദ്ധിയാക്കണം.'],
-        ['ഇമാമിനെ റുകൂഇൽ കിട്ടിയ മസ്ബൂഖിന്റെ നിയമം?', 'തക്ബീറത്തുൽ ഇഹ്റാം ചൊല്ലി ഇമാമിനോടൊപ്പം റുകൂഇൽ അടങ്ങിനിൽക്കാൻ (തുമഅ്‌നീനത്ത്) കഴിഞ്ഞാൽ ആ റക്അത്ത് ലഭിക്കും; ഫാതിഹ ഇമാം വഹിച്ചുകൊള്ളും. ഇമാം സലാം വീട്ടിയ ശേഷം ബാക്കി റക്അത്തുകൾ പൂർത്തിയാക്കണം.']
-      ]
-    }
-  };
-
-  const card = ([q, a]) => {
-    const d = el('details', '', 'elf-card');
-    d.append(el('summary', q, 'font-extrabold cursor-pointer'), el('p', a, 'mt-2 text-sm leading-relaxed'));
-    return d;
-  };
-  const page = el('section', '', 'tab-panel hidden space-y-3'); page.id = 'panel-masala';
-  const masalaHead = el('div', '', 'flex flex-wrap items-center justify-between gap-2 bg-white rounded-2xl p-4 shadow-sm');
-  const masalaBadge = el('span', '', 'font-extrabold text-sm sm:text-base text-emerald-900');
-  const changeAgeBtn = el('button', 'പ്രായം മാറ്റാം ✎', 'text-xs font-bold underline text-sky-700');
-  changeAgeBtn.type = 'button';
-  changeAgeBtn.onclick = () => openProfileModal();
-  masalaHead.append(masalaBadge, changeAgeBtn);
-
-  const ask = el('button', '❓ മസ്അല ചോദിക്കുക', 'elf-btn w-full');
-  const answers = el('div');
-  const staticList = el('div');
-  page.append(masalaHead, ask, answers, staticList);
-  $('main').append(page);
-  window.elfAnswers = list => answers.replaceChildren(...list.map(x => card([x.q, x.a])));
-
-  function renderMasalaPage() {
-    const key = profile.ageLevel === 'little' ? 'little' : (profile.teen ? 'teen' : 'big');
-    const group = masalaBank[key];
-    masalaBadge.textContent = group.badge;
-    staticList.replaceChildren(...group.items.map(card));
-  }
-
-  const apply = window.applyProfileUI;
-  window.applyProfileUI = function () {
-    apply();
-    document.body.classList.toggle('elf-teen', !!profile.teen);
-    renderMasalaPage();
-    renderStories();
-    if (!profile.teen) return;
-    $('#home-greeting-text').textContent = `അസ്സലാമു അലൈകും${profile.name ? ', ' + profile.name : ''}`;
-    $('#home-greeting-sub').textContent = 'ശാഫിഈ ഫിഖ്ഹ് പഠിക്കാം, സംശയങ്ങൾ ചോദിക്കാം.';
-  };
-
-  /* One form for questions, reports and forgotten PIN */
-  const modal = $('#elf-modal'), box = modal.firstElementChild;
-  function form(type, title, fields, quote = '') {
-    box.replaceChildren(el('h3', title, 'font-extrabold text-lg'));
-    if (quote) box.append(el('p', '“' + quote + '”', 'elf-card'));
-    const inputs = fields.map(hint => Object.assign(el('textarea', '', 'elf-in'), { placeholder: hint, rows: 2, maxLength: 500 }));
-    const send = el('button', 'അയക്കുക', 'elf-btn w-full');
-    const close = el('button', 'അടയ്ക്കുക', 'w-full mt-3 underline');
-    close.onclick = () => modal.style.display = 'none';
-    send.onclick = async () => {
-      const text = inputs.map(i => i.value.trim());
-      if (!text[0]) return showToast('ആദ്യത്തെ കള്ളി പൂരിപ്പിക്കൂ');
-      send.disabled = true;
-      try {
-        await window.elf.send({ type, text: text.join(' | '), quote, at: Date.now() });
-        modal.style.display = 'none';
-        showToast('അഡ്മിന് അയച്ചു ✅');
-      } catch (e) { send.disabled = false; showToast('അയക്കാൻ പറ്റിയില്ല. വീണ്ടും ശ്രമിക്കൂ.'); }
-    };
-    box.append(...inputs, send, close);
-    modal.style.display = 'flex';
-  }
-  ask.onclick = () => form('question', 'മസ്അല ചോദിക്കുക', ['നിങ്ങളുടെ ചോദ്യം']);
-  const forgot = el('button', 'PIN മറന്നോ? അഡ്മിനെ അറിയിക്കുക');
-  forgot.type = 'button';
-  forgot.onclick = () => { $('#kf-login').style.display = 'none'; form('password', 'PIN മറന്നു', ['യൂസർനെയിം', 'നിങ്ങളുടെ ഫോൺ / WhatsApp നമ്പർ']); };
-  $('#kf-login form').append(forgot);
-
-  /* Select text to report a mistake */
-  const report = $('#elf-report'); let picked = '';
-  document.addEventListener('selectionchange', () => {
-    const s = String(getSelection()).trim();
-    if (s) picked = s.slice(0, 300);
-    report.style.display = s && modal.style.display !== 'flex' ? 'block' : 'none';
-  });
-  report.onpointerdown = e => e.preventDefault();
-  report.onclick = () => { report.style.display = 'none'; form('report', 'തെറ്റ് റിപ്പോർട്ട്', ['എന്താണ് തെറ്റ്?'], picked); };
-
-  /* Admin inbox */
-  const inbox = el('button', '📥 ഇൻബോക്സ്', 'elf-btn');
-  $('#admin-bar > div').append(inbox);
-  inbox.onclick = async () => {
-    try {
-      const items = await window.elf.inbox();
-      const close = el('button', 'അടയ്ക്കുക', 'w-full mt-3 underline');
-      close.onclick = () => modal.style.display = 'none';
-      box.replaceChildren(el('h3', `ഇൻബോക്സ് (${items.length})`, 'font-extrabold text-lg'));
-      items.forEach(m => {
-        const d = el('div', '', 'elf-card');
-        d.append(el('b', { question: 'ചോദ്യം', report: 'തെറ്റ്', password: 'PIN' }[m.type] || m.type), el('p', m.text), el('p', m.quote));
-        const reply = Object.assign(el('textarea', '', 'elf-in'), { placeholder: 'ഉത്തരം (എല്ലാവർക്കും കാണാം)' });
-        const done = el('button', m.type === 'question' ? 'പ്രസിദ്ധീകരിക്കുക' : 'പരിഹരിച്ചു', 'elf-btn');
-        done.onclick = async () => {
-          if (m.type === 'question' && !reply.value.trim()) return showToast('ഉത്തരം എഴുതൂ');
-          try { await window.elf.close(m, reply.value.trim()); d.remove(); }
-          catch (e) { showToast('സേവ് ആയില്ല'); }
-        };
-        if (m.type === 'question') d.append(reply);
-        d.append(done); box.append(d);
-      });
-      box.append(close); modal.style.display = 'flex';
-    } catch (e) { showToast('ഇൻബോക്സ് തുറക്കാൻ പറ്റിയില്ല (Rules പരിശോധിക്കൂ)'); }
-  };
-
-  /* Bottom bar */
-  window.renderNav = () => {
-    $('#main-nav').innerHTML = [['home','🏠','വീട്'],['masala','❓','മസ്അല'],['stories','📖','കഥകൾ'],['games','🎮','കളി'],['quiz','⭐','ക്വിസ്']]
-      .map(([id, i, l]) => `<button onclick="switchTab('${id}')" role="tab" aria-selected="${id === activeTab}"><span>${i}</span><span>${l}</span></button>`).join('');
-  };
-})();
-</script>
-
-<script type="module">
-const base = 'https://www.gstatic.com/firebasejs/11.6.1/';
-const { getApp } = await import(base + 'firebase-app.js');
-const F = await import(base + 'firebase-firestore.js');
-const S = await import(base + 'firebase-storage.js');
-const db = F.getFirestore(getApp()), storage = S.getStorage(getApp());
-const col = name => F.collection(db, 'artifacts', 'kunju-fiqh-app', 'public', 'data', name);
-
-window.elf = {
-  send: data => F.addDoc(col('el_fiqh_inbox'), data),
-  inbox: async () => (await F.getDocs(col('el_fiqh_inbox'))).docs.map(d => ({ id: d.id, ...d.data() })),
-  close: async (m, a) => {
-    if (a) await F.addDoc(col('el_fiqh_answers'), { q: m.text, a, at: Date.now() });
-    await F.deleteDoc(F.doc(col('el_fiqh_inbox'), m.id));
-  }
-};
-F.onSnapshot(col('el_fiqh_answers'), s => window.elfAnswers(s.docs.map(d => d.data())), () => {});
-
-/* Direct video upload that every student can see */
-window.saveFileToSlot = async (key, file) => {
-  if (file.size > 50 * 1024 * 1024) return showToast('50 MB-ൽ താഴെയുള്ള ഫയൽ തിരഞ്ഞെടുക്കൂ');
-  try {
-    const target = S.ref(storage, `el-fiqh/${key}/${Date.now()}_${file.name}`);
-    const task = S.uploadBytesResumable(target, file, { contentType: file.type });
-    task.on('state_changed', t => showToast(`അപ്‌ലോഡ്: ${Math.round(100 * t.bytesTransferred / t.totalBytes)}%`));
-    await task;
-    cloudUrls[key] = await S.getDownloadURL(target);
-    await window.fbAdmin.saveConfig({ cloudUrls });
-    await idbDelete(key); delete localMedia[key];
-    updateAdminCount(); renderMedia('wudu'); renderMedia('salah');
-    showToast('വീഡിയോ എല്ലാവർക്കുമായി സേവ് ചെയ്തു ✅');
-  } catch (e) { showToast('അപ്‌ലോഡ് പരാജയപ്പെട്ടു: ' + (e.code || e.message)); }
-};
-</script>
-
-<!-- el-fiqh: two designs + study guide. Paste just before </body>, BELOW all other add-ons. -->
-<style>
-  /* Children (below 15): bright, round, big */
-  body:not(.elf-teen) main { font-size: 17px; }
-  body:not(.elf-teen) main h2 { color: #5B21B6; }
-  body:not(.elf-teen) .kfm-topic > summary { border-radius: 999px; box-shadow: 0 5px 0 rgba(0,0,0,.18); }
-
-  /* Adults (15+): calm, compact, book-like */
-  body.elf-teen { background: #F5F7F6; }
-  body.elf-teen main { max-width: 760px; }
-  body.elf-teen main .rounded-3xl { border-radius: 12px; box-shadow: none !important; border: 1px solid #D5DEDB !important; }
-  body.elf-teen :is(.anim-float, .animate-bounce) { animation: none; }
-  body.elf-teen .kfm-topic > summary { background: #0F4C49 !important; border-radius: 10px; }
-
-  .kfm-topic { margin-top: 14px; }
-  .kfm-topic > summary { cursor: pointer; padding: 14px 20px; background: var(--c); color: #fff; font-weight: 800; }
-  .kfm-q { background: #fff; color: #0F172A; border: 1px solid #E2E8F0; border-left: 6px solid var(--c); border-radius: 14px; padding: 14px; margin-top: 10px; }
-  .kfm-q summary { cursor: pointer; font-weight: 800; }
-  .kfm-q p { margin: 8px 0; line-height: 1.8; }
-  .kfm-q label { font-size: 14px; font-weight: 700; display: flex; gap: 8px; align-items: center; min-height: 40px; }
-  .kfm-a { display: none; }
-  body.elf-teen .kfm-a { display: block; }
-  html.dark body.elf-teen { background: #0B171C; }
-  html.dark .kfm-q { background: #14262D; color: #E5EEF0; border-color: #2B444D; }
-  html.dark main h2 { color: #E5EEF0 !important; }
-</style>
-
-<script>
-(function () {
-  // [question, answer, 1 = shown to 15+ only]
-  const topics = [
-    ['💧 ശുദ്ധിയും വുളൂഉം', '#0369A1', [
-      ['കഴുകിയിട്ടും നജസിന്റെ നിറമോ മണമോ പോകുന്നില്ലെങ്കിൽ?', 'രുചി നീങ്ങണം. നീക്കാൻ പ്രയാസമായി നിറമോ മണമോ ഒന്നു മാത്രം ശേഷിച്ചാൽ വിരോധമില്ല. രണ്ടും ഒരുമിച്ച് ശേഷിച്ചാൽ ശുദ്ധിയാവില്ല.'],
-      ['ഉറങ്ങി എണീറ്റാൽ വെള്ളപ്പാത്രത്തിൽ കൈ ഇടാമോ?', 'കൈ ശുദ്ധമാണെന്ന് ഉറപ്പില്ലെങ്കിൽ ആദ്യം മൂന്ന് തവണ കഴുകുക. കഴുകാതെ ഇടുന്നത് കറാഹത്താണ്.'],
-      ['വുളൂഇൽ ഓരോ അവയവവും എത്ര തവണ കഴുകണം?', 'ഒരു തവണ നിർബന്ധം. മൂന്ന് തവണ സുന്നത്ത്.'],
-      ['മിസ്‌വാക്ക് ചെയ്യൽ എന്താണ്?', 'സുന്നത്താണ്. വുളൂഇന്റെയും നിസ്കാരത്തിന്റെയും സമയത്ത് പ്രത്യേകം സുന്നത്തുണ്ട്.'],
-      ['വുളൂഅ് ഇല്ലാതെ മുസ്ഹഫ് തൊടാമോ?', 'പാടില്ല. എന്നാൽ വകതിരിവുള്ള കുട്ടിക്ക് പഠനാവശ്യത്തിന് ഇളവുണ്ട്.'],
-      ['രണ്ട് ഖുല്ലത്തിൽ കുറഞ്ഞ വെള്ളത്തിൽ നജസ് വീണാൽ?', 'പകർച്ച ഇല്ലെങ്കിലും വെള്ളം നജസാകും. വിട്ടുവീഴ്ചയുള്ള ചില നജസുകൾ ഇതിൽ നിന്ന് ഒഴിവാണ്.', 1],
-      ['മുസ്തഅ്മലായ വെള്ളം എന്താണ്?', 'ഫർളായ ശുദ്ധീകരണത്തിന് ഉപയോഗിച്ച, രണ്ട് ഖുല്ലത്തിൽ കുറഞ്ഞ വെള്ളം. അത് ശുദ്ധമാണ്, പക്ഷേ വീണ്ടും ശുദ്ധീകരണത്തിന് പറ്റില്ല.', 1]
-    ]],
-    ['🤲 നിസ്കാരം', '#047857', [
-      ['നിസ്കാരത്തിൽ മറയ്ക്കേണ്ട ഭാഗം (ഔറത്ത്) ഏത്?', 'ആണിന് പൊക്കിളിനും മുട്ടിനും ഇടയിലുള്ളത്. പെണ്ണിന് മുഖവും മുൻകൈയും ഒഴികെ ശരീരം മുഴുവൻ.'],
-      ['ഫാതിഹയിൽ ബിസ്മി ഓതണോ?', 'ഓതണം. ബിസ്മി ഫാതിഹയിലെ ഒരു ആയത്താണ്.'],
-      ['ഇമാമിന്റെ പിന്നിൽ ഫാതിഹ ഓതണോ?', 'ഓതണം. റുകൂഇൽ എത്തിച്ചേരുന്ന മസ്ബൂഖിനെപ്പോലുള്ളവർക്ക് ഇളവുണ്ട്.'],
-      ['നിൽക്കാൻ കഴിയാത്തവൻ എങ്ങനെ നിസ്കരിക്കും?', 'ഇരുന്ന് നിസ്കരിക്കുക. അതിനും കഴിയില്ലെങ്കിൽ ചെരിഞ്ഞു കിടന്ന്.'],
-      ['ഒരു സുജൂദ് മറന്നത് പിന്നീട് ഓർമ്മ വന്നാൽ?', 'അടുത്ത റക്അത്തിലെ അതേ സ്ഥാനത്ത് എത്തിയിട്ടില്ലെങ്കിൽ മടങ്ങി ചെയ്യണം. എത്തിയെങ്കിൽ അത് മറന്നതിന് പകരമാകും, ഒരു റക്അത്ത് കൂടി നിസ്കരിക്കണം.', 1],
-      ['കാരണമില്ലാത്ത സുന്നത്ത് നിസ്കാരം പാടില്ലാത്ത സമയങ്ങൾ?', 'സുബ്ഹ് നിസ്കരിച്ച ശേഷം, സൂര്യൻ ഉദിച്ചുയരുന്നതു വരെ, നട്ടുച്ച (വെള്ളിയാഴ്ച ഒഴികെ), അസ്വർ നിസ്കരിച്ച ശേഷം അസ്തമയം വരെ. മക്കയിലെ ഹറമിൽ ഈ വിലക്കില്ല.', 1],
-      ['ജുമുഅ ആർക്കാണ് നിർബന്ധം?', 'പ്രായപൂർത്തിയും ബുദ്ധിയുമുള്ള, സ്ഥിരതാമസക്കാരനായ, തടസ്സമില്ലാത്ത പുരുഷന്.', 1]
-    ]],
-    ['🌙 നോമ്പും സകാത്തും', '#6D28D9', [
-      ['നോമ്പുള്ളപ്പോൾ ഉമിനീർ ഇറക്കിയാൽ?', 'മറ്റൊന്നും കലരാത്ത ശുദ്ധമായ സ്വന്തം ഉമിനീർ വായിൽ നിന്ന് ഇറക്കിയാൽ നോമ്പ് മുറിയില്ല.'],
-      ['നോമ്പുകാരന് ഉച്ചയ്ക്ക് ശേഷം മിസ്‌വാക്ക് ചെയ്യാമോ?', 'ചെയ്താൽ നോമ്പ് മുറിയില്ല, പക്ഷേ കറാഹത്താണ്.', 1],
-      ['ഫിത്വർ സകാത്ത് ആർക്കാണ് നിർബന്ധം?', 'പെരുന്നാൾ രാവിലും പകലിലും തനിക്കും ചെലവ് കൊടുക്കേണ്ടവർക്കും വേണ്ടത് കഴിച്ച് മിച്ചമുള്ളവന്.', 1]
-    ]],
-    ['😊 നല്ല മര്യാദകൾ', '#BE185D', [
-      ['ഭക്ഷണം എങ്ങനെ തുടങ്ങണം?', 'ബിസ്മി ചൊല്ലി വലതുകൈ കൊണ്ട് കഴിക്കുക.'],
-      ['തുമ്മിയാൽ എന്ത് പറയണം?', 'തുമ്മിയവൻ "അൽഹംദുലില്ലാഹ്" എന്നും കേട്ടവൻ "യർഹമുകല്ലാഹ്" എന്നും പറയുക.']
-    ]]
-  ];
-
-  // Printed page numbers of the Malayalam edition that was checked
-  const pages = { 'നിറമോ മണമോ': '90', 'മുസ്ഹഫ്': '77', 'നജസ് വീണാൽ': '59', 'മുസ്തഅ്മലായ': '56',
-    'ബിസ്മി ഓതണോ': '110', 'ഇമാമിന്റെ പിന്നിൽ': '110', 'പാടില്ലാത്ത സമയങ്ങൾ': '101 (ഭാഗികം)',
-    'ജുമുഅ ആർക്കാണ്': '200', 'ഫിത്വർ സകാത്ത്': '242 (ഭാഗികം)' };
-  const source = q => {
-    const key = Object.keys(pages).find(k => q.includes(k));
-    return key ? 'ഫത്ഹുൽ മുഈൻ പരിഭാഷ, പേജ് ' + pages[key] : 'പുസ്തകവുമായി ഒത്തുനോക്കിയിട്ടില്ല';
-  };
-
-  let done = [];
-  try { done = JSON.parse(localStorage.getItem('elf_learnt')) || []; } catch (e) {}
-
-  let page = document.getElementById('panel-masala');
-  if (!page) {
-    page = document.createElement('section');
-    page.id = 'panel-masala';
-    page.className = 'tab-panel';
-    document.querySelector('main').append(page);
-  }
-  const make = (tag, text, cls) => Object.assign(document.createElement(tag), { textContent: text || '', className: cls || '' });
-  page.append(make('h2', 'വിഷയം തിരിച്ചുള്ള പഠനം', 'text-xl font-extrabold pt-4'));
-
-  topics.forEach(([title, colour, items]) => {
-    const group = make('details', '', 'kfm-topic');
-    group.style.setProperty('--c', colour);
-    group.append(make('summary', title));
-    items.forEach(([q, a, adult]) => {
-      const card = make('details', '', 'kfm-q' + (adult ? ' kfm-a' : ''));
-      const label = make('label');
-      const box = make('input');
-      box.type = 'checkbox';
-      box.checked = done.includes(q);
-      box.onchange = () => {
-        done = box.checked ? [...done, q] : done.filter(x => x !== q);
-        try { localStorage.setItem('elf_learnt', JSON.stringify(done)); } catch (e) {}
-      };
-      label.append(box, 'പഠിച്ചു');
-      card.append(make('summary', q), make('p', a), make('small', source(q)), label);
-      group.append(card);
-    });
-    page.append(group);
-  });
-})();
-</script>
-  <!-- el-fiqh: kids/adult two designs + age-filtered mas'alas + study guide. Paste just before </body>. -->
-<style>
-  /* 15-ന് താഴെയുള്ളവർക്ക് (5–8, 9–14): പഴയ ആകാശം-പള്ളി കാർഡും പച്ച ബട്ടണും */
-  body:not(.elf-teen) #panel-home > div:first-child {
-    color: #0F172A;
-    padding: 24px 20px 80px;
-    border-radius: 24px;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 70'%3E%3Cpath fill='%2334D399' d='M0 70V55h60V30l6-12 6 12v25h50V40h30a50 34 0 0 1 100 0h30v15h46V30l6-12 6 12v25h60v15z'/%3E%3C/svg%3E") bottom / 100% auto no-repeat,
-      linear-gradient(#BAE6FD, #FEF9C3) !important;
-  }
-  body:not(.elf-teen) #panel-home > div:first-child h2 { color: #0F172A; }
-  body:not(.elf-teen) #panel-home > div:first-child p { color: #334155; }
-  body:not(.elf-teen) #kf-next { background: #047857; color: #fff; box-shadow: 0 6px 0 #064E3B; }
-  html.dark body:not(.elf-teen) #panel-home > div:first-child { background: #14262D !important; }
-  html.dark body:not(.elf-teen) #panel-home > div:first-child :is(h2, p) { color: #E5EEF0 !important; }
-
-  /* Children (below 15): bright, round, big */
-  body:not(.elf-teen) main { font-size: 17px; }
-  body:not(.elf-teen) main h2 { color: #5B21B6; }
-  body:not(.elf-teen) .kfm-topic > summary { border-radius: 999px; box-shadow: 0 5px 0 rgba(0,0,0,.18); }
-
-  /* Adults (15+): calm, compact, book-like */
-  body.elf-teen { background: #F5F7F6; }
-  body.elf-teen main { max-width: 760px; }
-  body.elf-teen main .rounded-3xl { border-radius: 12px; box-shadow: none !important; border: 1px solid #D5DEDB !important; }
-  body.elf-teen :is(.anim-float, .animate-bounce) { animation: none; }
-  body.elf-teen .kfm-topic > summary { background: #0F4C49 !important; border-radius: 10px; }
-
-  /* Study guide & age filtering */
-  .kfm-topic { margin-top: 14px; }
-  .kfm-topic > summary { cursor: pointer; padding: 14px 20px; background: var(--c); color: #fff; font-weight: 800; }
-  .kfm-q { background: #fff; color: #0F172A; border: 1px solid #E2E8F0; border-left: 6px solid var(--c); border-radius: 14px; padding: 14px; margin-top: 10px; }
-  .kfm-q summary { cursor: pointer; font-weight: 800; }
-  .kfm-q p { margin: 8px 0; line-height: 1.8; }
-  .kfm-q label { font-size: 14px; font-weight: 700; display: flex; gap: 8px; align-items: center; min-height: 40px; }
-  .kfm-a { display: none; }
-  body.elf-teen .kfm-a { display: block; }
-  body.elf-little .kfm-mid { display: none; }
-  html.dark body.elf-teen { background: #0B171C; }
-  html.dark .kfm-q { background: #14262D; color: #E5EEF0; border-color: #2B444D; }
-  html.dark main h2 { color: #E5EEF0 !important; }
-</style>
-
-<script>
-(function () {
-  /* പ്രായം അനുസരിച്ച് നിലവിലുള്ള മസ്അല കാർഡുകൾ വേർതിരിക്കുക */
-  const prevApply = window.applyProfileUI;
-  window.applyProfileUI = function () {
-    prevApply();
-    document.body.classList.toggle('elf-little', profile.ageLevel === 'little');
-  };
-
-  document.querySelectorAll('#panel-masala > details.elf-card').forEach(d => {
-    const t = d.querySelector('summary')?.textContent || '';
-    if (t.includes('ഭാര്യാഭർത്താക്കന്മാർ') || t.includes('കുളി നിർബന്ധമാകുന്നത്')) {
-      d.classList.add('kfm-a');
-    } else {
-      d.classList.add('kfm-mid');
-    }
-  });
-
-  // [question, answer, 1 = shown to 15+ only]
-  const topics = [
-    ['💧 ശുദ്ധിയും വുളൂഉം', '#0369A1', [
-      ['കഴുകിയിട്ടും നജസിന്റെ നിറമോ മണമോ പോകുന്നില്ലെങ്കിൽ?', 'രുചി നീങ്ങണം. നീക്കാൻ പ്രയാസമായി നിറമോ മണമോ ഒന്നു മാത്രം ശേഷിച്ചാൽ വിരോധമില്ല. രണ്ടും ഒരുമിച്ച് ശേഷിച്ചാൽ ശുദ്ധിയാവില്ല.'],
-      ['ഉറങ്ങി എണീറ്റാൽ വെള്ളപ്പാത്രത്തിൽ കൈ ഇടാമോ?', 'കൈ ശുദ്ധമാണെന്ന് ഉറപ്പില്ലെങ്കിൽ ആദ്യം മൂന്ന് തവണ കഴുകുക. കഴുകാതെ ഇടുന്നത് കറാഹത്താണ്.'],
-      ['വുളൂഇൽ ഓരോ അവയവവും എത്ര തവണ കഴുകണം?', 'ഒരു തവണ നിർബന്ധം. മൂന്ന് തവണ സുന്നത്ത്.'],
-      ['മിസ്‌വാക്ക് ചെയ്യൽ എന്താണ്?', 'സുന്നത്താണ്. വുളൂഇന്റെയും നിസ്കാരത്തിന്റെയും സമയത്ത് പ്രത്യേകം സുന്നത്തുണ്ട്.'],
-      ['വുളൂഅ് ഇല്ലാതെ മുസ്ഹഫ് തൊടാമോ?', 'പാടില്ല. എന്നാൽ വകതിരിവുള്ള കുട്ടിക്ക് പഠനാവശ്യത്തിന് ഇളവുണ്ട്.'],
-      ['രണ്ട് ഖുല്ലത്തിൽ കുറഞ്ഞ വെള്ളത്തിൽ നജസ് വീണാൽ?', 'പകർച്ച ഇല്ലെങ്കിലും വെള്ളം നജസാകും. വിട്ടുവീഴ്ചയുള്ള ചില നജസുകൾ ഇതിൽ നിന്ന് ഒഴിവാണ്.', 1],
-      ['മുസ്തഅ്മലായ വെള്ളം എന്താണ്?', 'ഫർളായ ശുദ്ധീകരണത്തിന് ഉപയോഗിച്ച, രണ്ട് ഖുല്ലത്തിൽ കുറഞ്ഞ വെള്ളം. അത് ശുദ്ധമാണ്, പക്ഷേ വീണ്ടും ശുദ്ധീകരണത്തിന് പറ്റില്ല.', 1]
-    ]],
-    ['🤲 നിസ്കാരം', '#047857', [
-      ['നിസ്കാരത്തിൽ മറയ്ക്കേണ്ട ഭാഗം (ഔറത്ത്) ഏത്?', 'ആണിന് പൊക്കിളിനും മുട്ടിനും ഇടയിലുള്ളത്. പെണ്ണിന് മുഖവും മുൻകൈയും ഒഴികെ ശരീരം മുഴുവൻ.'],
-      ['ഫാതിഹയിൽ ബിസ്മി ഓതണോ?', 'ഓതണം. ബിസ്മി ഫാതിഹയിലെ ഒരു ആയത്താണ്.'],
-      ['ഇമാമിന്റെ പിന്നിൽ ഫാതിഹ ഓതണോ?', 'ഓതണം. റുകൂഇൽ എത്തിച്ചേരുന്ന മസ്ബൂഖിനെപ്പോലുള്ളവർക്ക് ഇളവുണ്ട്.'],
-      ['നിൽക്കാൻ കഴിയാത്തവൻ എങ്ങനെ നിസ്കരിക്കും?', 'ഇരുന്ന് നിസ്കരിക്കുക. അതിനും കഴിയില്ലെങ്കിൽ ചെരിഞ്ഞു കിടന്ന്.'],
-      ['ഒരു സുജൂദ് മറന്നത് പിന്നീട് ഓർമ്മ വന്നാൽ?', 'അടുത്ത റക്അത്തിലെ അതേ സ്ഥാനത്ത് എത്തിയിട്ടില്ലെങ്കിൽ മടങ്ങി ചെയ്യണം. എത്തിയെങ്കിൽ അത് മറന്നതിന് പകരമാകും, ഒരു റക്അത്ത് കൂടി നിസ്കരിക്കണം.', 1],
-      ['കാരണമില്ലാത്ത സുന്നത്ത് നിസ്കാരം പാടില്ലാത്ത സമയങ്ങൾ?', 'സുബ്ഹ് നിസ്കരിച്ച ശേഷം, സൂര്യൻ ഉദിച്ചുയരുന്നതു വരെ, നട്ടുച്ച (വെള്ളിയാഴ്ച ഒഴികെ), അസ്വർ നിസ്കരിച്ച ശേഷം അസ്തമയം വരെ. മക്കയിലെ ഹറമിൽ ഈ വിലക്കില്ല.', 1],
-      ['ജുമുഅ ആർക്കാണ് നിർബന്ധം?', 'പ്രായപൂർത്തിയും ബുദ്ധിയുമുള്ള, സ്ഥിരതാമസക്കാരനായ, തടസ്സമില്ലാത്ത പുരുഷന്.', 1]
-    ]],
-    ['🌙 നോമ്പും സകാത്തും', '#6D28D9', [
-      ['നോമ്പുള്ളപ്പോൾ ഉമിനീർ ഇറക്കിയാൽ?', 'മറ്റൊന്നും കലരാത്ത ശുദ്ധമായ സ്വന്തം ഉമിനീർ വായിൽ നിന്ന് ഇറക്കിയാൽ നോമ്പ് മുറിയില്ല.'],
-      ['നോമ്പുകാരന് ഉച്ചയ്ക്ക് ശേഷം മിസ്‌വാക്ക് ചെയ്യാമോ?', 'ചെയ്താൽ നോമ്പ് മുറിയില്ല, പക്ഷേ കറാഹത്താണ്.', 1],
-      ['ഫിത്വർ സകാത്ത് ആർക്കാണ് നിർബന്ധം?', 'പെരുന്നാൾ രാവിലും പകലിലും തനിക്കും ചെലവ് കൊടുക്കേണ്ടവർക്കും വേണ്ടത് കഴിച്ച് മിച്ചമുള്ളവന്.', 1]
-    ]],
-    ['😊 നല്ല മര്യാദകൾ', '#BE185D', [
-      ['ഭക്ഷണം എങ്ങനെ തുടങ്ങണം?', 'ബിസ്മി ചൊല്ലി വലതുകൈ കൊണ്ട് കഴിക്കുക.'],
-      ['തുമ്മിയാൽ എന്ത് പറയണം?', 'തുമ്മിയവൻ "അൽഹംദുലില്ലാഹ്" എന്നും കേട്ടവൻ "യർഹമുകല്ലാഹ്" എന്നും പറയുക.']
-    ]]
-  ];
-
-  const pages = { 'നിറമോ മണമോ': '90', 'മുസ്ഹഫ്': '77', 'നജസ് വീണാൽ': '59', 'മുസ്തഅ്മലായ': '56',
-    'ബിസ്മി ഓതണോ': '110', 'ഇമാമിന്റെ പിന്നിൽ': '110', 'പാടില്ലാത്ത സമയങ്ങൾ': '101 (ഭാഗികം)',
-    'ജുമുഅ ആർക്കാണ്': '200', 'ഫിത്വർ സകാത്ത്': '242 (ഭാഗികം)' };
-  const source = q => {
-    const key = Object.keys(pages).find(k => q.includes(k));
-    return key ? 'ഫത്ഹുൽ മുഈൻ പരിഭാഷ, പേജ് ' + pages[key] : 'പുസ്തകവുമായി ഒത്തുനോക്കിയിട്ടില്ല';
-  };
-
-  let done = [];
-  try { done = JSON.parse(localStorage.getItem('elf_learnt')) || []; } catch (e) {}
-
-  let page = document.getElementById('panel-masala');
-  if (!page) {
-    page = document.createElement('section');
-    page.id = 'panel-masala';
-    page.className = 'tab-panel';
-    document.querySelector('main').append(page);
-  }
-  const make = (tag, text, cls) => Object.assign(document.createElement(tag), { textContent: text || '', className: cls || '' });
-  page.append(make('h2', 'വിഷയം തിരിച്ചുള്ള പഠനം', 'text-xl font-extrabold pt-4'));
-
-  topics.forEach(([title, colour, items]) => {
-    const group = make('details', '', 'kfm-topic');
-    group.style.setProperty('--c', colour);
-    group.append(make('summary', title));
-    items.forEach(([q, a, adult]) => {
-      const card = make('details', '', 'kfm-q' + (adult ? ' kfm-a' : ''));
-      const label = make('label');
-      const box = make('input');
-      box.type = 'checkbox';
-      box.checked = done.includes(q);
-      box.onchange = () => {
-        done = box.checked ? [...done, q] : done.filter(x => x !== q);
-        try { localStorage.setItem('elf_learnt', JSON.stringify(done)); } catch (e) {}
-      };
-      label.append(box, 'പഠിച്ചു');
-      card.append(make('summary', q), make('p', a), make('small', source(q)), label);
-      group.append(card);
-    });
-    page.append(group);
-  });
-})();
-</script>
-  <!-- el-fiqh: najis note (p.90) + name fix. Paste just before </body>, BELOW everything else. -->
-<script>
-(function () {
-  const note = 'കഴുകാൻ പ്രയാസമായി നിറമോ മണമോ ഒന്നു മാത്രം ശേഷിച്ചാൽ വിരോധമില്ല. രുചി നീങ്ങണം; നിറവും മണവും ഒരുമിച്ച് ശേഷിക്കരുത് (പേജ് 90).';
-
-  // Purity lesson card
-  const card = [...document.querySelectorAll('#panel-purity p')].find(p => p.textContent.includes('നിറം, മണം, രുചി എന്നിവ പോകുന്നത്'));
-  if (card) card.append(' ' + note);
-
-  // Quiz explanation
-  const q = baseQuizQs.find(x => x.q.startsWith('സാധാരണ നജസ്'));
-  if (q) q.exp += ' ' + note;
-
-  // Old name still written by the quiz result
-  const next = window.nextQuizQ;
-  window.nextQuizQ = function () {
-    next();
-    const sub = document.getElementById('quiz-res-sub');
-    sub.textContent = sub.textContent.replace('കുഞ്ഞു ഫിഖ്ഹ്', 'el-fiqh.EC');
-  };
-})();
-</script>
+  <!-- Separate Application Script -->
+  <script src="script.js"></script>
 </body>
 </html>
