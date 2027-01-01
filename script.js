@@ -292,9 +292,38 @@ const audioCatalog = {
 let ustadAudioUrls = {};
 let ustadAudioVerified = {};
 const localAudioBlobs = {};
+const staticAudioAvailable = {};
+
+function getStaticAudioPath(key) {
+  return `audio/${key}.mp3`;
+}
+
+async function probeStaticAudios() {
+  if (typeof fetch !== 'function') return;
+  let changed = false;
+  await Promise.all(Object.keys(audioCatalog).map(async (key) => {
+    try {
+      const res = await fetch(getStaticAudioPath(key), { method: 'HEAD' });
+      const exists = Boolean(res && res.ok);
+      if (Boolean(staticAudioAvailable[key]) !== exists) {
+        staticAudioAvailable[key] = exists;
+        changed = true;
+      }
+    } catch (e) {
+      // Ignore network/file:// probe errors; playDua still attempts playback on demand.
+    }
+  }));
+  if (changed) {
+    hydrateAudioWidgets();
+    const mgrModal = document.getElementById('modal-manager');
+    if (mgrModal && !mgrModal.classList.contains('hidden') && mgrKind === 'audio') {
+      renderManagerList();
+    }
+  }
+}
 
 function buildAudioWidgetHTML(key) {
-  const hasRec = Boolean(localAudioBlobs[key] || ustadAudioUrls[key]);
+  const hasRec = Boolean(localAudioBlobs[key] || ustadAudioUrls[key] || staticAudioAvailable[key]);
   const verified = Boolean(ustadAudioVerified[key]);
   const statusBadge = verified
     ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">✅ ഉസ്താദ് പരിശോധിച്ചത്</span>'
@@ -323,7 +352,7 @@ function speakArabicFallback() {
 function playDua(key, mode) {
   if (profile.muted) return showToast('ശബ്ദം ഓൺ ചെയ്യൂ 🔊');
   stopAllAudio();
-  const recUrl = localAudioBlobs[key] || ustadAudioUrls[key];
+  const recUrl = localAudioBlobs[key] || ustadAudioUrls[key] || getStaticAudioPath(key);
   const rate = mode === 'normal' ? 1.0 : 0.72;
 
   const onDone = () => {
@@ -340,10 +369,18 @@ function playDua(key, mode) {
   };
 
   if (recUrl) {
+    let failed = false;
+    const handleFail = () => {
+      if (!failed) {
+        failed = true;
+        speakArabicFallback();
+      }
+    };
     activeAudioEl = new Audio(recUrl);
     activeAudioEl.playbackRate = rate;
     activeAudioEl.onended = onDone;
-    activeAudioEl.play().catch(() => speakArabicFallback());
+    activeAudioEl.onerror = handleFail;
+    activeAudioEl.play().catch(handleFail);
   } else {
     speakArabicFallback();
   }
@@ -1089,7 +1126,7 @@ function renderMedia(kind) {
       <p class="font-arabic text-xl sm:text-2xl font-bold text-slate-900 text-right">${item.arabic}</p>
       <p class="text-xs sm:text-sm text-emerald-700 font-bold">${item.pron}</p>
       <p class="text-xs text-slate-600"><strong>അർത്ഥം:</strong> ${item.meaning}</p>
-      ${item.audioKey ? buildAudioWidgetHTML(item.audioKey) : ''}
+      ${item.audioKey ? `<div class="audio-widget-slot" data-audio-key="${item.audioKey}">${buildAudioWidgetHTML(item.audioKey)}</div>` : ''}
     </div>` : '';
 
   const infoBox = document.getElementById(`${kind}-info`);
@@ -1224,7 +1261,10 @@ function renderManagerList() {
     box.innerHTML = Object.entries(audioCatalog).map(([key, info]) => `
       <div class="p-4 rounded-2xl border border-slate-200 bg-white space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="font-extrabold text-sm text-slate-900">${info.label}</span>
+          <div>
+            <span class="font-extrabold text-sm text-slate-900">${info.label}</span>
+            <p class="text-[11px] text-slate-500 font-mono">${getStaticAudioPath(key)}${staticAudioAvailable[key] ? ' <span class="ml-1 font-sans font-bold text-emerald-700">✅ ഫോൾഡറിൽ ഉണ്ട്</span>' : ''}</p>
+          </div>
           <label class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-800 cursor-pointer">
             <input type="checkbox" ${ustadAudioVerified[key] ? 'checked' : ''} onchange="toggleAudioVerified('${key}', this.checked)" class="rounded" />
             ഉസ്താദ് പരിശോധിച്ചത് (Ustad Verified)
@@ -2258,6 +2298,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   applyProfileUI();
   prepareQuiz();
   initFirebaseModules();
+  probeStaticAudios();
   if (!profile.onboarded) openProfileModal();
 });
 // ============================================================================
