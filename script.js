@@ -2658,7 +2658,7 @@ async function initFirebaseModules() {
     AuthMod.getRedirectResult(childAuth).catch(e => {
       if (e && e.code) {
         showChildAuthMsg(e.code === 'auth/unauthorized-domain'
-          ? 'Firebase Console → Authentication → Settings → Authorized domains-ൽ ഈ സൈറ്റിന്റെ ഡൊമെയ്ൻ ചേർക്കൂ.'
+          ? `Firebase Console → Authentication → Settings → Authorised domains-ൽ ${location.hostname} ചേർക്കൂ.`
           : 'Google ലോഗിൻ പൂർത്തിയാക്കാൻ പറ്റിയില്ല. വീണ്ടും ശ്രമിക്കൂ.', 'err');
       }
     });
@@ -2700,7 +2700,7 @@ async function initFirebaseModules() {
         } else if (e.code === 'auth/operation-not-allowed') {
           showChildAuthMsg('Firebase Console → Authentication → Sign-in method-ൽ Google ഓൺ ആക്കിയിട്ടില്ല.', 'err');
         } else if (e.code === 'auth/unauthorized-domain') {
-          showChildAuthMsg('Firebase Console → Authentication → Settings → Authorized domains-ൽ sidrahislamicstatus-arch.github.io ചേർക്കൂ.', 'err');
+          showChildAuthMsg(`Firebase Console → Authentication → Settings → Authorised domains-ൽ ${location.hostname} ചേർക്കൂ.`, 'err');
         } else {
           showChildAuthMsg('Google ലോഗിൻ ആയില്ല. വീണ്ടും ശ്രമിക്കൂ.', 'err');
         }
