@@ -3146,3 +3146,86 @@ window.addEventListener('DOMContentLoaded', async () => {
     }
   });
 })();
+
+// ============================================================================
+// 16. PWA / INSTALLABLE WEB APP ("Download App" button + Service Worker)
+// ============================================================================
+(function () {
+  let deferredInstallPrompt = null;
+
+  function isStandaloneApp() {
+    try {
+      return Boolean(
+        (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+        window.navigator.standalone === true
+      );
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function updateInstallButtonUI() {
+    const btn = document.getElementById('install-app-btn');
+    if (!btn) return;
+    btn.classList.toggle('hidden', isStandaloneApp());
+  }
+
+  function highlightInstallGuide() {
+    const ua = navigator.userAgent || '';
+    const isIOS = /iPad|iPhone|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const isAndroid = /Android/i.test(ua);
+    const map = [
+      ['install-guide-ios', isIOS],
+      ['install-guide-android', isAndroid],
+      ['install-guide-desktop', !isIOS && !isAndroid]
+    ];
+    map.forEach(([id, active]) => {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('ring-2', active);
+      if (el) el.classList.toggle('ring-emerald-500', active);
+    });
+  }
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    updateInstallButtonUI();
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    updateInstallButtonUI();
+    if (typeof closeModal === 'function') closeModal('modal-install-app');
+    if (typeof showToast === 'function') showToast('el-fiqh.EC ആപ്പ് ഇൻസ്റ്റാൾ ചെയ്തു! 🎉');
+  });
+
+  window.handleInstallAppClick = async function () {
+    if (isStandaloneApp()) {
+      return showToast('el-fiqh.EC ആപ്പ് ഇതിനകം ഇൻസ്റ്റാൾ ചെയ്തിട്ടുണ്ട്! ✅');
+    }
+    if (deferredInstallPrompt) {
+      try {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        if (choice && choice.outcome === 'accepted') {
+          showToast('el-fiqh.EC ആപ്പ് ഇൻസ്റ്റാൾ ചെയ്യുന്നു... 📲');
+        }
+        updateInstallButtonUI();
+        return;
+      } catch (e) {
+        deferredInstallPrompt = null;
+      }
+    }
+    highlightInstallGuide();
+    openModal('modal-install-app');
+  };
+
+  window.addEventListener('DOMContentLoaded', () => {
+    updateInstallButtonUI();
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+  });
+})();
+

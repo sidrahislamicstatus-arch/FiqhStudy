@@ -33,6 +33,16 @@
 
   <!-- Separate Stylesheet -->
   <link rel="stylesheet" href="style.css" />
+
+  <!-- PWA / Installable Web App -->
+  <meta name="theme-color" content="#059669" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="el-fiqh.EC" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
 </head>
 <body data-tab="home" class="min-h-screen flex flex-col antialiased selection:bg-emerald-100 selection:text-emerald-950">
 
@@ -80,6 +90,11 @@
           <button id="theme-btn" onclick="toggleTheme()"
             class="px-3 py-2 rounded-xl bg-white border border-slate-200 font-bold text-xs transition">
             🌙 ഡാർക്ക്
+          </button>
+
+          <button id="install-app-btn" onclick="handleInstallAppClick()"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-sm transition">
+            📲 Download App
           </button>
 
           <button onclick="toggleGlobalMute()" id="mute-btn" aria-label="Sound Toggle"
@@ -854,6 +869,41 @@
           എനിക്ക് അക്കൗണ്ട് ഉണ്ട് / വേണം
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- 1B. Install Web App (PWA) Guide Modal -->
+  <div id="modal-install-app" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4 fade-up">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-3">
+          <img src="icons/icon-192.png" alt="el-fiqh.EC" class="w-11 h-11 rounded-2xl shadow-sm" />
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-900">📲 el-fiqh.EC ആപ്പ്</h3>
+            <p class="text-[11px] text-slate-500 font-semibold">ഫോണിലോ കമ്പ്യൂട്ടറിലോ ആപ്പ് പോലെ ഉപയോഗിക്കാം</p>
+          </div>
+        </div>
+        <button onclick="closeModal('modal-install-app')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+      </div>
+      <div id="install-guide-android" class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-slate-800 space-y-1.5 leading-relaxed">
+        <p class="font-extrabold text-emerald-900">🤖 Android (Chrome / Edge)</p>
+        <p>1. ബ്രൗസറിന്റെ മുകളിൽ വലതുവശത്തെ <strong>⋮ (മെനു)</strong> അമർത്തുക.</p>
+        <p>2. <strong>"Install app"</strong> അല്ലെങ്കിൽ <strong>"Add to Home screen"</strong> തിരഞ്ഞെടുക്കുക.</p>
+        <p>3. <strong>Install</strong> അമർത്തിയാൽ ഹോം സ്ക്രീനിൽ ആപ്പ് ഐക്കൺ വരും!</p>
+      </div>
+      <div id="install-guide-ios" class="p-3.5 rounded-2xl bg-sky-50 border border-sky-200 text-xs text-slate-800 space-y-1.5 leading-relaxed">
+        <p class="font-extrabold text-sky-900">🍎 iPhone / iPad (Safari)</p>
+        <p>1. Safari-യിൽ താഴെയുള്ള <strong>Share (⬆️)</strong> ബട്ടൺ അമർത്തുക.</p>
+        <p>2. താഴേക്ക് സ്ക്രോൾ ചെയ്ത് <strong>"Add to Home Screen"</strong> തിരഞ്ഞെടുക്കുക.</p>
+        <p>3. മുകളിൽ വലതുവശത്തെ <strong>Add</strong> അമർത്തുക.</p>
+      </div>
+      <div id="install-guide-desktop" class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-800 space-y-1.5 leading-relaxed">
+        <p class="font-extrabold text-slate-900">💻 Computer (Chrome / Edge)</p>
+        <p>അഡ്രസ് ബാറിന്റെ വലതുവശത്ത് കാണുന്ന <strong>Install (⊕)</strong> ഐക്കൺ ക്ലിക്ക് ചെയ്ത് <strong>Install</strong> അമർത്തുക.</p>
+      </div>
+      <button type="button" onclick="closeModal('modal-install-app')" class="w-full py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs transition">
+        മനസ്സിലായി ✅
+      </button>
     </div>
   </div>
 
