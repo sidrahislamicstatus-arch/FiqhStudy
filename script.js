@@ -51,6 +51,7 @@ let profile = {
   teen: false,          // true = 15+ (Level 3)
   stars: 0,
   completedLessons: [],
+  readStories: [],
   badges: [],
   deedDoneDate: '',
   deedIndex: new Date().getDate() % 6,
@@ -822,31 +823,38 @@ function fallbackCopy(text, msg) {
 const storiesData = [
   {
     tier: 1, title: '1. മിന്നു പൂച്ചയും ശുദ്ധവെള്ളവും', emoji: '🐱💧', bg: 'from-sky-50 to-white',
-    text: 'ഒരു ദിവസം അഹ്മദ് വുളൂഅ് ചെയ്യാൻ പാത്രത്തിൽ വെള്ളം വെച്ചു. അപ്പോഴാണ് മിന്നു പൂച്ച വന്ന് ആ വെള്ളം അൽപം കുടിച്ചത്! അഹ്മദ് ഉപ്പയോട് ചോദിച്ചു: "ഉപ്പാ, ഇനി ഈ വെള്ളം കൊണ്ട് വുളൂഅ് ചെയ്യാൻ പറ്റുമോ?" ഉപ്പ ചിരിച്ചുകൊണ്ട് പറഞ്ഞു: "അതെ മോനേ! പൂച്ചയുടെ വായിൽ നജസില്ലെങ്കിൽ പൂച്ച കുടിച്ച ബാക്കി വെള്ളം ശുദ്ധമാണ് എന്ന് നബി (സ) പഠിപ്പിച്ചിട്ടുണ്ട്."'
+    text: 'ഒരു ദിവസം അഹ്മദ് വുളൂഅ് ചെയ്യാൻ പാത്രത്തിൽ വെള്ളം വെച്ചു. അപ്പോഴാണ് മിന്നു പൂച്ച വന്ന് ആ വെള്ളം അൽപം കുടിച്ചത്! അഹ്മദ് ഉപ്പയോട് ചോദിച്ചു: "ഉപ്പാ, ഇനി ഈ വെള്ളം കൊണ്ട് വുളൂഅ് ചെയ്യാൻ പറ്റുമോ?" ഉപ്പ ചിരിച്ചുകൊണ്ട് പറഞ്ഞു: "അതെ മോനേ! പൂച്ചയുടെ വായിൽ നജസില്ലെങ്കിൽ പൂച്ച കുടിച്ച ബാക്കി വെള്ളം ശുദ്ധമാണ് എന്ന് നബി (സ) പഠിപ്പിച്ചിട്ടുണ്ട്."',
+    masala: 'പൂച്ചയുടെ വായിൽ നജസില്ലെങ്കിൽ പൂച്ച കുടിച്ച ബാക്കി വെള്ളം ശുദ്ധമാണ്; അതുകൊണ്ട് വുളൂഅ് എടുക്കാവുന്നതാണ്. (ശാഫിഈ ഫിഖ്ഹ്)'
   },
   {
     tier: 1, title: '2. ശാന്തമായ നിസ്കാരം', emoji: '🤲🕊️', bg: 'from-emerald-50 to-white',
-    text: 'ആയിഷ വേഗത്തിൽ നിസ്കരിക്കുന്നത് കണ്ടപ്പോൾ ഉമ്മ അടുത്ത് വിളിച്ചിരുത്തി പറഞ്ഞു: "മോളേ, റുകൂഇലും സുജൂദിലും ഒരു ചെറിയ നിമിഷമെങ്കിലും ശാന്തമായി അടങ്ങി നിൽക്കണം. അതിനാണ് തുമഅ്‌നീനത്ത് എന്ന് പറയുന്നത്." അന്നു മുതൽ ആയിഷ വളരെ ശാന്തമായി അല്ലാഹുവിനെ ഓർത്ത് നിസ്കരിക്കാൻ തുടങ്ങി.'
+    text: 'ആയിഷ വേഗത്തിൽ നിസ്കരിക്കുന്നത് കണ്ടപ്പോൾ ഉമ്മ അടുത്ത് വിളിച്ചിരുത്തി പറഞ്ഞു: "മോളേ, റുകൂഇലും സുജൂദിലും ഒരു ചെറിയ നിമിഷമെങ്കിലും ശാന്തമായി അടങ്ങി നിൽക്കണം. അതിനാണ് തുമഅ്‌നീനത്ത് എന്ന് പറയുന്നത്." അന്നു മുതൽ ആയിഷ വളരെ ശാന്തമായി അല്ലാഹുവിനെ ഓർത്ത് നിസ്കരിക്കാൻ തുടങ്ങി.',
+    masala: 'റുകൂഅ്, ഇഅ്തിദാൽ, സുജൂദ്, ജൽസ എന്നിവയിൽ ഒരു ചെറിയ നിമിഷമെങ്കിലും ശാന്തമായി അടങ്ങി നിൽക്കൽ (തുമഅ്‌നീനത്ത്) നിസ്കാരത്തിന്റെ ഫർളാണ്.'
   },
   {
     tier: 1, title: '3. വുളൂഇന്റെ പ്രകാശം', emoji: '✨🧼', bg: 'from-amber-50 to-white',
-    text: 'തണുപ്പുള്ള രാവിലെ അഹ്മദ് നന്നായി വുളൂഅ് ചെയ്തു — മുഖവും കൈമുട്ടുകളും തലയും ഞെരിയാണികളും കൃത്യമായി കഴുകി. ഉസ്താദ് പറഞ്ഞു: "ഭംഗിയായി വുളൂഅ് ചെയ്യുന്നവരുടെ മുഖവും കൈകാലുകളും പരലോകത്ത് പ്രകാശം പോലെ തിളങ്ങും!"'
+    text: 'തണുപ്പുള്ള രാവിലെ അഹ്മദ് നന്നായി വുളൂഅ് ചെയ്തു — മുഖവും കൈമുട്ടുകളും തലയും ഞെരിയാണികളും കൃത്യമായി കഴുകി. ഉസ്താദ് പറഞ്ഞു: "ഭംഗിയായി വുളൂഅ് ചെയ്യുന്നവരുടെ മുഖവും കൈകാലുകളും പരലോകത്ത് പ്രകാശം പോലെ തിളങ്ങും!"',
+    masala: 'മുഖം, കൈകൾ മുട്ടുൾപ്പെടെ, തല തടവൽ, കാലുകൾ ഞെരിയാണി ഉൾപ്പെടെ എന്നിവ കൃത്യമായി കഴുകി വുളൂഅ് പൂർത്തിയാക്കുന്നത് നിർബന്ധവും, അൽപം കടത്തിക്കഴുകുന്നത് സുന്നത്തുമാണ്.'
   },
   {
     tier: 1, title: '4. സലാമിന്റെ സ്നേഹം', emoji: '🤝❤️', bg: 'from-orange-50 to-white',
-    text: 'മദ്‌റസയിലേക്ക് പോകുമ്പോൾ ആയിഷ കാണുന്ന എല്ലാ കൂട്ടുകാരോടും ചിരിച്ചുകൊണ്ട് "അസ്സലാമു അലൈകും" പറഞ്ഞു. എല്ലാവരും സന്തോഷത്തോടെ "വഅലൈകുമുസ്സലാം" എന്ന് മടക്കി. സലാം പറയൽ സുന്നത്തും മടക്കൽ ഫർളുമാണ് — അത് നമ്മുടെ ഇടയിൽ സ്നേഹം വളർത്തും!'
+    text: 'മദ്‌റസയിലേക്ക് പോകുമ്പോൾ ആയിഷ കാണുന്ന എല്ലാ കൂട്ടുകാരോടും ചിരിച്ചുകൊണ്ട് "അസ്സലാമു അലൈകും" പറഞ്ഞു. എല്ലാവരും സന്തോഷത്തോടെ "വഅലൈകുമുസ്സലാം" എന്ന് മടക്കി. സലാം പറയൽ സുന്നത്തും മടക്കൽ ഫർളുമാണ് — അത് നമ്മുടെ ഇടയിൽ സ്നേഹം വളർത്തും!',
+    masala: 'സലാം പറയൽ സുന്നത്തും, കേട്ടവർക്ക് അത് മടക്കൽ നിർബന്ധവുമാണ് (ഫർള്). ഒരാളോട് പറഞ്ഞാൽ ഫർള് ഐനും, ഒരു സംഘത്തോട് പറഞ്ഞാൽ ഫർള് കിഫായയുമാണ്.'
   },
   {
     tier: 2, title: '5. ഉറങ്ങിപ്പോയ ളുഹ്ർ', emoji: '⏰', bg: 'from-amber-50 to-white',
-    text: 'പരീക്ഷയ്ക്ക് രാത്രി മുഴുവൻ പഠിച്ച ഫാരിസ് ഉച്ചയ്ക്ക് ഉറങ്ങിപ്പോയി. ഉണർന്നപ്പോൾ അസ്വർ ആയിരുന്നു. ഉസ്താദ് പറഞ്ഞു: "ഉറക്കം കൊണ്ടോ മറവി കൊണ്ടോ നഷ്ടപ്പെട്ട നിസ്കാരം ഓർമ്മ വന്ന ഉടനെ ഖളാഅ് വീട്ടുക."'
+    text: 'പരീക്ഷയ്ക്ക് രാത്രി മുഴുവൻ പഠിച്ച ഫാരിസ് ഉച്ചയ്ക്ക് ഉറങ്ങിപ്പോയി. ഉണർന്നപ്പോൾ അസ്വർ ആയിരുന്നു. ഉസ്താദ് പറഞ്ഞു: "ഉറക്കം കൊണ്ടോ മറവി കൊണ്ടോ നഷ്ടപ്പെട്ട നിസ്കാരം ഓർമ്മ വന്ന ഉടനെ ഖളാഅ് വീട്ടുക."',
+    masala: 'ഉറക്കം കൊണ്ടോ മറവി കൊണ്ടോ നിസ്കാരം നഷ്ടപ്പെട്ടാൽ ഓർമ്മ വന്ന ഉടൻ തന്നെ ഖളാഅ് വീട്ടൽ നിർബന്ധമാണ്.'
   },
   {
     tier: 2, title: '6. ബാംഗ്ലൂർ യാത്ര', emoji: '🚌', bg: 'from-sky-50 to-white',
-    text: 'ആദ്യമായി ദൂരയാത്ര പോകുന്ന ഹിബയോട് ഉപ്പ പറഞ്ഞു: "അനുവദനീയമായ ദീർഘയാത്രയിൽ നാട്ടിന്റെ അതിർത്തി കടന്നാൽ നാല് റക്അത്തുള്ള നിസ്കാരം രണ്ടാക്കി ചുരുക്കാം. തക്ബീറത്തുൽ ഇഹ്റാമിൽ ഖസ്‌റിന്റെ നിയ്യത്ത് വേണം."'
+    text: 'ആദ്യമായി ദൂരയാത്ര പോകുന്ന ഹിബയോട് ഉപ്പ പറഞ്ഞു: "അനുവദനീയമായ ദീർഘയാത്രയിൽ നാട്ടിന്റെ അതിർത്തി കടന്നാൽ നാല് റക്അത്തുള്ള നിസ്കാരം രണ്ടാക്കി ചുരുക്കാം. തക്ബീറത്തുൽ ഇഹ്റാമിൽ ഖസ്‌റിന്റെ നിയ്യത്ത് വേണം."',
+    masala: 'അനുവദനീയമായ ദീർഘയാത്രയിൽ നാട്ടിന്റെ അതിർത്തി കടന്നാൽ നാല് റക്അത്തുള്ള നിസ്കാരം രണ്ടാക്കി ചുരുക്കി നിസ്കരിക്കാം (ഖസ്‌ർ). തക്ബീറത്തുൽ ഇഹ്റാമിൽ ഖസ്‌റിന്റെ നിയ്യത്ത് വെക്കൽ നിർബന്ധമാണ്.'
   },
   {
     tier: 2, title: '7. മൂന്നോ നാലോ?', emoji: '🤔', bg: 'from-emerald-50 to-white',
-    text: 'ഇശാ നിസ്കാരത്തിനിടെ മൂന്നാണോ നാലാണോ എന്ന് സിനാന് സംശയമായി. അവൻ ഉറപ്പുള്ള മൂന്ന് കണക്കാക്കി ഒരു റക്അത്ത് കൂടി നിസ്കരിച്ചു, സലാമിന് മുമ്പ് സഹ്‌വിന്റെ സുജൂദും ചെയ്തു.'
+    text: 'ഇശാ നിസ്കാരത്തിനിടെ മൂന്നാണോ നാലാണോ എന്ന് സിനാന് സംശയമായി. അവൻ ഉറപ്പുള്ള മൂന്ന് കണക്കാക്കി ഒരു റക്അത്ത് കൂടി നിസ്കരിച്ചു, സലാമിന് മുമ്പ് സഹ്‌വിന്റെ സുജൂദും ചെയ്തു.',
+    masala: 'നിസ്കാരത്തിലെ റക്അത്തിന്റെ എണ്ണത്തിൽ സംശയമുണ്ടായാൽ ഉറപ്പുള്ള കുറഞ്ഞ എണ്ണം പരിഗണിച്ച് ബാക്കി പൂർത്തിയാക്കുകയും, സലാമിന് മുമ്പ് സുജൂദ് സഹ്വ് ചെയ്യുകയും വേണം.'
   },
   {
     tier: 2, title: '8. റയ്യാനും കുഞ്ഞു പാത്രത്തിലെ വെള്ളവും', emoji: '🪣💧', bg: 'from-sky-50 to-white',
@@ -875,27 +883,47 @@ const storiesData = [
   }
 ];
 
+function toggleStoryRead(idx) {
+  if (!Array.isArray(profile.readStories)) profile.readStories = [];
+  const pos = profile.readStories.indexOf(idx);
+  if (pos >= 0) {
+    profile.readStories.splice(pos, 1);
+  } else {
+    profile.readStories.push(idx);
+    playChime('success');
+    showToast('കഥ വായിച്ചതായി അടയാളപ്പെടുത്തി! ✅');
+  }
+  saveProfile();
+  renderStories();
+}
+
 function renderStories() {
   const tier = getUserTier();
   const visible = storiesData.filter(s => s.tier <= tier);
+  const readSet = new Set(Array.isArray(profile.readStories) ? profile.readStories : []);
+  const readVisibleCount = visible.filter(s => readSet.has(storiesData.indexOf(s))).length;
+  const countEl = document.getElementById('stories-read-count');
+  if (countEl) countEl.textContent = `${readVisibleCount} / ${visible.length} വായിച്ചു`;
+
   const grid = document.getElementById('stories-grid');
   grid.innerHTML = visible.map((s) => {
     const idx = storiesData.indexOf(s);
+    const isRead = readSet.has(idx);
     const masalaBox = s.masala ? `
       <div class="p-3.5 rounded-2xl bg-emerald-50/80 border border-emerald-200 text-xs sm:text-sm text-emerald-950 leading-relaxed">
         <strong class="text-emerald-800">📌 കഥയിലെ മസ്അല:</strong> ${s.masala}
       </div>` : '';
-    const readExpr = s.masala
-      ? `storiesData[${idx}].title + '. ' + storiesData[${idx}].text + '. കഥയിലെ മസ്അല: ' + storiesData[${idx}].masala`
-      : `storiesData[${idx}].title + '. ' + storiesData[${idx}].text`;
+    const btnCls = isRead
+      ? 'bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-600'
+      : 'bg-white hover:bg-emerald-50 text-slate-700 border-slate-300';
     return `
-      <div class="bg-gradient-to-br ${s.bg} rounded-3xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between gap-4">
+      <div class="bg-gradient-to-br ${s.bg} rounded-3xl p-6 border ${isRead ? 'border-emerald-400' : 'border-slate-200'} shadow-sm flex flex-col justify-between gap-4 transition">
         <div class="space-y-3">
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between gap-2">
             <span class="text-3xl">${s.emoji}</span>
-            <button onclick="readMalayalam(${readExpr})"
-              class="px-3 py-1.5 rounded-full bg-white hover:bg-sky-50 text-sky-800 border border-sky-200 font-bold text-xs shadow-sm transition">
-              🔊 വായിച്ചു തരൂ
+            <button type="button" onclick="toggleStoryRead(${idx})" aria-pressed="${isRead}"
+              class="px-3.5 py-1.5 rounded-full border font-bold text-xs shadow-sm transition ${btnCls}">
+              ${isRead ? '✅ വായിച്ചു' : '○ വായിച്ചു'}
             </button>
           </div>
           <h3 class="text-lg font-extrabold text-slate-900">${s.title}</h3>
@@ -2973,15 +3001,17 @@ async function initFirebaseModules() {
         if (cloud) {
           if (same) {
             cloud.completedLessons = [...new Set([...(cloud.completedLessons || []), ...profile.completedLessons])];
+            cloud.readStories = [...new Set([...(cloud.readStories || []), ...(profile.readStories || [])])];
             cloud.stars = Math.max(cloud.stars || 0, profile.stars);
             cloud.badges = [...new Map([...(cloud.badges || []), ...profile.badges].map(b => [b.name, b])).values()];
           }
           Object.assign(profile, cloud);
+          if (!Array.isArray(profile.readStories)) profile.readStories = [];
           if (cloud.ageLevel && cloud.onboarded && cloud.ageConfirmed === undefined) {
             profile.ageConfirmed = true;
           }
         } else if (profile.uid && !same) {
-          Object.assign(profile, { name: '', age: null, ageConfirmed: false, ageLevel: 'little', teen: false, stars: 0, completedLessons: [], badges: [], deedDoneDate: '' });
+          Object.assign(profile, { name: '', age: null, ageConfirmed: false, ageLevel: 'little', teen: false, stars: 0, completedLessons: [], readStories: [], badges: [], deedDoneDate: '' });
         }
         if (!cloud && !profile.name && user.displayName) {
           profile.name = user.displayName;
@@ -3213,6 +3243,7 @@ window.addEventListener('DOMContentLoaded', async () => {
         teen: Boolean(profile.teen),
         stars: Number(profile.stars) || 0,
         completedLessons: Array.isArray(profile.completedLessons) ? profile.completedLessons : [],
+        readStories: Array.isArray(profile.readStories) ? profile.readStories : [],
         badges: Array.isArray(profile.badges) ? profile.badges : [],
         deedDoneDate: profile.deedDoneDate || '',
         updatedAt: Date.now()
@@ -3278,6 +3309,7 @@ window.addEventListener('DOMContentLoaded', async () => {
         profile.teen = Boolean(d.teen);
         profile.stars = Math.max(Number(profile.stars) || 0, Number(d.stars) || 0);
         profile.completedLessons = [...new Set([...(profile.completedLessons || []), ...(d.completedLessons || [])])];
+        profile.readStories = [...new Set([...(profile.readStories || []), ...(d.readStories || [])])];
         profile.badges = [...new Map([...(profile.badges || []), ...(d.badges || [])].map(b => [b.name, b])).values()];
         if (d.deedDoneDate) profile.deedDoneDate = d.deedDoneDate;
 
