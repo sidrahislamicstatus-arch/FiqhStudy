@@ -20,10 +20,18 @@ const APP_ID = "kunju-fiqh-app";
 // ============================================================================
 // 1. DARK / LIGHT THEME
 // ============================================================================
+function isEn() {
+  try { return localStorage.getItem('elf_lang') === 'en'; } catch (e) { return false; }
+}
+
 function setTheme(dark) {
   document.documentElement.classList.toggle('dark', dark);
   const btn = document.getElementById('theme-btn');
-  if (btn) btn.textContent = dark ? '☀️ ലൈറ്റ്' : '🌙 ഡാർക്ക്';
+  if (btn) {
+    btn.textContent = isEn()
+      ? (dark ? '☀️ Light' : '🌙 Dark')
+      : (dark ? '☀️ ലൈറ്റ്' : '🌙 ഡാർക്ക്');
+  }
 }
 
 function initTheme() {
@@ -282,8 +290,9 @@ function formatHeroNameHtml(rawName) {
 }
 
 function applyProfileUI() {
+  const en = isEn();
   const tier = getUserTier();
-  const displayName = profile.name || 'കൂട്ടുകാരൻ';
+  const displayName = profile.name || (en ? 'Friend' : 'കൂട്ടുകാരൻ');
   const tierLabels = {
     1: '🐣 തലം 1: 9 വയസ്സിന് താഴെ',
     2: '📚 തലം 2: 9–15 വയസ്സ്',
@@ -305,20 +314,30 @@ function applyProfileUI() {
   const homeLevelBadge = document.getElementById('home-level-badge');
   if (homeLevelBadge) homeLevelBadge.textContent = tierLabels[tier] + ageSuffix;
   const certName = document.getElementById('cert-name-display');
-  if (certName) certName.textContent = profile.name || 'പ്രിയ കൂട്ടുകാരൻ';
+  if (certName) certName.textContent = profile.name || (en ? 'Dear Friend' : 'പ്രിയ കൂട്ടുകാരൻ');
   const certMascot = document.getElementById('cert-mascot-svg');
   if (certMascot) certMascot.innerHTML = getMascotSVG(profile.mascot);
 
   const greetPill = document.getElementById('home-greeting-text');
-  if (greetPill) greetPill.textContent = 'അസ്സലാമു അലൈകും';
+  if (greetPill) greetPill.textContent = en ? 'Assalamu Alaikum' : 'അസ്സലാമു അലൈകും';
   const heroNameEl = document.getElementById('home-hero-name');
   if (heroNameEl) heroNameEl.innerHTML = formatHeroNameHtml(displayName);
   const greetSub = document.getElementById('home-greeting-sub');
-  if (greetSub) greetSub.innerHTML = 'ശാഫിഈ ഫിഖ്ഹ് പഠിക്കാം,<br />സംശയങ്ങൾ ചോദിക്കാം';
+  if (greetSub) {
+    greetSub.innerHTML = en
+      ? "Learn Shafi'i Fiqh,<br />Ask Your Questions"
+      : 'ശാഫിഈ ഫിഖ്ഹ് പഠിക്കാം,<br />സംശയങ്ങൾ ചോദിക്കാം';
+  }
 
-  document.getElementById('mute-btn').textContent = profile.muted ? '🔇 നിശബ്ദം' : '🔊 ശബ്ദം';
+  document.getElementById('mute-btn').textContent = profile.muted
+    ? (en ? '🔇 Muted' : '🔇 നിശബ്ദം')
+    : (en ? '🔊 Sound' : '🔊 ശബ്ദം');
   const gMute = document.getElementById('games-mute-btn');
-  if (gMute) gMute.textContent = profile.muted ? '🔇 നിശബ്ദം' : '🔊 ശബ്ദം';
+  if (gMute) {
+    gMute.textContent = profile.muted
+      ? (en ? '🔇 Muted' : '🔇 നിശബ്ദം')
+      : (en ? '🔊 Sound' : '🔊 ശബ്ദം');
+  }
   if (typeof renderGameDifficultyPills === 'function') renderGameDifficultyPills();
   document.querySelectorAll('.big-only').forEach(el => el.classList.toggle('hidden', tier === 1));
 
@@ -543,12 +562,13 @@ function renderDailyDeed() {
   const done = profile.deedDoneDate === today;
   document.getElementById('daily-deed-text').textContent = dailyDeeds[profile.deedIndex % dailyDeeds.length];
   const btn = document.getElementById('daily-deed-btn');
+  const en = isEn();
   if (done) {
-    btn.textContent = 'മാഷാ അല്ലാഹ്! ഇന്ന് ചെയ്തു ✅';
-    btn.className = 'px-4 py-2 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-300 font-bold text-xs sm:text-sm';
+    btn.textContent = en ? 'Masha Allah! Done Today ✅' : 'മാഷാ അല്ലാഹ്! ഇന്ന് ചെയ്തു ✅';
+    btn.className = 'notranslate px-4 py-2 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-300 font-semibold text-xs sm:text-sm';
   } else {
-    btn.textContent = 'ഞാൻ ചെയ്തു! 🌟';
-    btn.className = 'px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-sm transition';
+    btn.textContent = en ? 'I Did It! 🌟' : 'ഞാൻ ചെയ്തു! 🌟';
+    btn.className = 'notranslate px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm shadow-sm transition';
   }
 }
 
@@ -696,16 +716,23 @@ function updateCompletionButtons() {
 }
 
 function renderLearningMapAndGarden() {
+  const en = isEn();
   const stops = getLessonPath();
   const doneCount = stops.filter(s => isLessonDone(s.id)).length;
-  document.getElementById('garden-progress-pill').textContent = `${doneCount} / ${stops.length} പാഠങ്ങൾ`;
+  document.getElementById('garden-progress-pill').textContent = en
+    ? `${doneCount} / ${stops.length} Lessons`
+    : `${doneCount} / ${stops.length} പാഠങ്ങൾ`;
 
   // Update big Home Next CTA
   const nextBtn = document.getElementById('kf-next');
   const todo = stops.find(s => !isLessonDone(s.id));
   const hasStarted = Boolean(profile.startedLearning) || (Array.isArray(profile.completedLessons) && profile.completedLessons.length > 0);
   if (nextBtn) {
-    nextBtn.textContent = todo ? (hasStarted ? 'പഠനം തുടരാം' : 'പഠനം തുടങ്ങാം') : '🎮 കളിക്കാം';
+    if (en) {
+      nextBtn.textContent = todo ? (hasStarted ? 'Continue Learning' : 'Start Learning') : '🎮 Play Games';
+    } else {
+      nextBtn.textContent = todo ? (hasStarted ? 'പഠനം തുടരാം' : 'പഠനം തുടങ്ങാം') : '🎮 കളിക്കാം';
+    }
   }
 
   // Winding Road Map
@@ -783,7 +810,14 @@ let activeTab = 'home';
 let charType = 'boy';
 
 function renderNav() {
-  const tabs = [
+  const en = isEn();
+  const tabs = en ? [
+    ['home',    '🏠', 'Home'],
+    ['masala',  '❓', 'Q&A'],
+    ['stories', '📖', 'Stories'],
+    ['games',   '🎮', 'Games'],
+    ['quiz',    '⭐', 'Quiz']
+  ] : [
     ['home',    '🏠', 'വീട്'],
     ['masala',  '❓', 'മസ്അല'],
     ['stories', '📖', 'കഥകൾ'],
@@ -791,7 +825,7 @@ function renderNav() {
     ['quiz',    '⭐', 'ക്വിസ്']
   ];
   document.getElementById('main-nav').innerHTML = tabs.map(([id, icon, label]) =>
-    `<button onclick="switchTab('${id}')" role="tab" aria-selected="${id === activeTab}">
+    `<button class="notranslate" onclick="switchTab('${id}')" role="tab" aria-selected="${id === activeTab}">
       <span>${icon}</span><span>${label}</span>
     </button>`
   ).join('');
@@ -4273,7 +4307,11 @@ async function initFirebaseModules() {
 
     AuthMod.onAuthStateChanged(childAuth, async user => {
       ready = false;
-      if (authBtn) authBtn.textContent = user ? '🚪 ലോഗ് ഔട്ട്' : '👤 ലോഗിൻ';
+      if (authBtn) {
+        authBtn.textContent = user
+          ? (isEn() ? '🚪 Logout' : '🚪 ലോഗ് ഔട്ട്')
+          : (isEn() ? '👤 Login' : '👤 ലോഗിൻ');
+      }
       if (profileLink) profileLink.style.display = user ? 'none' : '';
       if (!user) return;
       try {
@@ -4804,3 +4842,197 @@ window.addEventListener('DOMContentLoaded', async () => {
   });
 })();
 
+// ============================================================================
+// 17. LANGUAGE SWITCHER (മലയാളം ↔ English)
+//     Native dictionary for core UI/hero/nav/home/footer + lazy Google Translate
+//     for long lesson/story/quiz content. Arabic text (.font-arabic) is ALWAYS
+//     protected with notranslate.
+// ============================================================================
+(function () {
+  const LANG_KEY = 'elf_lang';
+  const I18N = {
+    brandSub: {
+      ml: 'ഫത്ഹുൽ മുഈൻ (ശാഫിഈ മദ്ഹബ്) ലളിത പഠനവേദി',
+      en: "Simple Fathul Mu'een (Shafi'i Madhhab) Learning Hub"
+    },
+    gardenTag: {
+      ml: 'പഠനത്തോട്ടവും പള്ളിയും',
+      en: 'Learning Garden & Mosque'
+    },
+    gardenTitle: {
+      ml: 'ഓരോ പാഠവും ഒരു മരവും വിളക്കും! 🌳🕌',
+      en: 'Every Lesson Grows a Tree & Lamp! 🌳🕌'
+    },
+    badgesLabel: {
+      ml: 'എന്റെ ബാഡ്ജുകൾ (Collectible Badges):',
+      en: 'My Collectible Badges:'
+    },
+    pathTitle: {
+      ml: '🗺️ എന്റെ പഠനവഴി',
+      en: '🗺️ My Learning Path'
+    },
+    deedTag: {
+      ml: '🌟 ഇന്നത്തെ ഒരു നന്മ',
+      en: "🌟 Today's One Good Deed"
+    },
+    nextDeedBtn: {
+      ml: 'മറ്റൊരു നന്മ ↻',
+      en: 'Another Deed ↻'
+    },
+    footerDesc: {
+      ml: "ശയ്ഖ് സയ്നുദ്ദീൻ മഖ്ദൂം (റ) രചിച്ച 'ഫത്ഹുൽ മുഈൻ' (ശാഫിഈ മദ്ഹബ്), 'ഖുലാസത്തുൽ ഫിഖ്ഹിൽ ഇസ്‌ലാമി' എന്നിവ അടിസ്ഥാനമാക്കി നിർമ്മിച്ചത്.",
+      en: "Based on 'Fathul Mu'een' (Shafi'i Madhhab) by Shaykh Zainuddin Makhdum (RH) and 'Khulasatul Fiqhil Islami'."
+    },
+    contactHeading: {
+      ml: 'Contact • ബന്ധപ്പെടാം',
+      en: 'Contact'
+    },
+    adminBtn: {
+      ml: '🔐 അഡ്മിൻ',
+      en: '🔐 Admin'
+    }
+  };
+
+  function getLang() {
+    try { return localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'ml'; } catch (e) { return 'ml'; }
+  }
+
+  function protectArabicElements() {
+    document.querySelectorAll('.font-arabic').forEach(el => {
+      el.classList.add('notranslate');
+      el.setAttribute('translate', 'no');
+    });
+  }
+
+  function setGoogTransCookie(val) {
+    document.cookie = `googtrans=${val};path=/`;
+    const host = location.hostname;
+    if (host && host.includes('.')) {
+      document.cookie = `googtrans=${val};path=/;domain=.${host}`;
+    }
+  }
+
+  function clearGoogTransCookie() {
+    const expired = 'expires=Thu, 01 Jan 1970 00:00:00 GMT';
+    document.cookie = `googtrans=;path=/;${expired}`;
+    const host = location.hostname;
+    if (host && host.includes('.')) {
+      document.cookie = `googtrans=;path=/;domain=.${host};${expired}`;
+      const parts = host.split('.');
+      if (parts.length > 2) {
+        const root = '.' + parts.slice(-2).join('.');
+        document.cookie = `googtrans=;path=/;domain=${root};${expired}`;
+      }
+    }
+  }
+
+  let gtLoading = false;
+  function triggerGoogleTranslate(target, tries = 0) {
+    const combo = document.querySelector('select.goog-te-combo');
+    if (combo) {
+      combo.value = target;
+      combo.dispatchEvent(new Event('change'));
+      return;
+    }
+    if (tries < 24) {
+      setTimeout(() => triggerGoogleTranslate(target, tries + 1), 250);
+    }
+  }
+
+  window.elfGoogleTranslateInit = function () {
+    if (!window.google || !window.google.translate) return;
+    new window.google.translate.TranslateElement({
+      pageLanguage: 'ml',
+      includedLanguages: 'en,ml',
+      autoDisplay: false,
+      layout: window.google.translate.TranslateElement.InlineLayout.SIMPLE
+    }, 'google_translate_element');
+    if (getLang() === 'en') {
+      setTimeout(() => triggerGoogleTranslate('en'), 300);
+    }
+  };
+
+  function ensureGoogleTranslate() {
+    setGoogTransCookie('/ml/en');
+    if (document.querySelector('select.goog-te-combo')) {
+      triggerGoogleTranslate('en');
+      return;
+    }
+    if (gtLoading || document.getElementById('elf-gt-script')) return;
+    gtLoading = true;
+    const s = document.createElement('script');
+    s.id = 'elf-gt-script';
+    s.src = 'https://translate.google.com/translate_a/element.js?cb=elfGoogleTranslateInit';
+    s.async = true;
+    s.onerror = () => { gtLoading = false; };
+    document.head.appendChild(s);
+  }
+
+  window.applyLanguageUI = function () {
+    const lang = getLang();
+    const en = lang === 'en';
+    document.documentElement.lang = lang;
+    document.body.classList.toggle('lang-en', en);
+
+    const langBtn = document.getElementById('lang-btn');
+    if (langBtn) langBtn.textContent = en ? '🌐 മലയാളം' : '🌐 English';
+
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.getAttribute('data-i18n');
+      const entry = I18N[key];
+      if (entry && entry[lang]) el.textContent = entry[lang];
+    });
+
+    const authBtn = document.getElementById('child-auth-btn');
+    if (authBtn) {
+      const loggedIn = authBtn.textContent.includes('🚪');
+      authBtn.textContent = loggedIn
+        ? (en ? '🚪 Logout' : '🚪 ലോഗ് ഔട്ട്')
+        : (en ? '👤 Login' : '👤 ലോഗിൻ');
+    }
+
+    setTheme(document.documentElement.classList.contains('dark'));
+    if (typeof applyProfileUI === 'function') applyProfileUI();
+    protectArabicElements();
+  };
+
+  window.toggleLanguage = function () {
+    const next = getLang() === 'en' ? 'ml' : 'en';
+    try { localStorage.setItem(LANG_KEY, next); } catch (e) {}
+
+    if (next === 'en') {
+      protectArabicElements();
+      window.applyLanguageUI();
+      ensureGoogleTranslate();
+      if (typeof showToast === 'function') {
+        showToast('Switched to English! Full lessons translate automatically.');
+      }
+    } else {
+      const wasTranslated = document.documentElement.classList.contains('translated-ltr')
+        || document.documentElement.classList.contains('translated-rtl')
+        || Boolean(document.querySelector('select.goog-te-combo')?.value);
+      clearGoogTransCookie();
+      if (wasTranslated) {
+        location.reload();
+        return;
+      }
+      window.applyLanguageUI();
+      if (typeof showToast === 'function') {
+        showToast('മലയാളത്തിലേക്ക് മാറ്റി! ✅');
+      }
+    }
+  };
+
+  window.addEventListener('DOMContentLoaded', () => {
+    protectArabicElements();
+    const lang = getLang();
+    if (lang === 'en') {
+      window.applyLanguageUI();
+      ensureGoogleTranslate();
+    } else {
+      clearGoogTransCookie();
+      const langBtn = document.getElementById('lang-btn');
+      if (langBtn) langBtn.textContent = '🌐 English';
+    }
+  });
+})();

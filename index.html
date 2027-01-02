@@ -23,7 +23,7 @@
             coral: '#EF5A29',
           },
           fontFamily: {
-            sans: ['"MLU-Keralam"', '"Anek Malayalam"', '"Manjari"', 'sans-serif'],
+            sans: ['"Anek Malayalam"', '"Manjari"', 'sans-serif'],
             arabic: ['"Amiri"', 'serif'],
           },
         },
@@ -46,6 +46,9 @@
 </head>
 <body data-tab="home" class="min-h-screen flex flex-col antialiased selection:bg-emerald-100 selection:text-emerald-950">
 
+  <!-- Hidden Google Translate Widget Container (used for full lesson content when EN selected) -->
+  <div id="google_translate_element" aria-hidden="true"></div>
+
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[100] hidden bg-slate-900 text-white text-xs sm:text-sm font-bold px-5 py-3 rounded-2xl shadow-xl transition text-center max-w-[90vw]"></div>
 
@@ -66,39 +69,44 @@
         <div class="flex items-center gap-3">
           <div class="w-11 h-11 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-2xl shadow-sm shrink-0">🕌</div>
           <div>
-            <h1 class="text-lg sm:text-2xl font-extrabold text-slate-900 tracking-tight leading-tight">
+            <h1 class="notranslate text-lg sm:text-2xl font-extrabold text-slate-900 tracking-tight leading-tight">
               el-fiqh.EC
             </h1>
-            <p class="text-slate-500 text-[11px] sm:text-xs">ഫത്ഹുൽ മുഈൻ (ശാഫിഈ മദ്ഹബ്) ലളിത പഠനവേദി</p>
+            <p data-i18n="brandSub" class="notranslate text-slate-500 text-[11px] sm:text-xs font-medium">ഫത്ഹുൽ മുഈൻ (ശാഫിഈ മദ്ഹബ്) ലളിത പഠനവേദി</p>
           </div>
         </div>
 
-        <!-- Right Controls: Profile Pill, Child Login, Dark/Light, Mute -->
+        <!-- Right Controls: Profile Pill, Child Login, Dark/Light, Language, Download, Mute -->
         <div class="flex flex-wrap items-center gap-2">
           <button onclick="openProfileModal()" id="header-profile-pill"
-            class="inline-flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-950 font-bold text-xs transition">
+            class="notranslate inline-flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-950 font-bold text-xs transition">
             <span id="header-mascot-mini" class="w-6 h-6 inline-flex items-center justify-center"></span>
             <span id="header-child-name">കൂട്ടുകാരൻ</span>
             <span class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px]">⭐ <span id="header-stars">0</span></span>
           </button>
 
           <button id="child-auth-btn" onclick="openChildLogin()"
-            class="px-3 py-2 rounded-xl bg-white border border-slate-200 font-bold text-xs transition">
+            class="notranslate px-3 py-2 rounded-xl bg-white border border-slate-200 font-semibold text-xs transition">
             👤 ലോഗിൻ
           </button>
 
           <button id="theme-btn" onclick="toggleTheme()"
-            class="px-3 py-2 rounded-xl bg-white border border-slate-200 font-bold text-xs transition">
+            class="notranslate px-3 py-2 rounded-xl bg-white border border-slate-200 font-semibold text-xs transition">
             🌙 ഡാർക്ക്
           </button>
 
+          <button id="lang-btn" type="button" onclick="toggleLanguage()" aria-label="Switch language"
+            class="notranslate px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 font-semibold text-xs transition">
+            🌐 English
+          </button>
+
           <button id="install-app-btn" onclick="handleInstallAppClick()"
-            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-sm transition">
+            class="notranslate inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition">
             📲 Download App
           </button>
 
           <button onclick="toggleGlobalMute()" id="mute-btn" aria-label="Sound Toggle"
-            class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs border border-slate-200 transition">
+            class="notranslate px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs border border-slate-200 transition">
             🔊 ശബ്ദം
           </button>
         </div>
@@ -160,12 +168,19 @@
     <!-- ========================================================= -->
     <section id="panel-home" class="tab-panel fade-up space-y-6">
 
-      <!-- Animated Sky Hero Card (Pure SVG + CSS) -->
+      <!-- Animated Sky Hero Card (White-framed, Shadowless, Pure SVG + CSS) -->
       <div class="hero-sky-wrap">
-        <!-- Top-right rotating golden geometric sunburst -->
+        <!-- Top-right rotating radiant sunshine sunburst -->
         <div class="hero-sunburst-wrap" aria-hidden="true">
           <svg class="hero-sunburst" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <g fill="#D5B677">
+            <defs>
+              <radialGradient id="heroSunburstGrad" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#FFF5B8" />
+                <stop offset="48%" stop-color="#FCD34D" />
+                <stop offset="100%" stop-color="#F5B426" stop-opacity="0.92" />
+              </radialGradient>
+            </defs>
+            <g fill="url(#heroSunburstGrad)">
               <path d="M97 96 L91 10 L109 10 L103 96 Z" />
               <path d="M97 96 L91 10 L109 10 L103 96 Z" transform="rotate(18 100 100)" />
               <path d="M97 96 L91 10 L109 10 L103 96 Z" transform="rotate(36 100 100)" />
@@ -256,7 +271,7 @@
           <span id="home-level-badge" class="hidden" aria-hidden="true"></span>
 
           <!-- Hero Text & Animated CTA -->
-          <div class="hero-content">
+          <div class="hero-content notranslate">
             <span id="home-greeting-text" class="hero-salam-pill">അസ്സലാമു അലൈകും</span>
             <h2 id="home-hero-name"><span class="hero-name-dark">കൂട്ടുകാരൻ</span></h2>
             <p id="home-greeting-sub" class="hero-subtitle">ശാഫിഈ ഫിഖ്ഹ് പഠിക്കാം,<br />സംശയങ്ങൾ ചോദിക്കാം</p>
@@ -271,16 +286,16 @@
         <div class="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm flex flex-col justify-between space-y-4">
           <div class="flex items-center justify-between gap-2">
             <div>
-              <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200">പഠനത്തോട്ടവും പള്ളിയും</span>
-              <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">ഓരോ പാഠവും ഒരു മരവും വിളക്കും! 🌳🕌</h3>
+              <span data-i18n="gardenTag" class="notranslate px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold border border-emerald-200">പഠനത്തോട്ടവും പള്ളിയും</span>
+              <h3 data-i18n="gardenTitle" class="notranslate text-lg sm:text-xl font-bold text-slate-900 mt-1">ഓരോ പാഠവും ഒരു മരവും വിളക്കും! 🌳🕌</h3>
             </div>
-            <span id="garden-progress-pill" class="px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold">0 / 4 പാഠങ്ങൾ</span>
+            <span id="garden-progress-pill" class="notranslate px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-xs font-semibold">0 / 4 പാഠങ്ങൾ</span>
           </div>
 
           <div id="mosque-garden-wrap" class="media-card p-3 bg-gradient-to-b from-sky-50 via-white to-emerald-50"></div>
 
           <div class="space-y-2">
-            <p class="text-xs font-bold text-slate-500">എന്റെ ബാഡ്ജുകൾ (Collectible Badges):</p>
+            <p data-i18n="badgesLabel" class="notranslate text-xs font-medium text-slate-500">എന്റെ ബാഡ്ജുകൾ (Collectible Badges):</p>
             <div id="badges-shelf" class="flex flex-wrap gap-2"></div>
           </div>
         </div>
@@ -288,21 +303,21 @@
         <!-- Winding Road Map + Today's One Good Deed -->
         <div class="lg:col-span-5 flex flex-col gap-5">
           <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-3">
-            <h3 class="text-base sm:text-lg font-extrabold text-slate-900">🗺️ എന്റെ പഠനവഴി</h3>
+            <h3 data-i18n="pathTitle" class="notranslate text-base sm:text-lg font-bold text-slate-900">🗺️ എന്റെ പഠനവഴി</h3>
             <div id="learning-map-list" class="space-y-2.5"></div>
           </div>
 
           <div class="bg-gradient-to-br from-orange-50 via-white to-amber-50 rounded-3xl p-5 border-2 border-orange-200 shadow-sm space-y-3">
             <div class="flex items-center justify-between">
-              <span class="px-2.5 py-0.5 rounded-full bg-[#EF5A29] text-white text-xs font-bold">🌟 ഇന്നത്തെ ഒരു നന്മ</span>
+              <span data-i18n="deedTag" class="notranslate px-2.5 py-0.5 rounded-full bg-[#EF5A29] text-white text-xs font-semibold">🌟 ഇന്നത്തെ ഒരു നന്മ</span>
             </div>
-            <p id="daily-deed-text" class="text-slate-800 font-bold text-sm sm:text-base leading-relaxed"></p>
+            <p id="daily-deed-text" class="text-slate-800 font-medium text-sm sm:text-base leading-snug"></p>
             <div class="flex items-center justify-between gap-2 pt-1">
               <button onclick="completeDailyDeed()" id="daily-deed-btn"
-                class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-sm transition">
+                class="notranslate px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm shadow-sm transition">
                 ഞാൻ ചെയ്തു! 🌟
               </button>
-              <button onclick="nextDailyDeed()" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-600 font-bold text-xs">
+              <button data-i18n="nextDeedBtn" onclick="nextDailyDeed()" class="notranslate px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-600 font-medium text-xs">
                 മറ്റൊരു നന്മ ↻
               </button>
             </div>
@@ -1379,11 +1394,11 @@ service cloud.firestore {
 
   <!-- ==================== FOOTER ==================== -->
   <footer class="mt-auto bg-white border-t border-slate-200 py-6 px-4 text-center text-xs sm:text-sm text-slate-500 space-y-3">
-    <p class="font-bold text-slate-800">el-fiqh.EC</p>
-    <p>ശയ്ഖ് സയ്നുദ്ദീൻ മഖ്ദൂം (റ) രചിച്ച 'ഫത്ഹുൽ മുഈൻ' (ശാഫിഈ മദ്ഹബ്), 'ഖുലാസത്തുൽ ഫിഖ്ഹിൽ ഇസ്‌ലാമി' എന്നിവ അടിസ്ഥാനമാക്കി നിർമ്മിച്ചത്.</p>
+    <p class="notranslate font-bold text-slate-800">el-fiqh.EC</p>
+    <p data-i18n="footerDesc" class="notranslate">ശയ്ഖ് സയ്നുദ്ദീൻ മഖ്ദൂം (റ) രചിച്ച 'ഫത്ഹുൽ മുഈൻ' (ശാഫിഈ മദ്ഹബ്), 'ഖുലാസത്തുൽ ഫിഖ്ഹിൽ ഇസ്‌ലാമി' എന്നിവ അടിസ്ഥാനമാക്കി നിർമ്മിച്ചത്.</p>
 
     <div class="pt-2 space-y-2.5">
-      <p class="text-xs font-extrabold uppercase tracking-wider text-slate-600">Contact • ബന്ധപ്പെടാം</p>
+      <p data-i18n="contactHeading" class="notranslate text-xs font-semibold uppercase tracking-wider text-slate-600">Contact • ബന്ധപ്പെടാം</p>
       <div class="flex flex-wrap items-center justify-center gap-3">
         <a href="https://wa.me/918590771931" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" title="WhatsApp"
           class="footer-social-btn footer-social-whatsapp">
@@ -1406,14 +1421,14 @@ service cloud.firestore {
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4.24-8 5-8-5V6l8 5 8-5v2.24z"/></svg>
         </a>
       </div>
-      <p class="text-[11px] text-slate-500">
+      <p class="notranslate text-[11px] text-slate-500">
         <a href="mailto:muhammedasim711@gmail.com" class="hover:text-emerald-700 hover:underline font-semibold">muhammedasim711@gmail.com</a>
       </p>
     </div>
 
     <div class="pt-1">
-      <button onclick="handleAdminHeaderClick()" id="admin-btn-header"
-        class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs border border-slate-200 transition">
+      <button onclick="handleAdminHeaderClick()" id="admin-btn-header" data-i18n="adminBtn"
+        class="notranslate px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs border border-slate-200 transition">
         🔐 അഡ്മിൻ
       </button>
     </div>
