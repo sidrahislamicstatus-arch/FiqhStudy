@@ -339,21 +339,21 @@
         </div>
 
         <!-- 3. Today's 5 Good Deeds (Per-deed tick, rotates daily) -->
-        <div class="bg-gradient-to-br from-orange-50 via-white to-amber-50 rounded-3xl p-4 sm:p-5 border border-orange-200 space-y-3">
+        <div id="daily-deeds-card" class="bg-gradient-to-br from-orange-50 via-white to-amber-50 rounded-3xl p-4 sm:p-5 border border-orange-200 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span data-i18n="deedTag" class="notranslate px-2.5 py-0.5 rounded-full bg-[#EF5A29] text-white text-xs font-semibold">🌟 ഇന്നത്തെ 5 നന്മകൾ</span>
             <span id="daily-deed-count" class="notranslate px-2.5 py-0.5 rounded-full bg-white text-amber-800 border border-amber-200 text-xs font-semibold">1 / 5 • ചെയ്തു: 0/5</span>
           </div>
-          <div id="daily-deed-dots" class="flex items-center gap-1.5" aria-label="Daily deeds selector"></div>
+          <div id="daily-deed-dots" class="flex items-center gap-2" aria-label="Daily deeds selector"></div>
           <p id="daily-deed-cat" class="text-[11px] font-semibold text-orange-700"></p>
           <p id="daily-deed-text" class="text-slate-800 font-medium text-sm sm:text-base leading-snug"></p>
           <p id="daily-deed-sub" class="text-xs sm:text-sm text-slate-600 leading-snug hidden"></p>
-          <div class="flex items-center justify-between gap-2 pt-1">
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
             <button onclick="completeDailyDeed()" id="daily-deed-btn"
               class="notranslate px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm shadow-sm transition">
               ഞാൻ ചെയ്തു! 🌟
             </button>
-            <button data-i18n="nextDeedBtn" onclick="nextDailyDeed()" class="notranslate px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-600 font-medium text-xs">
+            <button data-i18n="nextDeedBtn" onclick="nextDailyDeed()" class="notranslate px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-600 font-medium text-xs whitespace-nowrap shrink-0">
               മറ്റൊരു നന്മ ↻
             </button>
           </div>
@@ -1535,7 +1535,7 @@ service cloud.firestore {
         </a>
       </div>
       <p class="notranslate text-[11px] text-slate-500">
-        <a href="mailto:muhammedasim711@gmail.com" class="hover:text-emerald-700 hover:underline font-semibold">muhammedasim711@gmail.com</a>
+        <a href="https://www.instagram.com/asimkallad.in" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-700 hover:underline font-semibold">Made By asimkallad.in</a>
       </p>
     </div>
 

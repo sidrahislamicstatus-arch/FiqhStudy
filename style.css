@@ -1072,10 +1072,75 @@ html.dark :is(
   [class*="bg-orange-50/"], [class*="bg-slate-50/"], .media-card, .elf-card,
   .kf-name, #elf-modal > div, #kf-check .box, #kf-login form,
   .syl-lesson, .syl-progress-wrap, .syl-search, .syl-level-bar, .elf-subtab:not(.active),
-  .kfm-q
+  .kfm-q, #daily-deeds-card
 ) {
   background-color: #14262D !important;
   background-image: none !important;
+}
+html.dark .bg-amber-100 {
+  background-color: #451A03 !important;
+  border-color: #92400E !important;
+  color: #FDE68A !important;
+}
+html.dark .bg-amber-100 #header-stars,
+html.dark #header-profile-pill .bg-amber-100 {
+  color: #FDE68A !important;
+}
+html.dark .bg-emerald-100 {
+  background-color: #064E3B !important;
+  border-color: #059669 !important;
+  color: #A7F3D0 !important;
+}
+#daily-deed-dots button {
+  width: 32px;
+  height: 32px;
+  min-height: 32px !important;
+  margin-bottom: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  line-height: 1;
+}
+html.dark #daily-deed-count {
+  background-color: #102026 !important;
+  border-color: #3B5560 !important;
+  color: #FDE68A !important;
+}
+html.dark #daily-deed-cat {
+  color: #FDBA74 !important;
+}
+html.dark #daily-deed-text {
+  color: #F1F5F9 !important;
+}
+html.dark #daily-deed-sub {
+  color: #CBD5E1 !important;
+}
+html.dark #daily-deed-btn:disabled {
+  background-color: #064E3B !important;
+  border-color: #059669 !important;
+  color: #A7F3D0 !important;
+}
+html.dark #daily-deeds-card button[data-i18n="nextDeedBtn"] {
+  background-color: #1E3640 !important;
+  border-color: #3B5560 !important;
+  color: #E2E8F0 !important;
+}
+html.dark #daily-deed-dots button.bg-emerald-100 {
+  background-color: #064E3B !important;
+  border-color: #10B981 !important;
+  color: #6EE7B7 !important;
+}
+html.dark #daily-deed-dots button.bg-emerald-600 {
+  background-color: #059669 !important;
+  color: #FFFFFF !important;
+}
+html.dark #daily-deed-dots button.bg-white {
+  background-color: #102026 !important;
+  border-color: #3B5560 !important;
+  color: #CBD5E1 !important;
 }
 html.dark .hero-sky-wrap {
   background: #102026 !important;
