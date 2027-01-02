@@ -23,7 +23,7 @@
             coral: '#EF5A29',
           },
           fontFamily: {
-            sans: ['"Anek Malayalam"', '"Manjari"', 'sans-serif'],
+            sans: ['"MLU-Keralam"', '"Anek Malayalam"', '"Manjari"', 'sans-serif'],
             arabic: ['"Amiri"', 'serif'],
           },
         },
@@ -160,23 +160,108 @@
     <!-- ========================================================= -->
     <section id="panel-home" class="tab-panel fade-up space-y-6">
 
-      <!-- Welcome Card (Automatically adapts: Sky/Mosque for <15, Teal/Gold for 15+) -->
-      <div class="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200 shadow-sm flex flex-col md:flex-row items-center gap-5">
-        <div id="home-mascot-svg" class="w-28 h-28 sm:w-32 sm:h-32 shrink-0 anim-float"></div>
-        <div class="flex-1 text-center md:text-left space-y-2">
-          <div class="flex flex-wrap items-center justify-center md:justify-start gap-2">
-            <span class="px-3 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200" id="home-level-badge">🐣 9 വയസ്സിന് താഴെ</span>
+      <!-- Animated Sky Hero Card (Pure SVG + CSS) -->
+      <div class="hero-sky-wrap">
+        <!-- Top-right rotating golden geometric sunburst -->
+        <div class="hero-sunburst-wrap" aria-hidden="true">
+          <svg class="hero-sunburst" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <g fill="#D5B677">
+              <path d="M97 96 L91 10 L109 10 L103 96 Z" />
+              <path d="M97 96 L91 10 L109 10 L103 96 Z" transform="rotate(18 100 100)" />
+              <path d="M97 96 L91 10 L109 10 L103 96 Z" transform="rotate(36 100 100)" />
+              <path d="M97 96 L91 10 L109 10 L103 96 Z" transform="rotate(54 100 100)" />
+              <path d="M97 96 L91 10 L109 10 L103 96 Z" transform="rotate(72 100 100)" />
+              <path d="M97 96 L91 10 L109 10 L103 96 Z" transform="rotate(90 100 100)" />
+              <path d="M97 96 L91 10 L109 10 L103 96 Z" transform="rotate(108 100 100)" />
+              <path d="M97 96 L91 10 L109 10 L103 96 Z" transform="rotate(126 100 100)" />
+              <path d="M97 96 L91 10 L109 10 L103 96 Z" transform="rotate(144 100 100)" />
+              <path d="M97 96 L91 10 L109 10 L103 96 Z" transform="rotate(162 100 100)" />
+              <path d="M97 96 L91 10 L109 10 L103 96 Z" transform="rotate(180 100 100)" />
+              <path d="M97 96 L91 10 L109 10 L103 96 Z" transform="rotate(198 100 100)" />
+              <path d="M97 96 L91 10 L109 10 L103 96 Z" transform="rotate(216 100 100)" />
+              <path d="M97 96 L91 10 L109 10 L103 96 Z" transform="rotate(234 100 100)" />
+              <path d="M97 96 L91 10 L109 10 L103 96 Z" transform="rotate(252 100 100)" />
+              <path d="M97 96 L91 10 L109 10 L103 96 Z" transform="rotate(270 100 100)" />
+              <path d="M97 96 L91 10 L109 10 L103 96 Z" transform="rotate(288 100 100)" />
+              <path d="M97 96 L91 10 L109 10 L103 96 Z" transform="rotate(306 100 100)" />
+              <path d="M97 96 L91 10 L109 10 L103 96 Z" transform="rotate(324 100 100)" />
+              <path d="M97 96 L91 10 L109 10 L103 96 Z" transform="rotate(342 100 100)" />
+              <circle cx="100" cy="100" r="35" />
+            </g>
+          </svg>
+        </div>
+
+        <div class="hero-sky-card">
+          <!-- Soft drifting white clouds -->
+          <svg class="hero-cloud hero-cloud-1" viewBox="0 0 320 96" aria-hidden="true">
+            <defs>
+              <linearGradient id="heroCloudGrad1" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.98" />
+                <stop offset="100%" stop-color="#DCEEF7" stop-opacity="0.88" />
+              </linearGradient>
+            </defs>
+            <path d="M22 76 C8 76 6 58 20 53 C18 35 38 24 54 34 C65 14 96 12 110 29 C126 17 153 23 158 43 C176 38 195 52 188 69 C198 73 192 78 176 78 L28 78 Z" fill="url(#heroCloudGrad1)" />
+            <ellipse cx="185" cy="70" rx="68" ry="18" fill="url(#heroCloudGrad1)" opacity="0.72" />
+          </svg>
+
+          <svg class="hero-cloud hero-cloud-2" viewBox="0 0 380 110" aria-hidden="true">
+            <defs>
+              <linearGradient id="heroCloudGrad2" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95" />
+                <stop offset="100%" stop-color="#D5EAF5" stop-opacity="0.82" />
+              </linearGradient>
+            </defs>
+            <path d="M40 86 C18 86 16 64 38 58 C40 36 66 26 84 38 C98 12 142 10 160 32 C178 18 214 26 220 48 C242 40 272 52 270 72 C294 68 326 76 330 88 L46 88 Z" fill="url(#heroCloudGrad2)" />
+            <path d="M168 88 C156 88 156 72 174 68 C184 52 214 50 226 62 C242 54 270 60 274 74 C290 74 300 84 288 88 Z" fill="#FFFFFF" opacity="0.75" />
+          </svg>
+
+          <!-- Glowing pulsing sun -->
+          <div class="hero-sun-glow" aria-hidden="true">
+            <div class="hero-sun-orb"></div>
           </div>
-          <h2 id="home-greeting-text" class="text-2xl sm:text-3xl font-extrabold text-slate-900">അസ്സലാമു അലൈകും, കൂട്ടുകാരാ!</h2>
-          <p id="home-greeting-sub" class="text-slate-600 text-sm sm:text-base leading-relaxed">
-            ഞാൻ നിന്റെ പഠനക്കൂട്ടുകാരനാണ്. നമുക്ക് ഇന്ന് ശുദ്ധിയും വുളൂഉം നിസ്കാരവും സന്തോഷത്തോടെ പഠിക്കാം!
-          </p>
-          <div class="flex flex-wrap justify-center md:justify-start gap-2.5 pt-1">
-            <button onclick="switchTab('wudu')" class="px-5 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition">🧼 വുളൂഅ് പഠിക്കാം</button>
-            <button onclick="switchTab('salah')" class="px-5 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-sm transition">🤲 നിസ്കാരം പഠിക്കാം</button>
-            <button onclick="switchTab('games')" class="px-5 py-2.5 rounded-2xl bg-orange-50 hover:bg-orange-100 text-[#EF5A29] border border-orange-200 font-bold text-sm transition">🎮 കളിക്കാം</button>
+
+          <!-- Top-left swaying leafy branch -->
+          <svg class="hero-leaf-wrap" viewBox="0 0 220 240" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="heroLeafGradA" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#A3E635" />
+                <stop offset="55%" stop-color="#65A30D" />
+                <stop offset="100%" stop-color="#3F6212" />
+              </linearGradient>
+              <linearGradient id="heroLeafGradB" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#BEF264" />
+                <stop offset="60%" stop-color="#84CC16" />
+                <stop offset="100%" stop-color="#4D7C0F" />
+              </linearGradient>
+            </defs>
+            <!-- Soft stem -->
+            <path d="M36 -6 C48 34 62 76 88 118 C108 150 132 182 152 212" stroke="#4D7C0F" stroke-width="5" stroke-linecap="round" opacity="0.65" />
+            <path d="M62 2 C74 28 96 54 128 70" stroke="#65A30D" stroke-width="3.5" stroke-linecap="round" opacity="0.55" />
+            <!-- Leaves -->
+            <g>
+              <path d="M40 34 C12 36 0 58 6 76 C28 74 44 58 46 40 Z" fill="url(#heroLeafGradA)" opacity="0.88" />
+              <path d="M56 64 C26 68 14 96 20 118 C46 112 64 90 64 68 Z" fill="url(#heroLeafGradB)" opacity="0.92" />
+              <path d="M78 106 C48 110 38 140 48 164 C74 156 90 132 86 110 Z" fill="url(#heroLeafGradA)" opacity="0.9" />
+              <path d="M106 148 C82 156 76 184 90 206 C112 196 122 170 114 150 Z" fill="url(#heroLeafGradB)" opacity="0.88" />
+              <path d="M76 26 C96 10 124 14 134 32 C114 44 90 42 78 30 Z" fill="url(#heroLeafGradB)" opacity="0.72" />
+              <path d="M88 64 C112 48 144 54 154 74 C132 88 104 86 88 68 Z" fill="url(#heroLeafGradA)" opacity="0.82" />
+              <path d="M108 106 C132 90 164 98 172 118 C150 132 122 128 108 110 Z" fill="url(#heroLeafGradB)" opacity="0.86" />
+              <path d="M126 150 C148 142 174 158 176 180 C154 184 132 172 126 154 Z" fill="url(#heroLeafGradA)" opacity="0.9" />
+              <path d="M148 196 C158 192 172 204 170 220 C156 220 146 210 148 198 Z" fill="url(#heroLeafGradB)" opacity="0.88" />
+            </g>
+          </svg>
+
+          <!-- Compatibility hidden placeholders -->
+          <div id="home-mascot-svg" class="hidden" aria-hidden="true"></div>
+          <span id="home-level-badge" class="hidden" aria-hidden="true"></span>
+
+          <!-- Hero Text & Animated CTA -->
+          <div class="hero-content">
+            <span id="home-greeting-text" class="hero-salam-pill">അസ്സലാമു അലൈകും</span>
+            <h2 id="home-hero-name"><span class="hero-name-dark">കൂട്ടുകാരൻ</span></h2>
+            <p id="home-greeting-sub" class="hero-subtitle">ശാഫിഈ ഫിഖ്ഹ് പഠിക്കാം,<br />സംശയങ്ങൾ ചോദിക്കാം</p>
+            <button id="kf-next" type="button" onclick="goNextLesson()">പഠനം തുടങ്ങാം</button>
           </div>
-          <button id="kf-next" onclick="goNextLesson()">▶ പഠനം തുടരാം</button>
         </div>
       </div>
 

@@ -56,6 +56,7 @@ let profile = {
   deedDoneDate: '',
   deedIndex: new Date().getDate() % 6,
   muted: false,
+  startedLearning: false,
   onboarded: false,
   uid: ''
 };
@@ -258,6 +259,28 @@ function setAgeLevel(lvl) {
   restartQuiz();
 }
 
+function escHeroText(str) {
+  return String(str || '').replace(/[&<>"']/g, ch => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[ch]));
+}
+
+function formatHeroNameHtml(rawName) {
+  const words = String(rawName || 'കൂട്ടുകാരൻ').trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return '<span class="hero-name-dark">കൂട്ടുകാരൻ</span>';
+
+  return words.map((word, idx) => {
+    const firstCls = idx % 2 === 0 ? 'hero-name-dark' : 'hero-name-light';
+    const secondCls = idx % 2 === 0 ? 'hero-name-light' : 'hero-name-dark';
+    // Only split pure ASCII words mid-word so Malayalam ligatures never break.
+    if (/^[A-Za-z]{4,}$/.test(word)) {
+      const mid = Math.ceil(word.length / 2);
+      return `<span class="${firstCls}">${escHeroText(word.slice(0, mid))}</span><span class="${secondCls}">${escHeroText(word.slice(mid))}</span>`;
+    }
+    return `<span class="${firstCls}">${escHeroText(word)}</span>`;
+  }).join(' ');
+}
+
 function applyProfileUI() {
   const tier = getUserTier();
   const displayName = profile.name || 'കൂട്ടുകാരൻ';
@@ -271,21 +294,27 @@ function applyProfileUI() {
   document.body.classList.toggle('elf-teen', tier === 3);
   document.body.classList.toggle('elf-little', tier === 1);
 
-  document.getElementById('header-child-name').textContent = displayName;
-  document.getElementById('header-stars').textContent = profile.stars;
-  document.getElementById('header-mascot-mini').innerHTML = getMascotSVG(profile.mascot, 'w-6 h-6');
-  document.getElementById('home-mascot-svg').innerHTML = getMascotSVG(profile.mascot);
-  document.getElementById('home-level-badge').textContent = tierLabels[tier] + ageSuffix;
-  document.getElementById('cert-name-display').textContent = profile.name || 'പ്രിയ കൂട്ടുകാരൻ';
-  document.getElementById('cert-mascot-svg').innerHTML = getMascotSVG(profile.mascot);
+  const headerName = document.getElementById('header-child-name');
+  if (headerName) headerName.textContent = displayName;
+  const headerStars = document.getElementById('header-stars');
+  if (headerStars) headerStars.textContent = profile.stars;
+  const headerMascot = document.getElementById('header-mascot-mini');
+  if (headerMascot) headerMascot.innerHTML = getMascotSVG(profile.mascot, 'w-6 h-6');
+  const homeMascot = document.getElementById('home-mascot-svg');
+  if (homeMascot) homeMascot.innerHTML = getMascotSVG(profile.mascot);
+  const homeLevelBadge = document.getElementById('home-level-badge');
+  if (homeLevelBadge) homeLevelBadge.textContent = tierLabels[tier] + ageSuffix;
+  const certName = document.getElementById('cert-name-display');
+  if (certName) certName.textContent = profile.name || 'പ്രിയ കൂട്ടുകാരൻ';
+  const certMascot = document.getElementById('cert-mascot-svg');
+  if (certMascot) certMascot.innerHTML = getMascotSVG(profile.mascot);
 
-  if (tier === 3) {
-    document.getElementById('home-greeting-text').textContent = `അസ്സലാമു അലൈകും${profile.name ? ', ' + profile.name : ''}`;
-    document.getElementById('home-greeting-sub').textContent = 'ശാഫിഈ ഫിഖ്ഹ് പഠിക്കാം, സംശയങ്ങൾ ചോദിക്കാം.';
-  } else {
-    document.getElementById('home-greeting-text').textContent = `അസ്സലാമു അലൈകും, ${displayName}!`;
-    document.getElementById('home-greeting-sub').textContent = `ഞാൻ ${mascotNames[profile.mascot]}! നമുക്ക് ഇന്ന് ശുദ്ധിയും വുളൂഉം നിസ്കാരവും സന്തോഷത്തോടെ പഠിക്കാം.`;
-  }
+  const greetPill = document.getElementById('home-greeting-text');
+  if (greetPill) greetPill.textContent = 'അസ്സലാമു അലൈകും';
+  const heroNameEl = document.getElementById('home-hero-name');
+  if (heroNameEl) heroNameEl.innerHTML = formatHeroNameHtml(displayName);
+  const greetSub = document.getElementById('home-greeting-sub');
+  if (greetSub) greetSub.innerHTML = 'ശാഫിഈ ഫിഖ്ഹ് പഠിക്കാം,<br />സംശയങ്ങൾ ചോദിക്കാം';
 
   document.getElementById('mute-btn').textContent = profile.muted ? '🔇 നിശബ്ദം' : '🔊 ശബ്ദം';
   const gMute = document.getElementById('games-mute-btn');
@@ -499,6 +528,11 @@ function isStopLocked(index) {
 }
 
 function goNextLesson() {
+  if (!profile.startedLearning) {
+    profile.startedLearning = true;
+    saveProfile();
+    renderLearningMapAndGarden();
+  }
   const path = getLessonPath();
   const todo = path.find(s => !isLessonDone(s.id));
   switchTab(todo ? todo.tab : 'games');
@@ -566,6 +600,7 @@ const lessonCheckBank = {
 
 function finishLessonReward(lessonId, badgeName, icon) {
   if (!profile.completedLessons.includes(lessonId)) {
+    profile.startedLearning = true;
     profile.completedLessons.push(lessonId);
     profile.stars += 10;
     if (!profile.badges.some(b => b.name === badgeName)) {
@@ -668,7 +703,10 @@ function renderLearningMapAndGarden() {
   // Update big Home Next CTA
   const nextBtn = document.getElementById('kf-next');
   const todo = stops.find(s => !isLessonDone(s.id));
-  if (nextBtn) nextBtn.textContent = todo ? '▶ പഠനം തുടരാം' : '🎮 കളിക്കാം';
+  const hasStarted = Boolean(profile.startedLearning) || (Array.isArray(profile.completedLessons) && profile.completedLessons.length > 0);
+  if (nextBtn) {
+    nextBtn.textContent = todo ? (hasStarted ? 'പഠനം തുടരാം' : 'പഠനം തുടങ്ങാം') : '🎮 കളിക്കാം';
+  }
 
   // Winding Road Map
   const gap = 130, height = stops.length * gap + 20;
@@ -4248,14 +4286,16 @@ async function initFirebaseModules() {
             cloud.readStories = [...new Set([...(cloud.readStories || []), ...(profile.readStories || [])])];
             cloud.stars = Math.max(cloud.stars || 0, profile.stars);
             cloud.badges = [...new Map([...(cloud.badges || []), ...profile.badges].map(b => [b.name, b])).values()];
+            cloud.startedLearning = Boolean(cloud.startedLearning || profile.startedLearning || cloud.completedLessons.length > 0);
           }
           Object.assign(profile, cloud);
           if (!Array.isArray(profile.readStories)) profile.readStories = [];
+          if (profile.startedLearning === undefined) profile.startedLearning = profile.completedLessons.length > 0;
           if (cloud.ageLevel && cloud.onboarded && cloud.ageConfirmed === undefined) {
             profile.ageConfirmed = true;
           }
         } else if (profile.uid && !same) {
-          Object.assign(profile, { name: '', age: null, ageConfirmed: false, ageLevel: 'little', teen: false, stars: 0, completedLessons: [], readStories: [], badges: [], deedDoneDate: '' });
+          Object.assign(profile, { name: '', age: null, ageConfirmed: false, ageLevel: 'little', teen: false, stars: 0, completedLessons: [], readStories: [], badges: [], deedDoneDate: '', startedLearning: false });
         }
         if (!cloud && !profile.name && user.displayName) {
           profile.name = user.displayName;
@@ -4493,6 +4533,7 @@ window.addEventListener('DOMContentLoaded', async () => {
         readStories: Array.isArray(profile.readStories) ? profile.readStories : [],
         badges: Array.isArray(profile.badges) ? profile.badges : [],
         deedDoneDate: profile.deedDoneDate || '',
+        startedLearning: Boolean(profile.startedLearning),
         updatedAt: Date.now()
       }, { merge: true });
     } catch (e) {}
@@ -4559,6 +4600,7 @@ window.addEventListener('DOMContentLoaded', async () => {
         profile.readStories = [...new Set([...(profile.readStories || []), ...(d.readStories || [])])];
         profile.badges = [...new Map([...(profile.badges || []), ...(d.badges || [])].map(b => [b.name, b])).values()];
         if (d.deedDoneDate) profile.deedDoneDate = d.deedDoneDate;
+        profile.startedLearning = Boolean(profile.startedLearning || d.startedLearning || profile.completedLessons.length > 0);
 
         window.saveProfile();
         await FsMod.deleteDoc(recRef).catch(() => {});
