@@ -3760,33 +3760,528 @@ const baseQuizQs = [
       { t: 'കറാഹത്തോടെ വീടും', ok: false }
     ],
     exp: 'നേർച്ചയാക്കിയ നിശ്ചിത ഇനത്തിൽ നിന്നോ (ഉദാ: ദിർഹം) നിശ്ചിത പള്ളിയിലോ അല്ലാതെ മറ്റൊന്ന് നൽകിയാൽ നേർച്ച വീടില്ല.'
+  },
+  // ---------- Part 3 PDF: 40 New Fiqh Quiz Questions ----------
+  {
+    tier: 2,
+    q: "മുത്ലഖായ വെള്ളം (الماء المطلق) എന്നതിൽ താഴെ പറയുന്നവയിൽ ഏതാണ് ഉൾപ്പെടാത്തത്?",
+    opts: [
+      { t: 'കടൽ വെള്ളം (ماء البحر)', ok: false },
+      { t: 'മഴവെള്ളം', ok: false },
+      { t: 'കിണർ വെള്ളം', ok: false },
+      { t: 'പനിനീർ (ماء الورد)', ok: true }
+    ],
+    exp: "പനിനീർ പോലെ മറ്റൊന്നുമായി ചേർത്തല്ലാതെ 'വെള്ളം' എന്ന് പറയാൻ കഴിയാത്തവ മുത്ലഖായ വെള്ളമല്ല. കടൽ വെള്ളം യാഥാർത്ഥ്യത്തിന്റെ അടിസ്ഥാനത്തിൽ മാത്രം പേരുപറയപ്പെടുന്നതിനാൽ മുത്ലഖാണ്."
+  },
+  {
+    tier: 2,
+    q: "മണ്ണ്, പായൽ (طحلب), അല്ലെങ്കിൽ കാറ്റുകൊണ്ട് തനിയെ ഉതിർന്നുവീണ മരത്തിന്റെ ഇലകൾ കലർന്ന് നിറമോ മണമോ മാറിയ വെള്ളത്തിന്റെ വിധി എന്ത്?",
+    opts: [
+      { t: 'നജസാകും', ok: false },
+      { t: 'ശുദ്ധീകരണത്തിന് പറ്റില്ല', ok: false },
+      { t: 'ശുദ്ധീകരണത്തിന് യോഗ്യമാണ് (ത്വഹൂർ)', ok: true },
+      { t: 'രണ്ട് ഖുല്ലത്ത് ഉണ്ടെങ്കിൽ മാത്രം പറ്റും', ok: false }
+    ],
+    exp: 'വെള്ളത്തിന് ഒഴിവാക്കാൻ പ്രയാസമുള്ള മണ്ണ്, പായൽ, തനിയെ വീഴുന്ന ഇലകൾ എന്നിവയാൽ മാറ്റം വന്നാലും വെള്ളം ശുദ്ധീകരണത്തിന് യോഗ്യമായി (ത്വഹൂർ) തുടരും.'
+  },
+  {
+    tier: 1,
+    q: "രണ്ട് ഖുല്ലത്ത് (قلتان) വെള്ളത്തിന്റെ ഏകദേശ അളവ് എത്ര ലിറ്ററാണ്?",
+    opts: [
+      { t: 'ഏകദേശം 100 ലിറ്റർ', ok: false },
+      { t: 'ഏകദേശം 216 ലിറ്റർ', ok: true },
+      { t: 'ഏകദേശം 500 ലിറ്റർ', ok: false },
+      { t: 'ഏകദേശം 50 ലിറ്റർ', ok: false }
+    ],
+    exp: 'രണ്ട് ഖുല്ലത്ത് എന്നത് 500 ബാഗ്ദാദി റത്ൽ അഥവാ 60 സെ.മീ ക്യൂബ് പാത്രത്തിലെ വെള്ളം, ഏകദേശം 216 ലിറ്ററാണ്.'
+  },
+  {
+    tier: 2,
+    q: 'ചെറിയ പാത്രത്തിലെ വെള്ളത്തിൽ അല്പം നജസ് വീണ് പകർച്ച വരാതിരിക്കുകയും, പിന്നീട് ശുദ്ധമായ വെള്ളം ഒഴിച്ച് അത് രണ്ട് ഖുല്ലത്തായി (216 ലിറ്റർ) മാറുകയും ചെയ്താൽ ആ വെള്ളത്തിന്റെ വിധി എന്ത്?',
+    opts: [
+      { t: 'എക്കാലത്തും നജസായി തുടരും', ok: false },
+      { t: 'ശുദ്ധീകരണത്തിന് യോഗ്യമാകും (ത്വഹൂർ)', ok: true },
+      { t: 'കുടിക്കാൻ മാത്രം ഉപയോഗിക്കാം', ok: false },
+      { t: 'വീണ്ടും വേർതിരിച്ചാൽ നജസാകും', ok: false }
+    ],
+    exp: 'മുതനജ്ജിസായ വെള്ളം കൂട്ടി രണ്ട് ഖുല്ലത്ത് എത്തുകയും പകർച്ച ഇല്ലാതിരിക്കുകയും ചെയ്താൽ അത് ത്വഹൂർ ആകും; പിന്നീട് വേർതിരിച്ച് കുറഞ്ഞാലും ശുദ്ധമായിരിക്കും.'
+  },
+  {
+    tier: 1,
+    q: "വുളൂഅ് ചെയ്യുമ്പോൾ ആദ്യം 'ബിസ്മി' ചൊല്ലാൻ മറന്നുപോവുകയും ഇടയിൽ വെച്ച് ഓർമ്മ വരികയും ചെയ്താൽ എന്ത് ചൊല്ലണം?",
+    opts: [
+      { t: 'ഒന്നും ചൊല്ലേണ്ടതില്ല', ok: false },
+      { t: "'ബിസ്മില്ലാഹി അഅ്ളമു' എന്ന് ചൊല്ലണം", ok: false },
+      { t: "'ബിസ്മില്ലാഹി അവ്വലഹു വ ആഖിറഹു' എന്ന് ചൊല്ലണം", ok: true },
+      { t: 'വുളൂഅ് ആദ്യം മുതൽ തുടങ്ങണം', ok: false }
+    ],
+    exp: "വുളൂഇന്റെ തുടക്കത്തിൽ ബിസ്മി വിട്ടുപോയാൽ ഇടയിൽ വെച്ച് 'ബിസ്മില്ലാഹി അവ്വലഹു വ ആഖിറഹു' എന്ന് ചൊല്ലൽ സുന്നത്താണ്."
+  },
+  {
+    tier: 2,
+    q: 'വുളൂഇൽ തല മുഴുവനും തടവുന്നതിന് പകരം അല്പം മാത്രം തടവുകയാണെങ്കിൽ ഏറ്റവും ഉത്തമമായ ഭാഗം ഏതാണ്?',
+    opts: [
+      { t: 'പിൻഭാഗം (قفا)', ok: false },
+      { t: 'ചെവിയുടെ മുകൾഭാഗം', ok: false },
+      { t: 'നെറ്റിയുടെ മുകൾഭാഗത്തെ മുടി (الناصية)', ok: true },
+      { t: 'തലയുടെ മധ്യഭാഗം', ok: false }
+    ],
+    exp: "തല മുഴുവൻ തടവലാണ് സുന്നത്ത്; അല്പം മാത്രം തടവുകയാണെങ്കിൽ നെറ്റിയുടെ മുകൾഭാഗമായ 'നാസ്വിയത്ത്' തടവലാണ് ഏറ്റവും ഉത്തമം."
+  },
+  {
+    tier: 2,
+    q: 'നോമ്പുകാരൻ ളുഹ്റിന് ശേഷം (സവാലിന് ശേഷം) മിസ്‌വാക്ക് ചെയ്യുന്നത് കറാഹത്താണ്; എന്നാൽ ഏത് സാഹചര്യത്തിൽ കറാഹത്തില്ല?',
+    opts: [
+      { t: 'ഉറക്കം പോലുള്ള കാരണങ്ങളാൽ വായയുടെ മണം മാറിയാൽ', ok: true },
+      { t: 'പനി ഉണ്ടെങ്കിൽ', ok: false },
+      { t: 'വെള്ളിയാഴ്ചയാണെങ്കിൽ', ok: false },
+      { t: 'അസ്വറിന് മുമ്പാണെങ്കിൽ', ok: false }
+    ],
+    exp: 'ഉറക്കം പോലുള്ള കാരണങ്ങളാൽ വായയ്ക്ക് മാറ്റമുണ്ടായാൽ സവാലിന് ശേഷവും നോമ്പുകാരന് മിസ്‌വാക്ക് ചെയ്യൽ കറാഹത്തില്ല.'
+  },
+  {
+    tier: 3,
+    q: 'തുടർച്ചയായി അശുദ്ധിയുണ്ടാകുന്നയാൾ (ദാഇമുൽ ഹദസ്) ജുമുഅ ഖുതുബയും നമസ്കാരവും നിർവ്വഹിക്കുന്ന ഖതീബ് ആണെങ്കിൽ എത്ര തവണ വുളൂഅ് എടുക്കണം?',
+    opts: [
+      { t: 'ഒരു വുളൂഅ് മതി', ok: false },
+      { t: 'രണ്ട് വുളൂഅ് (ഖുതുബയ്ക്ക് ഒന്ന്, നമസ്കാരത്തിന് മറ്റൊന്ന്)', ok: true },
+      { t: 'മൂന്ന് വുളൂഅ്', ok: false },
+      { t: 'വുളൂഅ് വേണ്ട, തയമ്മും മതി', ok: false }
+    ],
+    exp: 'ദാഇമുൽ ഹദസായ ഖതീബിന് ജുമുഅയുടെ രണ്ട് ഖുതുബകൾക്കായി ഒരു വുളൂഉം അതിന് ശേഷം നമസ്കാരത്തിനായി മറ്റൊരു വുളൂഉം നിർബന്ധമാണ്.'
+  },
+  {
+    tier: 3,
+    q: "കുളി നിർബന്ധമാകുന്ന 'മനി' (ശുക്ലം) തിരിച്ചറിയാനുള്ള 3 അടയാളങ്ങളിൽ പെടാത്തത് ഏത്?",
+    opts: [
+      { t: 'പുറപ്പെടുമ്പോൾ സുഖം തോന്നുക (تلذذ)', ok: false },
+      { t: 'തെറിച്ച് പുറപ്പെടുക (تدفق)', ok: false },
+      { t: 'നനഞ്ഞിരിക്കുമ്പോൾ മാവിന്റെ മണവും ഉണങ്ങിയാൽ മുട്ടയുടെ വെള്ളയുടെ മണവും ഉണ്ടാവുക', ok: false },
+      { t: 'മഞ്ഞ നിറമുണ്ടാവുക', ok: true }
+    ],
+    exp: 'മഞ്ഞ നിറം മദ്‌യിന്റെയോ മറ്റോ ആകാം; മേൽപ്പറഞ്ഞ മൂന്ന് പ്രത്യേകതകളിൽ ഒന്നുണ്ടായാൽ മാത്രമേ മനിയായി കണക്കാക്കി കുളി നിർബന്ധമാകൂ.'
+  },
+  {
+    tier: 2,
+    q: 'കുളി നിർബന്ധമായ ഒരാൾ വായിൽ വെള്ളം കൊപ്ലിക്കുകയും (മള്മള) മൂക്കിൽ വെള്ളം കയറ്റുകയും (ഇസ്തിൻശാഖ്) ചെയ്യാതെ കുളിച്ചാൽ കുളിയുടെ വിധി എന്ത്?',
+    opts: [
+      { t: 'കുളി സാധുവാകില്ല', ok: false },
+      { t: 'കുളി സാധുവാകും, പക്ഷെ അവ ഉപേക്ഷിക്കൽ കറാഹത്താണ്', ok: true },
+      { t: 'കുളി ഹറാമാണ്', ok: false },
+      { t: 'വുളൂഅ് കൂടി എടുത്താലേ ശരിയാകൂ', ok: false }
+    ],
+    exp: 'നിർബന്ധ കുളിയിൽ വായിലും മൂക്കിലും വെള്ളം കയറ്റൽ സുന്നത്താണ്, ഫർളല്ല. അവ ഉപേക്ഷിച്ചാൽ കുളി ശരിയാകുമെങ്കിലും കറാഹത്താണ്.'
+  },
+  {
+    tier: 2,
+    q: 'അഞ്ചു നേരത്തെ ഫർള് നമസ്കാരങ്ങൾ മുസ്ലിംകൾക്ക് നിർബന്ധമായത് എപ്പോഴാണ്?',
+    opts: [
+      { t: 'ഹിജ്റ ഒന്നാം വർഷം', ok: false },
+      { t: 'നുബുവ്വത്തിന്റെ പത്താം വർഷം റജബ് 27-ലെ ഇസ്റാഅ് രാത്രിയിൽ', ok: true },
+      { t: 'ബദ്ർ യുദ്ധത്തിന് ശേഷം', ok: false },
+      { t: 'മദീനയിലെത്തിയ ഉടനെ', ok: false }
+    ],
+    exp: 'നുബുവ്വത്തിന് 10 വർഷവും 3 മാസവും കഴിഞ്ഞ് റജബ് 27-ന് ഇസ്റാഅ് രാത്രിയിലാണ് അഞ്ചു നേരത്തെ നമസ്കാരം നിർബന്ധമായത്.'
+  },
+  {
+    tier: 2,
+    q: 'ഫത്ഹുൽ മുഈനിൽ റാഫിഈ ഇമാമിനെ ഉദ്ധരിച്ച് പറയുന്ന പ്രകാരം അസ്വർ നമസ്കാരം ഏത് പ്രവാചകന്റെ നമസ്കാരമായിരുന്നു?',
+    opts: [
+      { t: 'ആദം നബി(അ)', ok: false },
+      { t: 'ദാവൂദ് നബി(അ)', ok: false },
+      { t: 'സുലൈമാൻ നബി(അ)', ok: true },
+      { t: 'യഅ്ഖൂബ് നബി(അ)', ok: false }
+    ],
+    exp: 'സുബ്ഹ് ആദം നബി(അ), ളുഹ്ർ ദാവൂദ് നബി(അ), അസ്വർ സുലൈമാൻ നബി(അ), മഗ്രിബ് യഅ്ഖൂബ് നബി(അ), ഇശാഅ് യൂനുസ് നബി(അ) എന്നിവരുടേതായിരുന്നു.'
+  },
+  {
+    tier: 2,
+    q: "ഫർള് നമസ്കാരങ്ങളിൽ ഏറ്റവും ശ്രേഷ്ഠമായതും 'സ്വലാത്തുൽ വുസ്താ' (الصلاة الوسطى) എന്നറിയപ്പെടുന്നതും ഏതാണ്?",
+    opts: [
+      { t: 'സുബ്ഹ്', ok: false },
+      { t: 'ളുഹ്ർ', ok: false },
+      { t: 'അസ്വർ', ok: true },
+      { t: 'ഇശാഅ്', ok: false }
+    ],
+    exp: 'സ്വഹീഹായ ഹദീസ് പ്രകാരം അസ്വർ ആണ് സ്വലാത്തുൽ വുസ്താ. തുടർന്ന് സുബ്ഹ്, ഇശാഅ്, ളുഹ്ർ, മഗ്രിബ് എന്ന ക്രമത്തിലാണ് ശ്രേഷ്ഠത.'
+  },
+  {
+    tier: 2,
+    q: 'മതിയായ കാരണമില്ലാതെ (മറവിയോ ഉറക്കമോ അല്ലാതെ) ഒരു ഫർള് നമസ്കാരം ഖളാആക്കിയാൽ, അത് എപ്പോഴാണ് ഖളാഅ് വീട്ടേണ്ടത്?',
+    opts: [
+      { t: 'സമയം കിട്ടുമ്പോൾ പതുക്കെ വീട്ടിയാൽ മതി', ok: false },
+      { t: 'ഉടനെ (فوراً) ഖളാഅ് വീട്ടണം; സുന്നത്ത് നമസ്കാരങ്ങൾ പോലും മാറ്റിവെക്കണം', ok: true },
+      { t: 'അടുത്ത റമളാനിൽ വീട്ടിയാൽ മതി', ok: false },
+      { t: 'ഫിദ്യ നൽകിയാൽ മതി', ok: false }
+    ],
+    exp: 'കാരണമില്ലാതെ നഷ്ടപ്പെട്ട നമസ്കാരം ഉടനെ ഖളാഅ് വീട്ടൽ നിർബന്ധമാണ്; അവന് സുന്നത്ത് നമസ്കാരം നിർവ്വഹിക്കൽ പോലും ഹറാമാണെന്ന് ഇബ്നു ഹജർ(റ) പറയുന്നു.'
+  },
+  {
+    tier: 2,
+    q: "താഴെ പറയുന്നവയിൽ ഏത് നമസ്കാരമാണ് 'കറാഹത്തായ സമയങ്ങളിൽ' (ഉദാ: സുബ്ഹിന് ശേഷവും അസ്വറിന് ശേഷവും) പോലും നിർവ്വഹിക്കാൻ അനുവാദമുള്ളത്?",
+    opts: [
+      { t: 'കേവല സുന്നത്ത് നമസ്കാരം (النفل المطلق)', ok: false },
+      { t: 'തസ്ബീഹ് നമസ്കാരം', ok: false },
+      { t: 'ഇസ്തിഖാറത്ത് നമസ്കാരം', ok: false },
+      { t: 'തഹിയ്യത്ത്, വുളൂഇന്റെ സുന്നത്ത്, ഖളാഅ് നമസ്കാരങ്ങൾ', ok: true }
+    ],
+    exp: 'മുമ്പ് കാരണമുളളതോ (തഹിയ്യത്ത്, വുളൂഅ്, ത്വവാഫ്, ഖളാഅ്) ഒപ്പമുള്ളതോ ആയ നമസ്കാരങ്ങൾക്ക് കറാഹത്തായ സമയങ്ങളിൽ വിലക്കില്ല.'
+  },
+  {
+    tier: 2,
+    q: 'നമസ്കാരത്തിലെ റുക്നുകളിൽ ക്രമം (തർതീബ്) പാലിക്കാതെ സലാം അല്ലാത്ത ഒരു ഖൗലിയ്യായ റുക്ൻ (വാചിക ഘടകം, ഉദാ: ഫാതിഹ) മനഃപൂർവ്വം മുന്തിച്ചാൽ നമസ്കാരത്തിന്റെ വിധി എന്ത്?',
+    opts: [
+      { t: 'നമസ്കാരം ബാത്വിലാകും', ok: false },
+      { t: 'നമസ്കാരം ബാത്വിലാകില്ല (ഫിഅ്‌ലിയ്യായ റുക്ൻ മുന്തിച്ചാലേ ബാത്വിലാകൂ)', ok: true },
+      { t: 'സുജൂദ് സഹ്വ് ചെയ്താൽ മാത്രം മതി', ok: false },
+      { t: 'ഇമാമിനെ മാത്രം ബാധിക്കും', ok: false }
+    ],
+    exp: 'സുജൂദ് പോലുള്ള ഫിഅ്‌ലിയ്യായ റുക്ൻ റുകൂഇന് മുമ്പ് മനഃപൂർവ്വം ചെയ്താൽ നമസ്കാരം ബാത്വിലാകും; എന്നാൽ സലാം അല്ലാത്ത ഖൗലിയ്യായ റുക്ൻ മുന്തിച്ചാൽ ബാത്വിലാകില്ല.'
+  },
+  {
+    tier: 1,
+    q: 'നമസ്കാരത്തിനിടയിൽ തുമ്മിയാൽ എന്ത് ചെയ്യലാണ് സുന്നത്ത്?',
+    opts: [
+      { t: 'ഒന്നും പറയാതിരിക്കുക', ok: false },
+      { t: "പതുക്കെ 'അൽഹംദുലില്ലാഹ്' ചൊല്ലുക (മറ്റുള്ളവർ തശ്മീത് ചൊല്ലരുത്)", ok: true },
+      { t: 'ഉറക്കെ അൽഹംദുലില്ലാഹ് ചൊല്ലി മറ്റുള്ളവർക്ക് തശ്മീത് ചൊല്ലുക', ok: false },
+      { t: 'നമസ്കാരം മുറിക്കുക', ok: false }
+    ],
+    exp: "തുമ്മിയ ആൾക്ക് പതുക്കെ അൽഹംദുലില്ലാഹ് ചൊല്ലൽ സുന്നത്താണ്; എന്നാൽ മറ്റൊരാൾ 'യർഹമുകല്ലാഹ്' എന്ന് തശ്മീത് ചൊല്ലരുത്."
+  },
+  {
+    tier: 2,
+    q: 'നമസ്കാരത്തിൽ നിൽക്കുമ്പോൾ മനഃപൂർവ്വമല്ലാതെ എത്ര വലിയ ചലനങ്ങൾ (ഉദാ: നടപ്പ്, ചവയ്ക്കൽ) തുടർച്ചയായി ഉണ്ടായാലാണ് നമസ്കാരം ബാത്വിലാവുക?',
+    opts: [
+      { t: 'രണ്ട് ചലനങ്ങൾ', ok: false },
+      { t: 'തുടർച്ചയായ മൂന്ന് ചലനങ്ങൾ (ഉദാ: 3 ചുവടുവെപ്പ്)', ok: true },
+      { t: 'അഞ്ച് ചലനങ്ങൾ', ok: false },
+      { t: 'വിരൽ അനക്കിയാലും ബാത്വിലാകും', ok: false }
+    ],
+    exp: 'വിരലോ കൺപോളയോ അനക്കുന്ന ചെറിയ ചലനങ്ങളാൽ നമസ്കാരം മുറിയില്ല; എന്നാൽ തുടർച്ചയായ മൂന്ന് വലിയ ചലനങ്ങൾ മറന്നാണെങ്കിലും നമസ്കാരം ബാത്വിലാക്കും.'
+  },
+  {
+    tier: 2,
+    q: 'നമസ്കാരത്തിൽ ഏത് കാര്യം മനഃപൂർവ്വം ചെയ്താൽ ബാത്വിലാകുകയും, മറന്നുപോയി ചെയ്താൽ സുജൂദ് സഹ്വ് സുന്നത്താവുകയും ചെയ്യും?',
+    opts: [
+      { t: 'ധാരാളം സംസാരിക്കുക (كلام كثير)', ok: false },
+      { t: 'നജസ് ശരീരത്തിൽ ആകുക', ok: false },
+      { t: 'ഇഅ്തിദാൽ അല്ലെങ്കിൽ രണ്ട് സുജൂദുകൾക്കിടയിലെ ഇരുത്തം പോലുള്ള ചെറിയ റുക്ൻ നീട്ടുക', ok: true },
+      { t: 'ചാടിപ്പോവുക (وثبة)', ok: false }
+    ],
+    exp: 'ചെറിയ റുക്ൻ നീട്ടൽ, അല്പം സംസാരിക്കൽ, അല്പം ഭക്ഷിക്കൽ, ഫിഅ്‌ലിയ്യായ റുക്ൻ വർദ്ധിപ്പിക്കൽ എന്നിവ മറന്നാൽ സുജൂദ് സഹ്വ് കൊണ്ട് പരിഹരിക്കാം.'
+  },
+  {
+    tier: 2,
+    q: 'നമസ്കാരത്തിന് പുറത്തുള്ള ഒരാൾ സജദയുടെ ആയത്ത് ഓതി തിലാവത്തിന്റെ സുജൂദ് ചെയ്യുമ്പോൾ എത്ര ഫർളുകളുണ്ട്?',
+    opts: [
+      { t: 'രണ്ട് സുജൂദും അത്തഹിയ്യാത്തും', ok: false },
+      { t: 'നിയ്യത്ത്, തക്ബീറത്തുൽ ഇഹ്റാം, ഒരു സുജൂദ്, സലാം', ok: true },
+      { t: 'നിയ്യത്ത് മാത്രം മതി, സലാം വേണ്ട', ok: false },
+      { t: 'റുകൂഉം സുജൂദും', ok: false }
+    ],
+    exp: 'നമസ്കാരത്തിന് പുറത്ത് തിലാവത്തിന്റെ സുജൂദ് ചെയ്യുമ്പോൾ നിയ്യത്ത്, തക്ബീറത്തുൽ ഇഹ്റാം, ഒരു സുജൂദ്, സലാം എന്നിവ നിർബന്ധമാണ്.'
+  },
+  {
+    tier: 2,
+    q: 'ഒറ്റയ്ക്ക് ഫർള് നമസ്കാരം തുടങ്ങിയയാൾ, മൂന്നാം റക്അത്തിലേക്ക് എഴുന്നേൽക്കുന്നതിന് മുമ്പ് പള്ളിയിൽ ജമാഅത്ത് തുടങ്ങുന്നത് കണ്ടാൽ അവന് എന്താണ് സുന്നത്ത്?',
+    opts: [
+      { t: 'നമസ്കാരം ഉടനെ മുറിക്കുക', ok: false },
+      { t: 'നമസ്കാരം സുന്നത്താക്കി മാറ്റി രണ്ട് റക്അത്തിൽ സലാം വീട്ടി ജമാഅത്തിൽ ചേരുക', ok: true },
+      { t: 'ഒറ്റയ്ക്ക് തന്നെ 4 റക്അത്തും പൂർത്തിയാക്കുക', ok: false },
+      { t: 'ഇമാമിനോട് കാത്തുനിൽക്കാൻ പറയുക', ok: false }
+    ],
+    exp: 'രണ്ട് റക്അത്തിൽ സലാം വീട്ടി ജമാഅത്തിൽ ചേരലാണ് സുന്നത്ത്. ജമാഅത്ത് നഷ്ടപ്പെടുമെന്ന് ഭയപ്പെട്ടാൽ നമസ്കാരം മുറിച്ചും ജമാഅത്തിൽ ചേരാം.'
+  },
+  {
+    tier: 2,
+    q: 'ജമാഅത്തിൽ വൈകി വരുന്ന മസ്ബൂഖ് തക്ബീറത്തുൽ ഇഹ്റാം ചൊല്ലിയ ഉടനെ എന്തിലാണ് പ്രവേശിക്കേണ്ടത്?',
+    opts: [
+      { t: 'വജ്ജഹ്തു (ഇഫ്തിതാഹ് ദുആ) ഓതണം', ok: false },
+      { t: 'ഫാതിഹ ഓതാൻ തുടങ്ങണം (സുന്നത്തുകളിൽ മുഴുകരുത്)', ok: true },
+      { t: 'സൂറത്ത് ഓതണം', ok: false },
+      { t: 'തസ്ബീഹ് ചൊല്ലണം', ok: false }
+    ],
+    exp: 'മസ്ബൂഖ് തക്ബീറത്തുൽ ഇഹ്റാം ചൊല്ലിയ ഉടനെ നിർബന്ധമായും ഫാതിഹ ഓതിത്തുടങ്ങണം; ഇഫ്തിതാഹ് ഓതിയാൽ അത്രയും സമയം ഇമാമിന്റെ റുകൂഇന് ശേഷം ഫാതിഹ പൂർത്തിയാക്കേണ്ടി വരും.'
+  },
+  {
+    tier: 2,
+    q: 'ജനാസ നമസ്കാരത്തിലെ 7 റുക്നുകളിൽ മയ്യിത്തിന് വേണ്ടിയുള്ള പ്രത്യേക പ്രാർത്ഥന (ദുആ) ഏത് തക്ബീറിന് ശേഷമാണ് നിർവ്വഹിക്കേണ്ടത്?',
+    opts: [
+      { t: 'ഒന്നാം തക്ബീറിന് ശേഷം', ok: false },
+      { t: 'രണ്ടാം തക്ബീറിന് ശേഷം', ok: false },
+      { t: 'മൂന്നാം തക്ബീറിന് ശേഷം', ok: true },
+      { t: 'നാലാം തക്ബീറിന് ശേഷം', ok: false }
+    ],
+    exp: 'ഒന്നാം തക്ബീറിന് ശേഷം ഫാതിഹ, രണ്ടാം തക്ബീറിന് ശേഷം സ്വലാത്ത്, മൂന്നാം തക്ബീറിന് ശേഷം മയ്യിത്തിന് വേണ്ടിയുള്ള ദുആ, നാലാം തക്ബീറിന് ശേഷം സലാം.'
+  },
+  {
+    tier: 2,
+    q: 'ജനാസ നമസ്കാരത്തിൽ ഇമാം മറന്ന് അഞ്ചാമത്തെ തക്ബീർ ചൊല്ലിയാൽ മഅ്മൂം എന്ത് ചെയ്യണം?',
+    opts: [
+      { t: 'ഇമാമിനെ പിന്തുടർന്ന് അഞ്ചാം തക്ബീർ ചൊല്ലണം', ok: false },
+      { t: 'പിന്തുടരാതെ, ഇമാം സലാം വീട്ടുന്നത് വരെ കാത്തുനിന്ന് ഒപ്പം സലാം വീട്ടുക', ok: true },
+      { t: 'നമസ്കാരം മുറിച്ച് പോകണം', ok: false },
+      { t: 'സുജൂദ് സഹ്വ് ചെയ്യണം', ok: false }
+    ],
+    exp: 'അധിക തക്ബീറിൽ പിന്തുടരൽ കറാഹത്താണ്. ഇമാമുമായി വേർപിരിയുകയോ അല്ലെങ്കിൽ സലാം വരെ കാത്തുനിൽക്കുകയോ ചെയ്യാം; കാത്തുനിൽക്കലാണ് ഉത്തമം.'
+  },
+  {
+    tier: 2,
+    q: 'നോമ്പുകാരൻ പകലിൽ അല്പസമയം മാത്രം ബോധം കെട്ട് വീണാൽ (മറ്റു സമയം ബോധമുണ്ടെങ്കിൽ) നോമ്പിന്റെ വിധി എന്ത്?',
+    opts: [
+      { t: 'നോമ്പ് മുറിയും', ok: false },
+      { t: 'നോമ്പ് മുറിയില്ല (പകൽ മുഴുവൻ ബോധക്ഷയമുണ്ടായാലേ മുറിയൂ)', ok: true },
+      { t: 'ഫിദ്യ നൽകണം', ok: false },
+      { t: '60 നോമ്പ് പ്രായശ്ചിത്തമായി നോൽക്കണം', ok: false }
+    ],
+    exp: 'സ്വന്തം പ്രവൃത്തി കൊണ്ടല്ലാതെ അല്പസമയം ബോധക്ഷയമുണ്ടായാൽ നോമ്പ് മുറിയില്ല; എന്നാൽ പകൽ മുഴുവൻ ബോധക്ഷയമുണ്ടായാൽ നോമ്പ് ബാത്വിലാകും.'
+  },
+  {
+    tier: 2,
+    q: 'താഴെ പറയുന്നവയിൽ ഏത് ദിവസങ്ങളിലാണ് നോമ്പ് നോൽക്കൽ ഹറാമാകുകയും നോറ്റാൽ സാധുവാകാതിരിക്കുകയും ചെയ്യുന്നത്?',
+    opts: [
+      { t: 'തിങ്കളും വ്യാഴവും', ok: false },
+      { t: 'അയ്യാമുൽ ബീള് (13, 14, 15)', ok: false },
+      { t: 'രണ്ട് പെരുന്നാൾ ദിനങ്ങളും അയ്യാമുത്തശ്‌രീഖ് ദിനങ്ങളും (ദുൽഹിജ്ജ 11, 12, 13)', ok: true },
+      { t: 'ആശൂറാഅ് ദിനം', ok: false }
+    ],
+    exp: 'പെരുന്നാൾ ദിനങ്ങളിലും അയ്യാമുത്തശ്‌രീഖ് ദിനങ്ങളിലും ഒരു തരത്തിലുള്ള നോമ്പും സാധുവാകില്ല, നോൽക്കൽ ഹറാമാണ്.'
+  },
+  {
+    tier: 2,
+    q: 'റമളാൻ മാസത്തിന് ശേഷം സുന്നത്ത് നോമ്പുകൾക്ക് ഏറ്റവും ശ്രേഷ്ഠമായ മാസം ഏതാണ്?',
+    opts: [
+      { t: 'ശവ്വാൽ', ok: false },
+      { t: 'ശഅ്ബാൻ', ok: false },
+      { t: 'മുഹർറം', ok: true },
+      { t: 'റജബ്', ok: false }
+    ],
+    exp: 'റമളാനിന് ശേഷം മുഹർറം, പിന്നെ റജബ്, പിന്നെ ദുൽഹിജ്ജ, പിന്നെ ദുൽഖഅ്ദ, പിന്നെ ശഅ്ബാൻ എന്നിങ്ങനെയാണ് ശ്രേഷ്ഠതാ ക്രമം.'
+  },
+  {
+    tier: 2,
+    q: 'ശവ്വാൽ മാസത്തിലെ ആറ് സുന്നത്ത് നോമ്പുകൾ നോൽക്കാൻ ഏറ്റവും ഉത്തമമായ രീതി ഏതാണ്?',
+    opts: [
+      { t: 'മാസത്തിന്റെ അവസാനത്തിൽ ഇടവിട്ട് നോൽക്കുക', ok: false },
+      { t: 'പെരുന്നാൾ ദിനത്തോട് ചേർന്ന് (ശവ്വാൽ 2 മുതൽ) തുടർച്ചയായി ആറ് ദിവസവും നോൽക്കുക', ok: true },
+      { t: 'തിങ്കളും വ്യാഴവും മാത്രം നോൽക്കുക', ok: false },
+      { t: 'ശവ്വാൽ 15-ന് ശേഷം നോൽക്കുക', ok: false }
+    ],
+    exp: 'ശവ്വാൽ 6 നോമ്പുകൾ ചെറിയ പെരുന്നാളിനോട് ചേർന്ന് തുടർച്ചയായി നോൽക്കലാണ് ഏറ്റവും ഉത്തമം.'
+  },
+  {
+    tier: 2,
+    q: "ഹജ്ജിലെ 'റുക്ൻ' (അടിസ്ഥാന ഘടകം), 'വാജിബ്' (നിർബന്ധ ഘടകം) എന്നിവ തമ്മിലുള്ള പ്രധാന വ്യത്യാസം എന്ത്?",
+    opts: [
+      { t: 'രണ്ടും ബലിയർപ്പിച്ച് (ദം) പരിഹരിക്കാം', ok: false },
+      { t: 'റുക്ൻ ദം കൊണ്ട് പരിഹരിക്കാനാകില്ല, ഹജ്ജ് പൂർത്തിയാകില്ല; എന്നാൽ വാജിബ് വിട്ടാൽ ദം നൽകിയാൽ ഹജ്ജ് സാധുവാകും', ok: true },
+      { t: 'വാജിബ് വിട്ടാൽ ഹജ്ജ് അസാധുവാകും', ok: false },
+      { t: 'രണ്ടിനും വ്യത്യാസമില്ല', ok: false }
+    ],
+    exp: 'റുക്ൻ ചെയ്യാതെ ഇഹ്റാമിൽ നിന്ന് വിരമിക്കാൻ കഴിയില്ല; വാജിബ് ഉപേക്ഷിച്ചാൽ ദം (ബലി) നൽകിയാൽ ഹജ്ജ് സാധുവാകും (മനഃപൂർവ്വം വിട്ടാൽ കുറ്റമുണ്ടാകും).'
+  },
+  {
+    tier: 2,
+    q: 'മക്കയിൽ താമസിക്കുന്ന ഒരാൾ (മക്കക്കാരനായാലും പുറത്തുനിന്ന് വന്നയാളായാലും) ഹജ്ജിന് ഇഹ്റാം കെട്ടേണ്ട മീഖാത്ത് ഏതാണ്?',
+    opts: [
+      { t: 'തൻഈം (ഹറമിന് പുറത്ത്)', ok: false },
+      { t: 'മക്ക തന്നെയാണ് (സ്വന്തം വീട്ടിൽ നിന്നാണ് ഉത്തമം)', ok: true },
+      { t: 'യലംലം', ok: false },
+      { t: 'ദുൽഹുലൈഫ', ok: false }
+    ],
+    exp: 'ഹജ്ജിന്റെ മീഖാത്ത് മക്ക തന്നെയാണ്; ഉംറയ്ക്കാണെങ്കിൽ ഹറമിന് പുറത്തുള്ള ഹില്ലിൽ (ഉദാ: തൻഈം) പോയി ഇഹ്റാം കെട്ടണം.'
+  },
+  {
+    tier: 2,
+    q: "ഒരാൾ 'ഞാൻ അല്ലാഹുവിന് വേണ്ടി ഒരു നിസ്കാരം നേർച്ചയാക്കി' എന്ന് പറഞ്ഞാൽ കുറഞ്ഞത് എത്ര റക്അത്ത് നമസ്കരിക്കണം?",
+    opts: [
+      { t: '1 റക്അത്ത്', ok: false },
+      { t: '2 റക്അത്ത്', ok: true },
+      { t: '4 റക്അത്ത്', ok: false },
+      { t: '8 റക്അത്ത്', ok: false }
+    ],
+    exp: 'നേർച്ചയാക്കിയത് നിസ്കാരമാണെങ്കിൽ കുറഞ്ഞത് 2 റക്അത്ത്, നോമ്പാണെങ്കിൽ 1 ദിവസം, ഇഅ്തികാഫാണെങ്കിൽ 1 നിമിഷം, സ്വദഖയാണെങ്കിൽ വിലയുള്ള വസ്തു.'
+  },
+  {
+    tier: 2,
+    q: 'ഒരാൾ മസ്ജിദുൽ അഖ്സയിൽ നമസ്കരിക്കാൻ നേർച്ചയാക്കിയാൽ, അതിന് പകരം മസ്ജിദുന്നബവിയിലോ മസ്ജിദുൽ ഹറാമിലോ നമസ്കരിച്ചാൽ മതിയാകുമോ?',
+    opts: [
+      { t: 'മതിയാകില്ല, അഖ്സയിൽ തന്നെ പോകണം', ok: false },
+      { t: 'മതിയാകും (മക്കയിലെ പള്ളി മറ്റു രണ്ടിനും, മദീനയിലെ പള്ളി അഖ്സയ്ക്കും പകരമാകും)', ok: true },
+      { t: 'ഫിദ്യ നൽകണം', ok: false },
+      { t: 'നാട്ടിലെ പള്ളിയിൽ നമസ്കരിച്ചാലും മതി', ok: false }
+    ],
+    exp: 'മൂന്ന് പുണ്യപള്ളികളിൽ ശ്രേഷ്ഠത കൂടിയത് കുറഞ്ഞതിന് പകരമാകും; മസ്ജിദുൽ ഹറാം മറ്റു രണ്ടിനും, മസ്ജിദുന്നബവി അഖ്സയ്ക്കും പകരമാകും.'
+  },
+  {
+    tier: 3,
+    q: "കച്ചവടത്തിലെ 'ഖിയാറുശ്ശർത്ത്' (നിബന്ധനാ സ്വാതന്ത്ര്യം - ഉദാ: സാധനം ഇഷ്ടപ്പെട്ടില്ലെങ്കിൽ തിരിച്ചുകൊടുക്കാം എന്ന് വ്യവസ്ഥവെക്കൽ) പരമാവധി എത്ര ദിവസത്തേക്കാണ് അനുവദനീയമായത്?",
+    opts: [
+      { t: '1 ദിവസം', ok: false },
+      { t: '3 ദിവസം', ok: true },
+      { t: '7 ദിവസം', ok: false },
+      { t: '30 ദിവസം', ok: false }
+    ],
+    exp: 'പരമാവധി 3 ദിവസത്തേക്കാണ് ഖിയാറുശ്ശർത്ത് സാധുവാകുക. പലിശ വസ്തുക്കളിലും (രിബവി) സലമിലും ഇത് ബാധകമല്ല.'
+  },
+  {
+    tier: 3,
+    q: "ഒരാൾ ഒരു വസ്തു വഖ്ഫ് ചെയ്യുമ്പോൾ 'ഈ വസ്തുവിൽ നിന്ന് എനിക്ക് തന്നെ ഉപയോഗിക്കാനും ഭക്ഷിക്കാനും കഴിയണം' എന്ന് വ്യവസ്ഥ വെച്ചാൽ ആ വഖ്ഫിന്റെ വിധി എന്ത്?",
+    opts: [
+      { t: 'വഖ്ഫ് സാധുവാകും', ok: false },
+      { t: 'വഖ്ഫ് അസാധുവാകും (സ്വന്തം ഉപയോഗം നിബന്ധന വെക്കാൻ പാടില്ല)', ok: true },
+      { t: 'മക്കൾക്ക് മാത്രമാകും', ok: false },
+      { t: 'കറാഹത്തോടെ സാധുവാകും', ok: false }
+    ],
+    exp: 'വഖ്ഫ് ചെയ്തയാൾ തനിക്ക് അതിൽ നിന്ന് തിന്നാനോ കുടിക്കാനോ താമസിക്കാനോ ഉപാധി വെച്ചാൽ ആ വഖ്ഫ് ബാത്വിലാകും.'
+  },
+  {
+    tier: 3,
+    q: 'വിവാഹാലോചനയുടെ (ഖിത്വ്ബ) സമയത്ത് പുരുഷനും സ്ത്രീക്കും പരസ്പരം കാണാൻ അനുവദിക്കപ്പെട്ട ഭാഗങ്ങൾ ഏതെല്ലാം?',
+    opts: [
+      { t: 'മുഖം മാത്രം', ok: false },
+      { t: 'ഒന്നും കാണാൻ പാടില്ല', ok: false },
+      { t: 'ഔറത്ത് അല്ലാത്ത ഭാഗങ്ങൾ (മുഖവും മുൻകൈകളും)', ok: true },
+      { t: 'ശബ്ദം മാത്രം കേട്ടാൽ മതി', ok: false }
+    ],
+    exp: 'വിവാഹം കഴിക്കാൻ ഉദ്ദേശിക്കുന്നവർക്ക് പരസ്പരം ഔറത്ത് അല്ലാത്ത ഭാഗം നോക്കൽ അനുവദനീയവും സുന്നത്തുമാണ്.'
+  },
+  {
+    tier: 3,
+    q: 'ഭാര്യയുടെയോ ഭർത്താവിന്റെയോ മരണത്തിന് ശേഷം ജീവിച്ചിരിക്കുന്ന പങ്കാളിക്ക് മരിച്ച പങ്കാളിയുടെ ശരീരം കാണാനും സ്പർശിക്കാനുമുള്ള വിധി എന്ത്?',
+    opts: [
+      { t: 'ഭാര്യയ്ക്കും ഭർത്താവിനും ഒരുപോലെ ഹറാമാണ്', ok: false },
+      { t: 'ഔറത്ത് ഒഴികെയുള്ള ഭാഗങ്ങൾ കാണാനും വികാരമില്ലാതെ സ്പർശിക്കാനും അനുവാദമുണ്ട്', ok: true },
+      { t: 'ഭാര്യയ്ക്ക് മാത്രമേ അനുവാദമുള്ളൂ', ok: false },
+      { t: 'ഒരിക്കലും പാടില്ല', ok: false }
+    ],
+    exp: 'മരണശേഷം ഔറത്ത് ഒഴികെയുള്ള ഭാഗങ്ങൾ കാണലും വികാരമില്ലാതെ സ്പർശിക്കലും പങ്കാളികൾക്ക് അനുവദനീയമാണ്.'
+  },
+  {
+    tier: 3,
+    q: 'വിവാഹക്കരാറിൽ (നികാഹ്) ഈജാബും ഖബൂലും ഒരാൾ തന്നെ രണ്ട് ഭാഗത്തിന് വേണ്ടിയും നിർവ്വഹിക്കാൻ ആർക്കാണ് അനുവാദമുള്ളത്?',
+    opts: [
+      { t: 'അമ്മാവൻ', ok: false },
+      { t: 'സഹോദരൻ', ok: false },
+      { t: 'പിതാമഹന് (മകന്റെ മകളെ മകന്റെ പ്രായപൂർത്തിയാകാത്ത മകന് വിവാഹം ചെയ്തു കൊടുക്കുമ്പോൾ)', ok: true },
+      { t: 'ഖാളിക്ക്', ok: false }
+    ],
+    exp: 'സ്വന്തം പേരക്കുട്ടികളെ തമ്മിൽ വിവാഹം ചെയ്തു കൊടുക്കുമ്പോൾ പിതാമഹന് (വല്യുപ്പയ്ക്ക്) ഇരുപക്ഷത്തിന്റെയും വലിയ്യായി നിന്ന് ഈജാബും ഖബൂലും പറയാം.'
+  },
+  {
+    tier: 3,
+    q: 'ഒരു ഭർത്താവ് ഭാര്യയുമായി നാല് മാസത്തിൽ കൂടുതൽ കാലം ബന്ധപ്പെടില്ലെന്ന് സത്യം ചെയ്താൽ (ഈലാഅ്) നാല് മാസം കഴിഞ്ഞാൽ ഭാര്യക്ക് എന്ത് അവകാശമാണുള്ളത്?',
+    opts: [
+      { t: 'ഒരു അവകാശവുമില്ല', ok: false },
+      { t: 'സത്യം ലംഘിച്ച് ബന്ധപ്പെടാനോ അല്ലെങ്കിൽ ത്വലാഖ് നൽകാനോ ആവശ്യപ്പെടാം; വിസമ്മതിച്ചാൽ ഖാളിക്ക് ത്വലാഖ് ചൊല്ലിക്കൊടുക്കാം', ok: true },
+      { t: 'ഉടനെ വേറെ വിവാഹം കഴിക്കാം', ok: false },
+      { t: 'ഭർത്താവിന്റെ സ്വത്ത് മുഴുവൻ എടുക്കാം', ok: false }
+    ],
+    exp: 'നാല് മാസം കഴിഞ്ഞാൽ ബന്ധപ്പെടാനോ ത്വലാഖ് നൽകാനോ ഭാര്യക്ക് ആവശ്യപ്പെടാം; ഭർത്താവ് വിസമ്മതിച്ചാൽ ഖാളി ത്വലാഖ് ചൊല്ലിക്കൊടുക്കും.'
+  },
+  {
+    tier: 3,
+    q: 'തിരിച്ചെടുക്കാവുന്ന ത്വലാഖിന്റെ (റജ്ഇയ്യ്) ഇദ്ദയിലിരിക്കുന്ന സ്ത്രീയെ ഭർത്താവ് മധ്യേ തിരിച്ചെടുക്കുകയും പിന്നീട് വീണ്ടും ത്വലാഖ് ചൊല്ലുകയും ചെയ്താൽ ഇദ്ദയുടെ കാര്യത്തിൽ എന്ത് ചെയ്യണം?',
+    opts: [
+      { t: 'നേരത്തെ കഴിഞ്ഞുപോയ ഇദ്ദയുടെ ദിവസങ്ങൾ കൂടി കണക്കിലെടുക്കാം (ബാക്കി പൂർത്തിയാക്കിയാൽ മതി)', ok: true },
+      { t: 'ആദ്യം മുതൽ പുതിയ ഇദ്ദ ആരംഭിക്കണം', ok: false },
+      { t: 'ഇദ്ദ വേണ്ടതില്ല', ok: false },
+      { t: 'ഒരു മാസം മാത്രം മതി', ok: false }
+    ],
+    exp: 'മുമ്പ് കഴിഞ്ഞുപോയ ഇദ്ദയുടെ ബാക്കി തുടർന്ന് പൂർത്തിയാക്കിയാൽ മതിയാകും, ആദ്യം മുതൽ തുടങ്ങേണ്ടതില്ല.'
+  },
+  {
+    tier: 1,
+    q: 'കുട്ടികൾക്ക് വിവേകബുദ്ധി (തമ്യീസ്) എത്തുമ്പോൾ മാതാപിതാക്കൾ ആദ്യമായി പഠിപ്പിക്കേണ്ട നിർബന്ധമായ അറിവുകളിൽ പെടുന്നത് എന്ത്?',
+    opts: [
+      { t: 'കച്ചവട നിയമങ്ങൾ മാത്രം', ok: false },
+      { t: 'നമ്മുടെ പ്രവാചകൻ മുഹമ്മദ് നബി(ﷺ) മക്കയിൽ ജനിച്ചു, അവിടെ നിയോഗിക്കപ്പെട്ടു, മദീനയിൽ മറമാടപ്പെട്ടു എന്നത്', ok: true },
+      { t: 'ഹജ്ജിന്റെ കർമ്മങ്ങൾ മാത്രം', ok: false },
+      { t: 'ഗണിതശാസ്ത്രം', ok: false }
+    ],
+    exp: 'കുട്ടികൾക്ക് നമസ്കാരം കൽപ്പിക്കുന്നതിന് മുമ്പ് തന്നെ നബി(ﷺ) മക്കയിൽ ജനിച്ചു, നിയോഗിക്കപ്പെട്ടു, മദീനയിൽ വഫാത്തായി മറമാടപ്പെട്ടു എന്നത് പഠിപ്പിക്കൽ നിർബന്ധമാണ്.'
   }
 ];
 
+const QUIZ_ROUND_SIZE = 20;
 let activeQuizQs = [], qIdx = 0, qScore = 0, qLocked = false;
+let quizQueue = [], quizQueueTier = null, quizRoundNum = 0;
+let lastCertData = null;
 
-function prepareQuiz() {
+function makeCertId() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const buf = new Uint32Array(6);
+  if (window.crypto && window.crypto.getRandomValues) {
+    window.crypto.getRandomValues(buf);
+  } else {
+    for (let i = 0; i < 6; i++) buf[i] = Math.floor(Math.random() * 0xffffffff);
+  }
+  return 'EF-CERT-' + Array.from(buf, n => chars[n % chars.length]).join('');
+}
+
+function getCertGrade(pct, en) {
+  if (pct >= 90) return en ? '🌟 Distinction' : '🌟 ഉന്നത വിജയം';
+  if (pct >= 75) return en ? '🏅 Merit' : '🏅 മികച്ച വിജയം';
+  if (pct >= 50) return en ? '✅ Passed' : '✅ വിജയി';
+  return en ? '🌱 Participant' : '🌱 മികച്ച ശ്രമം';
+}
+
+function prepareQuiz(keepRoundQueue = false) {
+  const en = isEn();
   const tier = getUserTier();
-  const pool = shuffleArr(baseQuizQs.filter(q => q.tier <= tier));
-  activeQuizQs = pool.map(q => ({ ...q, opts: shuffleArr(q.opts) }));
+  const tierPool = baseQuizQs.filter(q => q.tier <= tier);
+
+  if (!keepRoundQueue || quizQueueTier !== tier) {
+    quizQueueTier = tier;
+    quizQueue = shuffleArr(tierPool);
+    quizRoundNum = 0;
+  } else if (quizQueue.length === 0) {
+    quizQueue = shuffleArr(tierPool);
+  }
+
+  const batchSize = Math.min(QUIZ_ROUND_SIZE, tierPool.length);
+  if (quizQueue.length < batchSize) {
+    const usedQs = new Set(quizQueue.map(x => x.q));
+    const refill = shuffleArr(tierPool.filter(x => !usedQs.has(x.q)));
+    quizQueue = [...quizQueue, ...refill];
+  }
+
+  const roundSlice = quizQueue.splice(0, batchSize);
+  quizRoundNum++;
+  activeQuizQs = shuffleArr(roundSlice).map(q => ({ ...q, opts: shuffleArr(q.opts) }));
   qIdx = 0; qScore = 0;
+
   document.getElementById('quiz-score').textContent = '0';
-  document.getElementById('quiz-heading').textContent = `${activeQuizQs.length} ചോദ്യങ്ങൾ • സർട്ടിഫിക്കറ്റ് നേടാം!`;
+  document.getElementById('quiz-heading').textContent = en
+    ? `${activeQuizQs.length} Questions • Earn Certificate!`
+    : `${activeQuizQs.length} ചോദ്യങ്ങൾ • സർട്ടിഫിക്കറ്റ് നേടാം!`;
+  const roundPill = document.getElementById('quiz-round-pill');
+  if (roundPill) roundPill.textContent = en ? `Round ${quizRoundNum}` : `റൗണ്ട് ${quizRoundNum}`;
+  const poolInfo = document.getElementById('quiz-pool-info');
+  if (poolInfo) {
+    poolInfo.textContent = en
+      ? `Pool: ${tierPool.length} Qs • ${quizQueue.length} left`
+      : `ആകെ: ${tierPool.length} ചോദ്യങ്ങൾ • ബാക്കി: ${quizQueue.length}`;
+  }
   renderQuiz();
 }
 
 function renderQuiz() {
   qLocked = false;
   const item = activeQuizQs[qIdx];
-  document.getElementById('quiz-qnum').textContent = `ചോദ്യം ${qIdx + 1} / ${activeQuizQs.length}`;
+  const en = isEn();
+  document.getElementById('quiz-qnum').textContent = en
+    ? `Question ${qIdx + 1} / ${activeQuizQs.length}`
+    : `ചോദ്യം ${qIdx + 1} / ${activeQuizQs.length}`;
   document.getElementById('quiz-qtext').textContent = item.q;
   document.getElementById('quiz-progress').style.width = `${((qIdx + 1) / activeQuizQs.length) * 100}%`;
   document.getElementById('quiz-opts').innerHTML = item.opts.map((o, i) => `
     <button onclick="pickOpt(${i})" id="qopt-${i}"
-      class="w-full text-left px-4 py-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-emerald-400 hover:bg-emerald-50/40 font-bold text-slate-800 transition flex items-center justify-between">
-      <span>${o.t}</span><span class="q-ico text-lg"></span>
+      class="w-full text-left px-4 py-3 rounded-2xl border-2 border-slate-200 bg-white hover:border-emerald-400 hover:bg-emerald-50/40 font-semibold text-slate-800 transition flex items-center justify-between gap-2 text-sm sm:text-base">
+      <span>${o.t}</span><span class="q-ico text-lg shrink-0"></span>
     </button>`).join('');
-  document.getElementById('quiz-fb').className = 'hidden rounded-2xl p-4 text-sm sm:text-base';
+  document.getElementById('quiz-fb').className = 'hidden rounded-2xl p-3.5 text-sm';
   document.getElementById('quiz-next-btn').classList.add('hidden');
 }
 
@@ -3795,6 +4290,7 @@ function pickOpt(i) {
   qLocked = true;
   const item = activeQuizQs[qIdx];
   const ok = Boolean(item.opts[i].ok);
+  const en = isEn();
   if (ok) { qScore++; document.getElementById('quiz-score').textContent = qScore; playChime('success'); }
   else { playChime('hint'); }
 
@@ -3809,34 +4305,364 @@ function pickOpt(i) {
   fb.classList.add(ok ? 'bg-emerald-50' : 'bg-orange-50', 'border', ok ? 'border-emerald-200' : 'border-orange-200', ok ? 'text-emerald-900' : 'text-orange-900');
   fb.innerHTML = ok ? `<strong>⭐ ശരിയുത്തരം!</strong> ${item.exp}` : `<strong>സാരമില്ല, പഠിക്കാം!</strong> ${item.exp}`;
   const nb = document.getElementById('quiz-next-btn');
-  nb.textContent = qIdx === activeQuizQs.length - 1 ? 'സർട്ടിഫിക്കറ്റ് കാണാം 🏆' : 'അടുത്ത ചോദ്യം →';
+  nb.textContent = qIdx === activeQuizQs.length - 1
+    ? (en ? 'View Certificate 🏆' : 'സർട്ടിഫിക്കറ്റ് കാണാം 🏆')
+    : (en ? 'Next Question →' : 'അടുത്ത ചോദ്യം →');
   nb.classList.remove('hidden');
 }
 
 function nextQuizQ() {
-  if (qIdx < activeQuizQs.length - 1) { qIdx++; renderQuiz(); }
-  else {
-    profile.stars += qScore;
-    saveProfile();
-    applyProfileUI();
-    playChime('cheer');
-    document.getElementById('quiz-active').classList.add('hidden');
-    document.getElementById('quiz-result').classList.remove('hidden');
-    document.getElementById('quiz-final-score').textContent = `${qScore} / ${activeQuizQs.length} ⭐`;
-    document.getElementById('quiz-res-sub').textContent = qScore >= Math.ceil(activeQuizQs.length * 0.75)
-      ? `അസാധ്യം ${profile.name || ''}! നീ ഒരു യഥാർത്ഥ el-fiqh.EC സ്റ്റാർ ആണ്!`
-      : 'വളരെ നന്നായി ചെയ്തു! പാഠങ്ങൾ ഒരിക്കൽ കൂടി കണ്ടു മുഴുവൻ നക്ഷത്രങ്ങളും നേടാം.';
-    const layer = document.getElementById('confetti-layer');
-    const cols = ['#059669', '#0284C7', '#EF5A29', '#F59E0B', '#10B981'];
-    layer.innerHTML = Array.from({ length: 28 }).map((_, i) => `<div class="confetti-bit absolute top-0 w-2.5 h-4 rounded-sm" style="left:${Math.random() * 100}%;background:${cols[i % 5]};animation-delay:${(Math.random() * 0.6).toFixed(2)}s;"></div>`).join('');
+  if (qIdx < activeQuizQs.length - 1) { qIdx++; renderQuiz(); return; }
+
+  const en = isEn();
+  const total = activeQuizQs.length;
+  const pct = Math.round((qScore / Math.max(1, total)) * 100);
+  const grade = getCertGrade(pct, en);
+  const dateStr = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+  const certId = makeCertId();
+  const recipientName = (profile.name || '').trim() || (en ? 'Dear Learner' : 'പ്രിയ കൂട്ടുകാരൻ');
+
+  lastCertData = { name: recipientName, score: qScore, total, pct, grade, dateStr, certId, roundNum: quizRoundNum };
+
+  profile.stars += qScore;
+  saveProfile();
+  applyProfileUI();
+  playChime('cheer');
+
+  document.getElementById('quiz-active').classList.add('hidden');
+  document.getElementById('quiz-result').classList.remove('hidden');
+  document.getElementById('cert-name-display').textContent = recipientName;
+  document.getElementById('quiz-final-score').textContent = `${qScore} / ${total}`;
+  const pctEl = document.getElementById('cert-percent');
+  if (pctEl) pctEl.textContent = `${pct}%`;
+  const gradeEl = document.getElementById('cert-grade');
+  if (gradeEl) gradeEl.textContent = grade;
+  const dateEl = document.getElementById('cert-date');
+  if (dateEl) dateEl.textContent = dateStr;
+  const idEl = document.getElementById('cert-id');
+  if (idEl) idEl.textContent = certId;
+  const titlePill = document.getElementById('cert-title-pill');
+  if (titlePill) titlePill.textContent = en ? 'Certificate of Excellence' : 'പ്രശസ്തി പത്രം';
+  const presentedEl = document.getElementById('cert-presented-to');
+  if (presentedEl) {
+    presentedEl.textContent = en
+      ? 'This certificate is proudly presented to'
+      : 'ഈ സർട്ടിഫിക്കറ്റ് അഭിമാനപൂർവ്വം സമർപ്പിക്കുന്നത്';
   }
+  document.getElementById('quiz-res-sub').textContent = en
+    ? `for completing Round ${quizRoundNum} (${total} questions) of the Shafi'i Fiqh Quiz on el-fiqh.EC.`
+    : `el-fiqh.EC ശാഫിഈ ഫിഖ്ഹ് ക്വിസ്സിലെ റൗണ്ട് ${quizRoundNum} (${total} ചോദ്യങ്ങൾ) വിജയകരമായി പൂർത്തിയാക്കിയതിന്.`;
+
+  const layer = document.getElementById('confetti-layer');
+  const cols = ['#059669', '#D4AF37', '#EF5A29', '#F59E0B', '#0F4C49'];
+  layer.innerHTML = Array.from({ length: 28 }).map((_, i) => `<div class="confetti-bit absolute top-0 w-2.5 h-4 rounded-sm" style="left:${Math.random() * 100}%;background:${cols[i % 5]};animation-delay:${(Math.random() * 0.6).toFixed(2)}s;"></div>`).join('');
+}
+
+function startNextQuizRound() {
+  document.getElementById('confetti-layer').innerHTML = '';
+  document.getElementById('quiz-result').classList.add('hidden');
+  document.getElementById('quiz-active').classList.remove('hidden');
+  prepareQuiz(true);
 }
 
 function restartQuiz() {
   document.getElementById('confetti-layer').innerHTML = '';
   document.getElementById('quiz-result').classList.add('hidden');
   document.getElementById('quiz-active').classList.remove('hidden');
-  prepareQuiz();
+  prepareQuiz(false);
+}
+
+function drawRoundedRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+function drawCertTextWrapped(ctx, text, cx, y, maxW, lineH) {
+  const words = String(text || '').split(' ');
+  let line = '', curY = y;
+  words.forEach((word, i) => {
+    const test = line ? `${line} ${word}` : word;
+    if (ctx.measureText(test).width > maxW && line) {
+      ctx.fillText(line, cx, curY);
+      line = word;
+      curY += lineH;
+    } else {
+      line = test;
+    }
+    if (i === words.length - 1 && line) ctx.fillText(line, cx, curY);
+  });
+  return curY;
+}
+
+async function downloadCertificatePng() {
+  const en = isEn();
+  const data = lastCertData || {
+    name: (profile.name || '').trim() || (en ? 'Dear Learner' : 'പ്രിയ കൂട്ടുകാരൻ'),
+    score: qScore,
+    total: activeQuizQs.length || QUIZ_ROUND_SIZE,
+    pct: activeQuizQs.length ? Math.round((qScore / activeQuizQs.length) * 100) : 0,
+    grade: getCertGrade(activeQuizQs.length ? Math.round((qScore / activeQuizQs.length) * 100) : 0, en),
+    dateStr: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
+    certId: document.getElementById('cert-id')?.textContent || makeCertId(),
+    roundNum: quizRoundNum || 1
+  };
+  // Always reflect latest edited profile name if user updated it
+  data.name = (profile.name || '').trim() || data.name;
+
+  try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (e) {}
+
+  const W = 1600, H = 1130;
+  const canvas = document.createElement('canvas');
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+
+  // Outer deep emerald background
+  const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+  bgGrad.addColorStop(0, '#0F4C49');
+  bgGrad.addColorStop(0.5, '#093432');
+  bgGrad.addColorStop(1, '#0F4C49');
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle gold outer border
+  ctx.strokeStyle = '#D4AF37';
+  ctx.lineWidth = 6;
+  drawRoundedRect(ctx, 22, 22, W - 44, H - 44, 28);
+  ctx.stroke();
+
+  // Inner ivory parchment surface
+  const pGrad = ctx.createRadialGradient(W / 2, 320, 80, W / 2, H / 2, 920);
+  pGrad.addColorStop(0, '#FFFFFF');
+  pGrad.addColorStop(0.62, '#FFFDF5');
+  pGrad.addColorStop(1, '#F8F0DA');
+  ctx.fillStyle = pGrad;
+  drawRoundedRect(ctx, 48, 48, W - 96, H - 96, 22);
+  ctx.fill();
+
+  // Crisp gold inner frame + dashed pinstripe
+  ctx.strokeStyle = '#D4AF37';
+  ctx.lineWidth = 5;
+  drawRoundedRect(ctx, 48, 48, W - 96, H - 96, 22);
+  ctx.stroke();
+
+  ctx.save();
+  ctx.setLineDash([12, 8]);
+  ctx.strokeStyle = 'rgba(212, 175, 55, 0.65)';
+  ctx.lineWidth = 2.5;
+  drawRoundedRect(ctx, 74, 74, W - 148, H - 148, 16);
+  ctx.stroke();
+  ctx.restore();
+
+  // Corner L-flourishes
+  const drawCorner = (x, y, sx, sy) => {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(sx, sy);
+    ctx.strokeStyle = '#B8891E';
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(0, 56); ctx.lineTo(0, 0); ctx.lineTo(56, 0);
+    ctx.stroke();
+    ctx.fillStyle = '#D4AF37';
+    ctx.beginPath(); ctx.arc(14, 14, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  };
+  drawCorner(92, 92, 1, 1);
+  drawCorner(W - 92, 92, -1, 1);
+  drawCorner(92, H - 92, 1, -1);
+  drawCorner(W - 92, H - 92, -1, -1);
+
+  // Faint background Islamic 8-point watermark
+  ctx.save();
+  ctx.translate(W / 2, H / 2 + 10);
+  ctx.strokeStyle = 'rgba(212, 175, 55, 0.09)';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(-210, -210, 420, 420);
+  ctx.rotate(Math.PI / 4);
+  ctx.strokeRect(-210, -210, 420, 420);
+  ctx.restore();
+
+  // Bismillah
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#0F4C49';
+  ctx.font = '700 42px "Amiri", serif';
+  ctx.fillText('بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ', W / 2, 165);
+
+  // Emblem: 8-point gold star + emerald circle + crescent
+  ctx.save();
+  ctx.translate(W / 2, 250);
+  ctx.fillStyle = 'rgba(212, 175, 55, 0.24)';
+  ctx.strokeStyle = '#D4AF37';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  for (let i = 0; i < 16; i++) {
+    const rad = (i % 2 === 0 ? 58 : 42);
+    const a = (i * Math.PI) / 8 - Math.PI / 2;
+    const px = Math.cos(a) * rad, py = Math.sin(a) * rad;
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#0F4C49';
+  ctx.beginPath(); ctx.arc(0, 0, 38, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#D4AF37'; ctx.lineWidth = 3; ctx.stroke();
+  // Crescent
+  ctx.fillStyle = '#FDE68A';
+  ctx.beginPath(); ctx.arc(0, 0, 21, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#0F4C49';
+  ctx.beginPath(); ctx.arc(8, -4, 17, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#FDE68A';
+  ctx.beginPath(); ctx.arc(14, -9, 3.5, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+
+  // Brand + Subtitle
+  ctx.fillStyle = '#9A7418';
+  ctx.font = '700 22px "Anek Malayalam", sans-serif';
+  ctx.fillText('EL-FIQH.EC  •  CERTIFICATE OF ACHIEVEMENT', W / 2, 344);
+
+  // Title Pill
+  const pillW = 470, pillH = 66, pillX = (W - pillW) / 2, pillY = 368;
+  const pillGrad = ctx.createLinearGradient(pillX, 0, pillX + pillW, 0);
+  pillGrad.addColorStop(0, '#0F4C49');
+  pillGrad.addColorStop(0.5, '#176B66');
+  pillGrad.addColorStop(1, '#0F4C49');
+  ctx.fillStyle = pillGrad;
+  drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 33);
+  ctx.fill();
+  ctx.strokeStyle = '#D4AF37'; ctx.lineWidth = 3; ctx.stroke();
+  ctx.fillStyle = '#FDE68A';
+  ctx.font = '800 32px "Anek Malayalam", sans-serif';
+  ctx.fillText(en ? 'CERTIFICATE OF EXCELLENCE' : 'പ്രശസ്തി പത്രം', W / 2, pillY + 44);
+
+  // Presented to
+  ctx.fillStyle = '#475569';
+  ctx.font = '500 26px "Anek Malayalam", sans-serif';
+  ctx.fillText(en ? 'This certificate is proudly presented to' : 'ഈ സർട്ടിഫിക്കറ്റ് അഭിമാനപൂർവ്വം സമർപ്പിക്കുന്നത്', W / 2, 488);
+
+  // Recipient Name (large emerald bold)
+  ctx.fillStyle = '#064E3B';
+  ctx.font = '800 72px "Anek Malayalam", sans-serif';
+  ctx.fillText(data.name, W / 2, 578);
+
+  // Gold divider line under name
+  const divGrad = ctx.createLinearGradient(W / 2 - 280, 0, W / 2 + 280, 0);
+  divGrad.addColorStop(0, 'rgba(212,175,55,0)');
+  divGrad.addColorStop(0.5, 'rgba(212,175,55,1)');
+  divGrad.addColorStop(1, 'rgba(212,175,55,0)');
+  ctx.fillStyle = divGrad;
+  ctx.fillRect(W / 2 - 280, 602, 560, 4);
+
+  // Description
+  ctx.fillStyle = '#334155';
+  ctx.font = '500 27px "Anek Malayalam", sans-serif';
+  const desc = en
+    ? `for successfully completing Round ${data.roundNum} (${data.total} Questions) of the Shafi'i Fiqh Quiz on el-fiqh.EC`
+    : `el-fiqh.EC ശാഫിഈ ഫിഖ്ഹ് ക്വിസ്സിലെ റൗണ്ട് ${data.roundNum} (${data.total} ചോദ്യങ്ങൾ) വിജയകരമായി പൂർത്തിയാക്കിയതിന്`;
+  drawCertTextWrapped(ctx, desc, W / 2, 656, 1140, 42);
+
+  // Score Box
+  const sbW = 780, sbH = 114, sbX = (W - sbW) / 2, sbY = 724;
+  ctx.fillStyle = '#FFFFFF';
+  drawRoundedRect(ctx, sbX, sbY, sbW, sbH, 24);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(212, 175, 55, 0.85)';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  const cols = [
+    { label: 'SCORE', val: `${data.score} / ${data.total}`, color: '#0F4C49' },
+    { label: 'PERCENTAGE', val: `${data.pct}%`, color: '#B45309' },
+    { label: 'GRADE', val: data.grade.replace(/^[^\w\u0D00-\u0D7F]+/, '').trim(), color: '#047857' }
+  ];
+  cols.forEach((c, idx) => {
+    const cx = sbX + (sbW / 3) * idx + sbW / 6;
+    if (idx > 0) {
+      ctx.fillStyle = 'rgba(212, 175, 55, 0.45)';
+      ctx.fillRect(sbX + (sbW / 3) * idx, sbY + 22, 2, sbH - 44);
+    }
+    ctx.fillStyle = '#64748B';
+    ctx.font = '700 16px "Anek Malayalam", sans-serif';
+    ctx.fillText(c.label, cx, sbY + 40);
+    ctx.fillStyle = c.color;
+    ctx.font = idx === 2 ? '800 28px "Anek Malayalam", sans-serif' : '800 36px "Anek Malayalam", sans-serif';
+    ctx.fillText(c.val, cx, sbY + 86);
+  });
+
+  // Footer rule
+  ctx.fillStyle = 'rgba(212, 175, 55, 0.45)';
+  ctx.fillRect(160, 886, W - 320, 2);
+
+  // Left: Date
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#94A3B8';
+  ctx.font = '700 16px "Anek Malayalam", sans-serif';
+  ctx.fillText('DATE', 180, 926);
+  ctx.fillStyle = '#1E293B';
+  ctx.font = '700 26px "Anek Malayalam", sans-serif';
+  ctx.fillText(data.dateStr, 180, 962);
+
+  // Center: Official Gold Seal
+  ctx.textAlign = 'center';
+  const sealX = W / 2, sealY = 944;
+  ctx.fillStyle = '#FEF3C7';
+  drawRoundedRect(ctx, sealX - 135, sealY - 34, 270, 68, 34);
+  ctx.fill();
+  ctx.strokeStyle = '#D4AF37'; ctx.lineWidth = 3; ctx.stroke();
+  ctx.fillStyle = '#0F4C49';
+  ctx.beginPath(); ctx.arc(sealX - 88, sealY, 22, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#FDE68A';
+  ctx.font = '800 24px sans-serif';
+  ctx.fillText('✓', sealX - 88, sealY + 9);
+  ctx.fillStyle = '#0F4C49';
+  ctx.font = '800 21px "Anek Malayalam", sans-serif';
+  ctx.fillText('el-fiqh.EC Verified', sealX + 22, sealY + 7);
+
+  // Right: Certificate ID
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#94A3B8';
+  ctx.font = '700 16px "Anek Malayalam", sans-serif';
+  ctx.fillText('CERTIFICATE ID', W - 180, 926);
+  ctx.fillStyle = '#1E293B';
+  ctx.font = '700 24px monospace';
+  ctx.fillText(data.certId, W - 180, 962);
+
+  // Source citation bottom line
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#64748B';
+  ctx.font = '500 20px "Anek Malayalam", sans-serif';
+  ctx.fillText("ഫത്ഹുൽ മുഈൻ (ശാഫിഈ മദ്ഹബ്) & ഖുലാസത്തുൽ ഫിഖ്ഹിൽ ഇസ്‌ലാമി • el-fiqh.EC", W / 2, 1030);
+
+  const safeName = data.name.replace(/[^\p{L}\p{N}_-]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 32) || 'learner';
+  const fileName = `el-fiqh-EC-certificate-${safeName}-R${data.roundNum}.png`;
+
+  const triggerDownload = (url, revoke = false) => {
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    if (revoke) setTimeout(() => URL.revokeObjectURL(url), 1500);
+    showToast(en ? 'Certificate downloaded! 🎉' : 'സർട്ടിഫിക്കറ്റ് ഡൗൺലോഡ് ചെയ്തു! 🎉');
+  };
+
+  if (canvas.toBlob) {
+    canvas.toBlob((blob) => {
+      if (blob) triggerDownload(URL.createObjectURL(blob), true);
+      else triggerDownload(canvas.toDataURL('image/png'), false);
+    }, 'image/png');
+  } else {
+    triggerDownload(canvas.toDataURL('image/png'), false);
+  }
 }
 
 // ============================================================================
