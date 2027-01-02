@@ -651,6 +651,7 @@ function completeLesson(lessonId, badgeName, icon) {
   stopAllAudio();
   const overlay = document.getElementById('kf-check');
   const box = overlay.firstElementChild;
+  const checkDeck = shuffleArr(lessonCheckBank[lessonId]);
   let n = 0;
 
   function add(tag, text, cls) {
@@ -662,10 +663,10 @@ function completeLesson(lessonId, badgeName, icon) {
   }
 
   function show() {
-    const [question, right, ...others] = lessonCheckBank[lessonId][n];
+    const [question, right, ...others] = checkDeck[n];
     let answered = false;
     box.innerHTML = '';
-    add('p', `⭐ ${n + 1} / ${lessonCheckBank[lessonId].length}`);
+    add('p', `⭐ ${n + 1} / ${checkDeck.length}`);
     add('h3', question);
     shuffleArr([right, ...others]).forEach(answer => {
       const btn = add('button', answer, 'opt');
@@ -682,7 +683,7 @@ function completeLesson(lessonId, badgeName, icon) {
         playChime('success');
         setTimeout(() => {
           if (overlay.style.display === 'none') return;
-          if (++n < lessonCheckBank[lessonId].length) return show();
+          if (++n < checkDeck.length) return show();
           overlay.style.display = 'none';
           finishLessonReward(lessonId, badgeName, icon);
         }, 850);
@@ -1989,10 +1990,20 @@ function switchGame(num) {
   if (num === 8 && typeof initTreasureMap === 'function') initTreasureMap();
 }
 
+function randomInt(max) {
+  if (max <= 1) return 0;
+  if (window.crypto && window.crypto.getRandomValues) {
+    const arr = new Uint32Array(1);
+    window.crypto.getRandomValues(arr);
+    return arr[0] % max;
+  }
+  return Math.floor(Math.random() * max);
+}
+
 function shuffleArr(arr) {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = randomInt(i + 1);
     [a[i], a[j]] = [a[j], a[i]];
   }
   return a;
@@ -2032,6 +2043,9 @@ let orderMode = 'wudu', orderBank = [], orderPlaced = [];
 function initOrderGame(mode) {
   orderMode = mode;
   orderBank = shuffleArr(orderSets[mode]);
+  if (orderBank.length > 1 && orderBank.every((it, i) => it.id === i + 1)) {
+    orderBank = shuffleArr(orderBank);
+  }
   orderPlaced = [];
   document.getElementById('ord-mode-wudu').className = `px-3 py-1.5 rounded-lg text-xs font-bold transition ${mode === 'wudu' ? 'bg-slate-900 text-white' : 'text-slate-600'}`;
   document.getElementById('ord-mode-salah').className = `px-3 py-1.5 rounded-lg text-xs font-bold transition ${mode === 'salah' ? 'bg-slate-900 text-white' : 'text-slate-600'}`;
@@ -2638,7 +2652,7 @@ let mdDeck = [], mdIdx = 0, mdSpotFound = false, mdFirstTryHits = 0, mdHadMiss =
 
 function initMistakeDetective() {
   const tier = getGameDifficulty();
-  mdDeck = mdCases.filter(c => c.tier <= tier);
+  mdDeck = shuffleArr(mdCases.filter(c => c.tier <= tier));
   mdIdx = 0; mdSpotFound = false; mdFirstTryHits = 0; mdHadMiss = false;
   document.getElementById('md-result')?.classList.add('hidden');
   document.getElementById('md-next-btn')?.classList.add('hidden');
@@ -2657,7 +2671,8 @@ function renderMistakeCase() {
   const fb = document.getElementById('md-feedback');
   if (fb) fb.classList.add('hidden');
 
-  document.getElementById('md-spot-btns').innerHTML = item.spots.map(s => `
+  const shuffledSpots = shuffleArr(item.spots);
+  document.getElementById('md-spot-btns').innerHTML = shuffledSpots.map(s => `
     <button type="button" onclick="pickMistakeSpot('${s.id}')"
       class="game-touch-btn px-4 py-3 rounded-2xl bg-slate-50 hover:bg-amber-50 border-2 border-slate-200 text-slate-800 font-bold text-xs sm:text-sm text-left transition">
       ${s.label}
@@ -2793,9 +2808,9 @@ function renderMosqueSvg(built, total) {
 
 function initMosqueBuilder() {
   const tier = getGameDifficulty();
-  if (tier === 1) mbDeck = mbQuestions.filter(q => q.tier === 1);
-  else if (tier === 2) mbDeck = mbQuestions.filter(q => q.tier <= 2).slice(0, 8);
-  else mbDeck = [...mbQuestions.filter(q => q.tier === 3), ...mbQuestions.filter(q => q.tier === 2)].slice(0, 8);
+  if (tier === 1) mbDeck = shuffleArr(mbQuestions.filter(q => q.tier === 1));
+  else if (tier === 2) mbDeck = shuffleArr(mbQuestions.filter(q => q.tier <= 2)).slice(0, 8);
+  else mbDeck = shuffleArr([...mbQuestions.filter(q => q.tier === 3), ...mbQuestions.filter(q => q.tier === 2)]).slice(0, 8);
 
   mbBuilt = 0; mbMistakes = 0;
   document.getElementById('mb-q-box').classList.remove('hidden');
@@ -2885,7 +2900,7 @@ function initMemoryMatch(mode) {
   mmMode = mode || 'dua';
   const tier = getGameDifficulty();
   mmTotalPairs = tier === 1 ? 4 : (tier === 2 ? 6 : 8);
-  const pool = mmSets[mmMode].filter(p => p.tier <= tier).slice(0, mmTotalPairs);
+  const pool = shuffleArr(mmSets[mmMode].filter(p => p.tier <= tier)).slice(0, mmTotalPairs);
   mmCards = shuffleArr(pool.flatMap((p, idx) => [
     { id: `${idx}-a`, pair: idx, text: p.a, side: 'a', exp: p.exp, flipped: false, matched: false },
     { id: `${idx}-b`, pair: idx, text: p.b, side: 'b', exp: p.exp, flipped: false, matched: false }
@@ -2992,7 +3007,7 @@ let tmDeck = [], tmPos = 0, tmMistakes = 0, tmDone = false;
 
 function initTreasureMap() {
   const tier = getGameDifficulty();
-  tmDeck = tmStops.filter(s => s.tier <= tier);
+  tmDeck = shuffleArr(tmStops.filter(s => s.tier <= tier));
   tmPos = 0; tmMistakes = 0; tmDone = false;
   document.getElementById('tm-challenge-box').classList.remove('hidden');
   document.getElementById('tm-feedback').classList.add('hidden');
@@ -3548,7 +3563,7 @@ let activeQuizQs = [], qIdx = 0, qScore = 0, qLocked = false;
 
 function prepareQuiz() {
   const tier = getUserTier();
-  const pool = baseQuizQs.filter(q => q.tier <= tier);
+  const pool = shuffleArr(baseQuizQs.filter(q => q.tier <= tier));
   activeQuizQs = pool.map(q => ({ ...q, opts: shuffleArr(q.opts) }));
   qIdx = 0; qScore = 0;
   document.getElementById('quiz-score').textContent = '0';
@@ -5003,6 +5018,14 @@ window.addEventListener('DOMContentLoaded', async () => {
       ml: 'ഫത്ഹുൽ മുഈൻ (ശാഫിഈ മദ്ഹബ്) ലളിത പഠനവേദി',
       en: "Simple Fathul Mu'een (Shafi'i Madhhab) Learning Hub"
     },
+    quickMasala: { ml: 'മസ്അല & Q&A', en: "Fiqh & Q&A" },
+    quickMasalaSub: { ml: '15 പാഠങ്ങൾ • 50+ Q&A', en: '15 Lessons • 50+ Q&As' },
+    quickStories: { ml: 'ഫിഖ്ഹ് കഥകൾ', en: 'Fiqh Stories' },
+    quickStoriesSub: { ml: '17 മസ്അല കഥകൾ', en: '17 Lesson Stories' },
+    quickGames: { ml: 'കളികൾ', en: 'Games' },
+    quickGamesSub: { ml: '8 രസകരമായ ഗെയിമുകൾ', en: '8 Interactive Games' },
+    quickQuiz: { ml: 'ക്വിസ്', en: 'Quiz' },
+    quickQuizSub: { ml: 'Shuffled • സർട്ടിഫിക്കറ്റ്', en: 'Shuffled • Certificate' },
     gardenTag: {
       ml: 'പഠനത്തോട്ടവും പള്ളിയും',
       en: 'Learning Garden & Mosque'

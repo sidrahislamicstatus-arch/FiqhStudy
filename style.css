@@ -87,14 +87,28 @@ header {
   background: transparent !important;
   border: 0 !important;
 }
-header > div > div:nth-child(2),
+header > div > div:nth-child(3),
 header h1 + p {
   display: none !important;
 }
 main .rounded-3xl,
 main .media-card {
   border: 0 !important;
-  box-shadow: 0 8px 24px -12px rgba(30, 64, 90, 0.22) !important;
+  box-shadow: 0 8px 24px -12px rgba(30, 64, 90, 0.18) !important;
+}
+.home-quick-tile {
+  min-height: 102px;
+  box-shadow: 0 4px 14px -10px rgba(15, 23, 42, 0.22);
+}
+.home-quick-tile:hover {
+  transform: translateY(-2px);
+}
+.home-quick-tile:active {
+  transform: scale(0.98);
+}
+html.dark .home-quick-tile {
+  background: #14262D !important;
+  border-color: #2B444D !important;
 }
 
 /* ---------- Animations ---------- */

@@ -63,57 +63,58 @@
 
   <!-- ==================== HEADER ==================== -->
   <header class="bg-white border-b border-slate-200">
-    <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-col gap-3">
-      <div class="flex flex-wrap items-center justify-between gap-3">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex flex-col gap-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
         <!-- Logo -->
-        <div class="flex items-center gap-3">
-          <div class="w-11 h-11 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-2xl shadow-sm shrink-0">🕌</div>
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-xl shadow-sm shrink-0">🕌</div>
           <div>
-            <h1 class="notranslate text-lg sm:text-2xl font-extrabold text-slate-900 tracking-tight leading-tight">
+            <h1 class="notranslate text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight leading-tight">
               el-fiqh.EC
             </h1>
-            <p data-i18n="brandSub" class="notranslate text-slate-500 text-[11px] sm:text-xs font-medium">ഫത്ഹുൽ മുഈൻ (ശാഫിഈ മദ്ഹബ്) ലളിത പഠനവേദി</p>
+            <p data-i18n="brandSub" class="notranslate text-slate-500 text-[11px] font-medium">ഫത്ഹുൽ മുഈൻ (ശാഫിഈ മദ്ഹബ്) ലളിത പഠനവേദി</p>
           </div>
         </div>
 
-        <!-- Right Controls: Profile Pill, Child Login, Dark/Light, Language, Download, Mute -->
-        <div class="flex flex-wrap items-center gap-2">
-          <button onclick="openProfileModal()" id="header-profile-pill"
-            class="notranslate inline-flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-950 font-bold text-xs transition">
-            <span id="header-mascot-mini" class="w-6 h-6 inline-flex items-center justify-center"></span>
-            <span id="header-child-name">കൂട്ടുകാരൻ</span>
-            <span class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px]">⭐ <span id="header-stars">0</span></span>
-          </button>
+        <!-- Profile Pill -->
+        <button onclick="openProfileModal()" id="header-profile-pill"
+          class="notranslate inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-950 font-bold text-xs transition">
+          <span id="header-mascot-mini" class="w-5 h-5 inline-flex items-center justify-center"></span>
+          <span id="header-child-name">കൂട്ടുകാരൻ</span>
+          <span class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px]">⭐ <span id="header-stars">0</span></span>
+        </button>
+      </div>
 
-          <button id="child-auth-btn" onclick="openChildLogin()"
-            class="notranslate px-3 py-2 rounded-xl bg-white border border-slate-200 font-semibold text-xs transition">
-            👤 ലോഗിൻ
-          </button>
+      <!-- Compact Single Toolbar Row -->
+      <div class="flex flex-wrap items-center justify-center sm:justify-end gap-1.5">
+        <button id="child-auth-btn" onclick="openChildLogin()"
+          class="notranslate px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 font-semibold text-xs transition">
+          👤 ലോഗിൻ
+        </button>
 
-          <button id="theme-btn" onclick="toggleTheme()"
-            class="notranslate px-3 py-2 rounded-xl bg-white border border-slate-200 font-semibold text-xs transition">
-            🌙 ഡാർക്ക്
-          </button>
+        <button id="lang-btn" type="button" onclick="toggleLanguage()" aria-label="Switch language"
+          class="notranslate px-2.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 font-semibold text-xs transition">
+          🌐 English
+        </button>
 
-          <button id="lang-btn" type="button" onclick="toggleLanguage()" aria-label="Switch language"
-            class="notranslate px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 font-semibold text-xs transition">
-            🌐 English
-          </button>
+        <button id="theme-btn" onclick="toggleTheme()"
+          class="notranslate px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 font-semibold text-xs transition">
+          🌙 ഡാർക്ക്
+        </button>
 
-          <button id="install-app-btn" onclick="handleInstallAppClick()"
-            class="notranslate inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition">
-            📲 Download App
-          </button>
+        <button onclick="toggleGlobalMute()" id="mute-btn" aria-label="Sound Toggle"
+          class="notranslate px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs border border-slate-200 transition">
+          🔊 ശബ്ദം
+        </button>
 
-          <button onclick="toggleGlobalMute()" id="mute-btn" aria-label="Sound Toggle"
-            class="notranslate px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs border border-slate-200 transition">
-            🔊 ശബ്ദം
-          </button>
-        </div>
+        <button id="install-app-btn" onclick="handleInstallAppClick()"
+          class="notranslate inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition">
+          📲 Download App
+        </button>
       </div>
 
       <!-- Hidden Legacy Row (preserved for compatibility) -->
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100">
+      <div class="hidden flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100">
         <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
           <button onclick="setAgeLevel('little')" id="age-btn-little" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">🐣 9 വയസ്സിന് താഴെ</button>
           <button onclick="setAgeLevel('big')" id="age-btn-big" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">📚 9–15 വയസ്സ്</button>
@@ -129,7 +130,7 @@
 
   <!-- ==================== ADMIN CONTROL BAR ==================== -->
   <div id="admin-bar" class="hidden bg-slate-900 text-white border-b border-slate-800">
-    <div class="max-w-6xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5 text-xs sm:text-sm">
+    <div class="max-w-3xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5 text-xs sm:text-sm">
       <div class="flex flex-wrap items-center gap-2.5">
         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-600/20 text-emerald-300 border border-emerald-500/40 font-bold">
           🛡️ അഡ്മിൻ: <span id="admin-email-badge"></span>
@@ -155,13 +156,13 @@
 
   <!-- ==================== FIXED BOTTOM NAVIGATION ==================== -->
   <nav class="sticky top-0 z-30 bg-page/95 backdrop-blur-md border-b border-slate-200">
-    <div class="max-w-6xl mx-auto px-3 py-2.5">
+    <div class="max-w-3xl mx-auto px-3 py-2">
       <div class="flex gap-2 overflow-x-auto no-scrollbar" role="tablist" id="main-nav"></div>
     </div>
   </nav>
 
   <!-- ==================== MAIN CONTENT ==================== -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
+  <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-5 sm:py-6">
 
     <!-- ========================================================= -->
     <!-- TAB 1: തുടക്കം (Home: Welcome, Road Map, Garden, Deed)    -->
@@ -280,16 +281,53 @@
         </div>
       </div>
 
-      <!-- Interactive Mosque & Garden Visual Progress + Winding Road Learning Path -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        <!-- SVG Mosque & Garden -->
-        <div class="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm flex flex-col justify-between space-y-4">
+      <!-- Instant Quick Access Grid (Catch all main sections at a glance) -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <button type="button" onclick="switchTab('masala')"
+          class="notranslate home-quick-tile bg-white rounded-2xl p-3.5 text-center border border-slate-200 hover:border-emerald-300 transition flex flex-col items-center gap-1.5">
+          <span class="w-10 h-10 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center text-xl">📚</span>
+          <span data-i18n="quickMasala" class="font-bold text-slate-900 text-xs sm:text-sm leading-tight">മസ്അല &amp; Q&amp;A</span>
+          <span data-i18n="quickMasalaSub" class="text-[11px] font-medium text-slate-500">15 പാഠങ്ങൾ • 50+ Q&amp;A</span>
+        </button>
+
+        <button type="button" onclick="switchTab('stories')"
+          class="notranslate home-quick-tile bg-white rounded-2xl p-3.5 text-center border border-slate-200 hover:border-amber-300 transition flex flex-col items-center gap-1.5">
+          <span class="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center text-xl">📖</span>
+          <span data-i18n="quickStories" class="font-bold text-slate-900 text-xs sm:text-sm leading-tight">ഫിഖ്ഹ് കഥകൾ</span>
+          <span data-i18n="quickStoriesSub" class="text-[11px] font-medium text-slate-500">17 മസ്അല കഥകൾ</span>
+        </button>
+
+        <button type="button" onclick="switchTab('games')"
+          class="notranslate home-quick-tile bg-white rounded-2xl p-3.5 text-center border border-slate-200 hover:border-orange-300 transition flex flex-col items-center gap-1.5">
+          <span class="w-10 h-10 rounded-xl bg-orange-50 text-[#EF5A29] flex items-center justify-center text-xl">🎮</span>
+          <span data-i18n="quickGames" class="font-bold text-slate-900 text-xs sm:text-sm leading-tight">കളികൾ</span>
+          <span data-i18n="quickGamesSub" class="text-[11px] font-medium text-slate-500">8 രസകരമായ ഗെയിമുകൾ</span>
+        </button>
+
+        <button type="button" onclick="switchTab('quiz')"
+          class="notranslate home-quick-tile bg-white rounded-2xl p-3.5 text-center border border-slate-200 hover:border-emerald-300 transition flex flex-col items-center gap-1.5">
+          <span class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-xl">⭐</span>
+          <span data-i18n="quickQuiz" class="font-bold text-slate-900 text-xs sm:text-sm leading-tight">ക്വിസ്</span>
+          <span data-i18n="quickQuizSub" class="text-[11px] font-medium text-slate-500">Shuffled • സർട്ടിഫിക്കറ്റ്</span>
+        </button>
+      </div>
+
+      <!-- Focused Single-Column Ordered Sections -->
+      <div class="space-y-5">
+        <!-- 1. Winding Road Map -->
+        <div class="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200 space-y-3">
           <div class="flex items-center justify-between gap-2">
-            <div>
-              <span data-i18n="gardenTag" class="notranslate px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold border border-emerald-200">പഠനത്തോട്ടവും പള്ളിയും</span>
-              <h3 data-i18n="gardenTitle" class="notranslate text-lg sm:text-xl font-bold text-slate-900 mt-1">ഓരോ പാഠവും ഒരു മരവും വിളക്കും! 🌳🕌</h3>
-            </div>
+            <h3 data-i18n="pathTitle" class="notranslate text-base sm:text-lg font-bold text-slate-900">🗺️ എന്റെ പഠനവഴി</h3>
             <span id="garden-progress-pill" class="notranslate px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-xs font-semibold">0 / 4 പാഠങ്ങൾ</span>
+          </div>
+          <div id="learning-map-list" class="space-y-2.5"></div>
+        </div>
+
+        <!-- 2. SVG Mosque & Garden + Badges -->
+        <div class="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200 space-y-3.5">
+          <div>
+            <span data-i18n="gardenTag" class="notranslate px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold border border-emerald-200">പഠനത്തോട്ടവും പള്ളിയും</span>
+            <h3 data-i18n="gardenTitle" class="notranslate text-base sm:text-lg font-bold text-slate-900 mt-1">ഓരോ പാഠവും ഒരു മരവും വിളക്കും! 🌳🕌</h3>
           </div>
 
           <div id="mosque-garden-wrap" class="media-card p-3 bg-gradient-to-b from-sky-50 via-white to-emerald-50"></div>
@@ -300,27 +338,20 @@
           </div>
         </div>
 
-        <!-- Winding Road Map + Today's One Good Deed -->
-        <div class="lg:col-span-5 flex flex-col gap-5">
-          <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-3">
-            <h3 data-i18n="pathTitle" class="notranslate text-base sm:text-lg font-bold text-slate-900">🗺️ എന്റെ പഠനവഴി</h3>
-            <div id="learning-map-list" class="space-y-2.5"></div>
+        <!-- 3. Today's One Good Deed -->
+        <div class="bg-gradient-to-br from-orange-50 via-white to-amber-50 rounded-3xl p-4 sm:p-5 border border-orange-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <span data-i18n="deedTag" class="notranslate px-2.5 py-0.5 rounded-full bg-[#EF5A29] text-white text-xs font-semibold">🌟 ഇന്നത്തെ ഒരു നന്മ</span>
           </div>
-
-          <div class="bg-gradient-to-br from-orange-50 via-white to-amber-50 rounded-3xl p-5 border-2 border-orange-200 shadow-sm space-y-3">
-            <div class="flex items-center justify-between">
-              <span data-i18n="deedTag" class="notranslate px-2.5 py-0.5 rounded-full bg-[#EF5A29] text-white text-xs font-semibold">🌟 ഇന്നത്തെ ഒരു നന്മ</span>
-            </div>
-            <p id="daily-deed-text" class="text-slate-800 font-medium text-sm sm:text-base leading-snug"></p>
-            <div class="flex items-center justify-between gap-2 pt-1">
-              <button onclick="completeDailyDeed()" id="daily-deed-btn"
-                class="notranslate px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm shadow-sm transition">
-                ഞാൻ ചെയ്തു! 🌟
-              </button>
-              <button data-i18n="nextDeedBtn" onclick="nextDailyDeed()" class="notranslate px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-600 font-medium text-xs">
-                മറ്റൊരു നന്മ ↻
-              </button>
-            </div>
+          <p id="daily-deed-text" class="text-slate-800 font-medium text-sm sm:text-base leading-snug"></p>
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <button onclick="completeDailyDeed()" id="daily-deed-btn"
+              class="notranslate px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm shadow-sm transition">
+              ഞാൻ ചെയ്തു! 🌟
+            </button>
+            <button data-i18n="nextDeedBtn" onclick="nextDailyDeed()" class="notranslate px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-600 font-medium text-xs">
+              മറ്റൊരു നന്മ ↻
+            </button>
           </div>
         </div>
       </div>
@@ -1402,7 +1433,8 @@ service cloud.firestore {
   <button id="elf-report" class="elf-btn">⚠️ തെറ്റ് റിപ്പോർട്ട് ചെയ്യുക</button>
 
   <!-- ==================== FOOTER ==================== -->
-  <footer class="mt-auto bg-white border-t border-slate-200 py-6 px-4 text-center text-xs sm:text-sm text-slate-500 space-y-3">
+  <footer class="mt-auto bg-white border-t border-slate-200 py-6 px-4 text-center text-xs sm:text-sm text-slate-500">
+    <div class="max-w-2xl mx-auto space-y-3">
     <p class="notranslate font-bold text-slate-800">el-fiqh.EC</p>
     <p data-i18n="footerDesc" class="notranslate">ശയ്ഖ് സയ്നുദ്ദീൻ മഖ്ദൂം (റ) രചിച്ച 'ഫത്ഹുൽ മുഈൻ' (ശാഫിഈ മദ്ഹബ്), 'ഖുലാസത്തുൽ ഫിഖ്ഹിൽ ഇസ്‌ലാമി' എന്നിവ അടിസ്ഥാനമാക്കി നിർമ്മിച്ചത്.</p>
 
@@ -1440,6 +1472,7 @@ service cloud.firestore {
         class="notranslate px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs border border-slate-200 transition">
         🔐 അഡ്മിൻ
       </button>
+    </div>
     </div>
   </footer>
 
