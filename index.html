@@ -627,18 +627,33 @@
     </section>
 
     <!-- ========================================================= -->
-    <!-- TAB 7: കളിക്കാം (3 Interactive Mini-Games)                -->
+    <!-- TAB 7: കളിക്കാം (8 Interactive Mini-Games)                -->
     <!-- ========================================================= -->
     <section id="panel-games" class="tab-panel hidden fade-up space-y-6">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">🎮 കളിച്ചു പഠിക്കാം!</h2>
-          <p class="text-xs sm:text-sm text-slate-500">3 രസകരമായ ഗെയിമുകളിലൂടെ വുളൂഉം നിസ്കാരവും ഉറപ്പിക്കാം.</p>
+      <div class="space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">🎮 കളിച്ചു പഠിക്കാം!</h2>
+            <p class="text-xs sm:text-sm text-slate-500">8 രസകരമായ ഗെയിമുകളിലൂടെ വുളൂഉം നിസ്കാരവും ഫിഖ്ഹും ഉറപ്പിക്കാം.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex rounded-xl bg-white p-1 border border-slate-200 shadow-sm" role="group" aria-label="Difficulty">
+              <button type="button" onclick="setGameDifficulty(1)" id="gdiff-1" class="game-touch-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition">🐣 &lt;9</button>
+              <button type="button" onclick="setGameDifficulty(2)" id="gdiff-2" class="game-touch-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition">📚 9–15</button>
+              <button type="button" onclick="setGameDifficulty(3)" id="gdiff-3" class="game-touch-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition">🎓 15+</button>
+            </div>
+            <button type="button" id="games-mute-btn" onclick="toggleGlobalMute()" class="game-touch-btn px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs border border-slate-200 transition">🔊 ശബ്ദം</button>
+          </div>
         </div>
-        <div class="inline-flex rounded-xl bg-white p-1 border border-slate-200 shadow-sm self-start flex-wrap">
-          <button onclick="switchGame(1)" id="gbtn-1" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">1. ക്രമത്തിൽ അടുക്കാം</button>
-          <button onclick="switchGame(2)" id="gbtn-2" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">2. വേർതിരിക്കാം</button>
-          <button onclick="switchGame(3)" id="gbtn-3" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">3. തൊട്ടു കാണിക്കാം</button>
+        <div class="flex flex-wrap gap-2 rounded-2xl bg-white p-2 border border-slate-200 shadow-sm">
+          <button type="button" onclick="switchGame(1)" id="gbtn-1" class="game-touch-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition">1. ക്രമത്തിൽ അടുക്കാം</button>
+          <button type="button" onclick="switchGame(2)" id="gbtn-2" class="game-touch-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition">2. വേർതിരിക്കാം</button>
+          <button type="button" onclick="switchGame(3)" id="gbtn-3" class="game-touch-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition">3. തൊട്ടു കാണിക്കാം</button>
+          <button type="button" onclick="switchGame(4)" id="gbtn-4" class="game-touch-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition">4. 💧 ജല രക്ഷ</button>
+          <button type="button" onclick="switchGame(5)" id="gbtn-5" class="game-touch-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition">5. 🔎 തെറ്റ് കണ്ടെത്താം</button>
+          <button type="button" onclick="switchGame(6)" id="gbtn-6" class="game-touch-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition">6. 🕌 പള്ളി പണിയാം</button>
+          <button type="button" onclick="switchGame(7)" id="gbtn-7" class="game-touch-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition">7. 🃏 ഓർമ്മക്കളി</button>
+          <button type="button" onclick="switchGame(8)" id="gbtn-8" class="game-touch-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition">8. 🗺️ നിധി ഭൂപടം</button>
         </div>
       </div>
 
@@ -717,6 +732,153 @@
             </div>
             <button onclick="initTapGame(tapMode)" class="px-4 py-2 rounded-xl bg-slate-900 text-white font-bold text-xs">🔄 വീണ്ടും കളിക്കാം</button>
           </div>
+        </div>
+      </div>
+
+      <!-- GAME 4: WATER RESCUE -->
+      <div id="game-panel-4" class="hidden bg-white rounded-3xl p-5 sm:p-7 border border-slate-200 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 text-xs font-bold">ഗെയിം 4 • ജല രക്ഷ</span>
+            <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">💧 വുളൂഇന് പറ്റുന്ന ശുദ്ധജലം പിടിക്കൂ!</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">മുകളിൽ നിന്ന് ഒഴുകുന്ന പാത്രങ്ങളിൽ <strong>മഴ, കിണർ, പുഴ, കടൽ</strong> വെള്ളം തൊട്ടു പിടിക്കൂ. ചായ, പാൽ, ജ്യൂസ് എന്നിവ ഒഴിവാക്കൂ!</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs font-extrabold">
+            <span id="wr-score-pill" class="px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800">പിടിച്ചത്: 0 / 6</span>
+            <span id="wr-lives-pill" class="hidden px-3 py-1.5 rounded-full bg-rose-50 border border-rose-200 text-rose-700">❤️❤️❤️</span>
+          </div>
+        </div>
+
+        <div id="wr-arena" class="wr-arena">
+          <div id="wr-start-overlay" class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center gap-3 bg-sky-900/20 backdrop-blur-[1px] z-10">
+            <span class="text-5xl">🌧️ 🪣 🏞️ 🌊</span>
+            <p class="text-sm sm:text-base font-extrabold text-slate-900 bg-white/90 px-4 py-2 rounded-2xl shadow-sm">ശുദ്ധജല പാത്രങ്ങൾ മാത്രം തൊട്ടു പിടിക്കാം!</p>
+            <button type="button" onclick="startWaterRescue()" class="game-touch-btn px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm sm:text-base shadow-md transition">▶️ കളി തുടങ്ങൂ</button>
+          </div>
+        </div>
+
+        <div id="wr-feedback" class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-bold text-slate-700 text-center">
+          തുടങ്ങാൻ "▶️ കളി തുടങ്ങൂ" അമർത്തൂ!
+        </div>
+        <div id="wr-result" class="hidden p-5 rounded-2xl bg-emerald-50 border border-emerald-200 text-center space-y-2"></div>
+
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="wr-toggle-btn" onclick="toggleWaterRescuePause()" class="hidden game-touch-btn px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm">⏸️ നിർത്തുക</button>
+          <button type="button" onclick="initWaterRescue()" class="game-touch-btn px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm">🔄 വീണ്ടും കളിക്കാം</button>
+        </div>
+      </div>
+
+      <!-- GAME 5: MISTAKE DETECTIVE -->
+      <div id="game-panel-5" class="hidden bg-white rounded-3xl p-5 sm:p-7 border border-slate-200 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">ഗെയിം 5 • തെറ്റ് കണ്ടെത്താം</span>
+            <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">🔎 ചിത്രത്തിലെ ഒരു ചെറിയ തെറ്റ് കണ്ടെത്തൂ!</h3>
+          </div>
+          <span id="md-progress-pill" class="px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-xs font-extrabold">കേസ് 1 / 3</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+          <div class="md:col-span-6 space-y-3">
+            <div id="md-scene-box" class="media-card p-4 flex items-center justify-center min-h-[240px] bg-gradient-to-b from-white to-slate-50"></div>
+            <p id="md-scene-caption" class="text-xs sm:text-sm font-bold text-slate-700 text-center"></p>
+          </div>
+          <div class="md:col-span-6 space-y-4">
+            <div id="md-step1-box" class="space-y-2.5">
+              <p class="text-sm font-extrabold text-slate-900">1. തെറ്റ് എവിടെയാണ്? തൊട്ടു കാണിക്കൂ:</p>
+              <div id="md-spot-btns" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+            </div>
+            <div id="md-step2-box" class="hidden space-y-2.5">
+              <p class="text-sm font-extrabold text-emerald-900">2. ശരിയായ രീതി തിരഞ്ഞെടുക്കൂ:</p>
+              <div id="md-fix-btns" class="space-y-2.5"></div>
+            </div>
+            <div id="md-feedback" class="hidden p-4 rounded-2xl text-xs sm:text-sm font-bold leading-relaxed"></div>
+            <button type="button" id="md-next-btn" onclick="nextMistakeCase()" class="hidden game-touch-btn px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm">അടുത്ത ചിത്രം →</button>
+          </div>
+        </div>
+        <div id="md-result" class="hidden p-5 rounded-2xl bg-emerald-50 border border-emerald-200 text-center space-y-2"></div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="initMistakeDetective()" class="game-touch-btn px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm">🔄 വീണ്ടും കളിക്കാം</button>
+        </div>
+      </div>
+
+      <!-- GAME 6: MOSQUE BUILDER -->
+      <div id="game-panel-6" class="hidden bg-white rounded-3xl p-5 sm:p-7 border border-slate-200 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">ഗെയിം 6 • പള്ളി പണിയാം</span>
+            <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">🕌 ഓരോ ശരിയുത്തരത്തിലും ഒരു ഭാഗം കൂട്ടിച്ചേർക്കാം!</h3>
+          </div>
+          <span id="mb-progress-pill" class="px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-extrabold">ഭാഗം 0 / 6</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+          <div class="md:col-span-6 space-y-2">
+            <div id="mb-svg-box" class="media-card p-3 flex items-center justify-center min-h-[250px] bg-gradient-to-b from-sky-50 to-emerald-50"></div>
+            <p id="mb-part-label" class="text-xs font-bold text-emerald-800 text-center">ആദ്യത്തെ ശരിയുത്തരത്തിൽ തറ ഉയർത്താം!</p>
+          </div>
+          <div class="md:col-span-6 space-y-4">
+            <div id="mb-q-box" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+              <p id="mb-q-text" class="text-sm sm:text-base font-extrabold text-slate-900 leading-relaxed"></p>
+              <div id="mb-opts" class="space-y-2.5"></div>
+            </div>
+            <div id="mb-feedback" class="hidden p-4 rounded-2xl text-xs sm:text-sm font-bold leading-relaxed"></div>
+            <div id="mb-result" class="hidden p-5 rounded-2xl bg-emerald-50 border border-emerald-200 text-center space-y-2"></div>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="initMosqueBuilder()" class="game-touch-btn px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm">🔄 വീണ്ടും പണിയാം</button>
+        </div>
+      </div>
+
+      <!-- GAME 7: MEMORY MATCH -->
+      <div id="game-panel-7" class="hidden bg-white rounded-3xl p-5 sm:p-7 border border-slate-200 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-xs font-bold">ഗെയിം 7 • ഓർമ്മക്കളി</span>
+            <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">🃏 കാർഡുകൾ മറിച്ച് ജോഡി കണ്ടെത്താം!</h3>
+          </div>
+          <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+            <button type="button" onclick="initMemoryMatch('dua')" id="mm-mode-dua" class="game-touch-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">🤲 ദുആ &amp; സമയം</button>
+            <button type="button" onclick="initMemoryMatch('rakaat')" id="mm-mode-rakaat" class="game-touch-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">🕌 നിസ്കാരം &amp; റക്അത്ത്</button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold">
+          <span id="mm-pairs-pill" class="px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800">ജോഡികൾ: 0 / 4</span>
+          <span id="mm-moves-pill" class="px-3 py-1.5 rounded-full bg-sky-50 border border-sky-200 text-sky-800">ശ്രമങ്ങൾ: 0</span>
+        </div>
+
+        <div id="mm-grid" class="grid gap-3"></div>
+        <div id="mm-feedback" class="hidden p-3.5 rounded-2xl text-xs sm:text-sm font-bold text-center"></div>
+        <div id="mm-result" class="hidden p-5 rounded-2xl bg-emerald-50 border border-emerald-200 text-center space-y-2"></div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="initMemoryMatch(mmMode)" class="game-touch-btn px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm">🔄 വീണ്ടും കളിക്കാം</button>
+        </div>
+      </div>
+
+      <!-- GAME 8: TREASURE MAP WITH MINNU THE CAT -->
+      <div id="game-panel-8" class="hidden bg-white rounded-3xl p-5 sm:p-7 border border-slate-200 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-full bg-orange-100 text-[#EF5A29] text-xs font-bold">ഗെയിം 8 • നിധി ഭൂപടം</span>
+            <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">🗺️ മിന്നു പൂച്ചയോടൊപ്പം നിധിപെട്ടി തേടി പോകാം!</h3>
+          </div>
+          <span id="tm-progress-pill" class="px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-xs font-extrabold">സ്റ്റോപ്പ് 1 / 4</span>
+        </div>
+
+        <div id="tm-map-box" class="media-card p-3 sm:p-4 bg-gradient-to-b from-amber-50 via-emerald-50 to-sky-50 overflow-x-auto"></div>
+
+        <div id="tm-challenge-box" class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+          <p id="tm-q-text" class="text-sm sm:text-base font-extrabold text-slate-900 leading-relaxed"></p>
+          <div id="tm-opts" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+
+        <div id="tm-feedback" class="hidden p-4 rounded-2xl text-xs sm:text-sm font-bold leading-relaxed"></div>
+        <div id="tm-result" class="hidden p-5 rounded-2xl bg-amber-50 border border-amber-300 text-center space-y-2"></div>
+
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="initTreasureMap()" class="game-touch-btn px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm">🔄 വീണ്ടും യാത്ര തുടങ്ങാം</button>
         </div>
       </div>
     </section>

@@ -297,6 +297,9 @@ function applyProfileUI() {
   }
 
   document.getElementById('mute-btn').textContent = profile.muted ? '🔇 നിശബ്ദം' : '🔊 ശബ്ദം';
+  const gMute = document.getElementById('games-mute-btn');
+  if (gMute) gMute.textContent = profile.muted ? '🔇 നിശബ്ദം' : '🔊 ശബ്ദം';
+  if (typeof renderGameDifficultyPills === 'function') renderGameDifficultyPills();
   document.querySelectorAll('.big-only').forEach(el => el.classList.toggle('hidden', tier === 1));
 
   const mLvl = document.getElementById('masala-level-label');
@@ -775,6 +778,7 @@ function switchTab(id) {
   document.body.dataset.tab = id;
   stopAuto('wudu');
   stopAuto('salah');
+  if (typeof stopWaterRescue === 'function') stopWaterRescue();
   stopAllAudio();
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
   document.getElementById('panel-' + id)?.classList.remove('hidden');
@@ -1862,11 +1866,70 @@ async function toggleAudioVerified(key, checked) {
 // ============================================================================
 // 9. MINI-GAMES (Order Builder, Sorting, Tap Body Parts)
 // ============================================================================
-function switchGame(num) {
-  [1, 2, 3].forEach(n => {
-    document.getElementById(`game-panel-${n}`).classList.toggle('hidden', n !== num);
-    document.getElementById(`gbtn-${n}`).className = `px-3 py-1.5 rounded-lg text-xs font-bold transition ${n === num ? 'bg-slate-900 text-white' : 'text-slate-600'}`;
+let gameDiffOverride = null;
+let currentGameNum = 1;
+
+function getGameDifficulty() {
+  return gameDiffOverride || getUserTier();
+}
+
+function renderGameDifficultyPills() {
+  const diff = getGameDifficulty();
+  [1, 2, 3].forEach(lvl => {
+    const btn = document.getElementById(`gdiff-${lvl}`);
+    if (btn) {
+      btn.className = `game-touch-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition ${diff === lvl ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'}`;
+    }
   });
+}
+
+function setGameDifficulty(lvl) {
+  gameDiffOverride = lvl;
+  renderGameDifficultyPills();
+  if (currentGameNum === 4) initWaterRescue();
+  else if (currentGameNum === 5) initMistakeDetective();
+  else if (currentGameNum === 6) initMosqueBuilder();
+  else if (currentGameNum === 7) initMemoryMatch(mmMode);
+  else if (currentGameNum === 8) initTreasureMap();
+}
+
+function renderStarIcons(n) {
+  const count = Math.max(1, Math.min(3, n));
+  return '⭐'.repeat(count) + '☆'.repeat(3 - count);
+}
+
+function awardTieredGameStars(stars, badgeName, badgeIcon) {
+  const earned = Math.max(1, Math.min(3, stars));
+  profile.stars += earned;
+  if (!profile.badges.some(b => b.name === 'കളി ചാമ്പ്യൻ')) {
+    profile.badges.push({ name: 'കളി ചാമ്പ്യൻ', icon: '🎮' });
+  }
+  if (badgeName && !profile.badges.some(b => b.name === badgeName)) {
+    profile.badges.push({ name: badgeName, icon: badgeIcon || '🏅' });
+  }
+  saveProfile();
+  applyProfileUI();
+  playChime('cheer');
+  return earned;
+}
+
+function switchGame(num) {
+  currentGameNum = num;
+  if (num !== 4 && typeof stopWaterRescue === 'function') stopWaterRescue();
+  [1, 2, 3, 4, 5, 6, 7, 8].forEach(n => {
+    const panel = document.getElementById(`game-panel-${n}`);
+    const btn = document.getElementById(`gbtn-${n}`);
+    if (panel) panel.classList.toggle('hidden', n !== num);
+    if (btn) {
+      btn.className = `game-touch-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${n === num ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'}`;
+    }
+  });
+  renderGameDifficultyPills();
+  if (num === 4 && typeof initWaterRescue === 'function') initWaterRescue();
+  if (num === 5 && typeof initMistakeDetective === 'function') initMistakeDetective();
+  if (num === 6 && typeof initMosqueBuilder === 'function') initMosqueBuilder();
+  if (num === 7 && typeof initMemoryMatch === 'function') initMemoryMatch(mmMode);
+  if (num === 8 && typeof initTreasureMap === 'function') initTreasureMap();
 }
 
 function shuffleArr(arr) {
@@ -2101,6 +2164,865 @@ function renderTapGame() {
         <circle onclick="hitTapPart('toesL','വലതു കാൽവിരലുകൾ (6)')" class="body-hotspot" cx="84" cy="168" r="10" fill="${fill('toesL','#38BDF8')}" stroke="#1E293B" stroke-width="2"/>
         <circle onclick="hitTapPart('toesR','ഇടതു കാൽവിരലുകൾ (7)')" class="body-hotspot" cx="60" cy="168" r="10" fill="${fill('toesR','#38BDF8')}" stroke="#1E293B" stroke-width="2"/>
       </svg>`;
+  }
+}
+
+// ============================================================================
+// 9B. FIVE NEW MALAYALAM FIQH GAMES (Games 4–8)
+//     • 3 difficulty levels by age (Tier 1 <9, Tier 2 9–15, Tier 3 15+)
+//     • 1–3 stars per round • Sound with mute • Gentle retry + explanation
+//     • Large touch targets • NO losing lives for under-9s
+//     • NEVER drops/hides/marks Quran verses or Allah's name as wrong objects
+// ============================================================================
+
+// ---------- GAME 4: WATER RESCUE (ജല രക്ഷ) ----------
+const wrCatalog = {
+  valid: [
+    { icon: '🌧️', name: 'മഴവെള്ളം', tier: 1, exp: 'മഴവെള്ളം ശുദ്ധജലമാണ് — വുളൂഇന് പറ്റും!' },
+    { icon: '🪣', name: 'കിണർവെള്ളം', tier: 1, exp: 'കിണർവെള്ളം ശുദ്ധജലമാണ് — വുളൂഇന് പറ്റും!' },
+    { icon: '🏞️', name: 'പുഴവെള്ളം', tier: 1, exp: 'പുഴവെള്ളം (നദീജലം) ശുദ്ധജലമാണ് — വുളൂഇന് പറ്റും!' },
+    { icon: '🌊', name: 'കടൽവെള്ളം', tier: 1, exp: 'കടൽവെള്ളം ശുദ്ധജലമാണ് — വുളൂഇന് പറ്റും!' },
+    { icon: '🐱💧', name: 'പൂച്ച കുടിച്ച ബാക്കി', tier: 2, exp: 'പൂച്ചയുടെ വായിൽ നജസില്ലെങ്കിൽ അത് കുടിച്ച ബാക്കി വെള്ളം ശുദ്ധമാണ്!' }
+  ],
+  avoid: [
+    { icon: '☕', name: 'ചായ', tier: 1, exp: 'ചായ ശുദ്ധജലമല്ല — അതുകൊണ്ട് വുളൂഅ് ശരിയാകില്ല.' },
+    { icon: '🥛', name: 'പാൽ', tier: 1, exp: 'പാൽ കുടിക്കാനുള്ളതാണ് — വുളൂഇന് ശുദ്ധജലം തന്നെ വേണം.' },
+    { icon: '🧃', name: 'ജ്യൂസ്', tier: 1, exp: 'ജ്യൂസ് കൊണ്ട് വുളൂഅ് ശരിയാകില്ല; മഴ, കിണർ, പുഴ, കടൽ വെള്ളം ഉപയോഗിക്കൂ.' },
+    { icon: '🌹', name: 'പനിനീർ', tier: 2, exp: 'പനിനീർ നല്ല മണമുള്ളതാണെങ്കിലും വുളൂഇന് പറ്റുന്ന ശുദ്ധജലമല്ല.' },
+    { icon: '🫧', name: 'മുസ്തഅ്മൽ', tier: 3, exp: 'രണ്ട് ഖുല്ലത്തിൽ കുറഞ്ഞ ഉപയോഗിച്ച വെള്ളം (മുസ്തഅ്മൽ) വീണ്ടും വുളൂഇന് പറ്റില്ല.' }
+  ]
+};
+
+let wrState = {
+  running: false, paused: false, finished: false,
+  tier: 1, goal: 6, caught: 0, mistakes: 0, lives: 3,
+  items: [], spawnTimer: 0, lastTs: 0, rafId: null, nextId: 1
+};
+
+function stopWaterRescue() {
+  wrState.running = false;
+  wrState.paused = false;
+  if (wrState.rafId) {
+    cancelAnimationFrame(wrState.rafId);
+    wrState.rafId = null;
+  }
+  const toggleBtn = document.getElementById('wr-toggle-btn');
+  if (toggleBtn) toggleBtn.textContent = '▶️ തുടരുക';
+}
+
+function updateWaterRescueHud() {
+  const scoreEl = document.getElementById('wr-score-pill');
+  const livesEl = document.getElementById('wr-lives-pill');
+  if (scoreEl) scoreEl.textContent = `പിടിച്ചത്: ${wrState.caught} / ${wrState.goal}`;
+  if (livesEl) {
+    if (wrState.tier === 1) {
+      livesEl.classList.add('hidden');
+    } else {
+      livesEl.classList.remove('hidden');
+      livesEl.textContent = '❤️'.repeat(Math.max(0, wrState.lives)) + '🤍'.repeat(Math.max(0, 3 - wrState.lives));
+    }
+  }
+}
+
+function clearWaterRescueDomItems() {
+  const arena = document.getElementById('wr-arena');
+  if (!arena) return;
+  arena.querySelectorAll('.wr-item').forEach(el => el.remove());
+  wrState.items = [];
+}
+
+function initWaterRescue() {
+  stopWaterRescue();
+  const tier = getGameDifficulty();
+  wrState = {
+    running: false, paused: false, finished: false,
+    tier,
+    goal: tier === 1 ? 6 : (tier === 2 ? 8 : 10),
+    caught: 0, mistakes: 0, lives: 3,
+    items: [], spawnTimer: 0, lastTs: 0, rafId: null, nextId: 1
+  };
+  clearWaterRescueDomItems();
+  const ov = document.getElementById('wr-start-overlay');
+  if (ov) ov.classList.remove('hidden');
+  const toggleBtn = document.getElementById('wr-toggle-btn');
+  if (toggleBtn) toggleBtn.classList.add('hidden');
+  const res = document.getElementById('wr-result');
+  if (res) { res.classList.add('hidden'); res.innerHTML = ''; }
+  const fb = document.getElementById('wr-feedback');
+  if (fb) {
+    fb.className = 'p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-bold text-slate-700 text-center';
+    fb.textContent = tier === 1
+      ? '🐣 ചെറിയവർക്കുള്ള മോഡ്: ജീവൻ നഷ്ടപ്പെടില്ല! സന്തോഷമായി ശുദ്ധജലം പിടിക്കൂ.'
+      : 'മഴ, കിണർ, പുഴ, കടൽ വെള്ളം പിടിക്കൂ — ചായ, പാൽ, ജ്യൂസ് ഒഴിവാക്കൂ!';
+  }
+  updateWaterRescueHud();
+}
+
+function startWaterRescue() {
+  if (wrState.finished) initWaterRescue();
+  const ov = document.getElementById('wr-start-overlay');
+  if (ov) ov.classList.add('hidden');
+  const toggleBtn = document.getElementById('wr-toggle-btn');
+  if (toggleBtn) {
+    toggleBtn.classList.remove('hidden');
+    toggleBtn.textContent = '⏸️ നിർത്തുക';
+  }
+  wrState.running = true;
+  wrState.paused = false;
+  wrState.spawnTimer = 0.2;
+  wrState.lastTs = performance.now();
+  wrState.rafId = requestAnimationFrame(waterRescueLoop);
+}
+
+function toggleWaterRescuePause() {
+  if (!wrState.running || wrState.finished) return;
+  wrState.paused = !wrState.paused;
+  const toggleBtn = document.getElementById('wr-toggle-btn');
+  if (toggleBtn) toggleBtn.textContent = wrState.paused ? '▶️ തുടരുക' : '⏸️ നിർത്തുക';
+  if (!wrState.paused) {
+    wrState.lastTs = performance.now();
+    wrState.rafId = requestAnimationFrame(waterRescueLoop);
+  }
+}
+
+function spawnWaterRescueItem() {
+  const arena = document.getElementById('wr-arena');
+  if (!arena) return;
+  const validPool = wrCatalog.valid.filter(x => x.tier <= wrState.tier);
+  const avoidPool = wrCatalog.avoid.filter(x => x.tier <= wrState.tier);
+  const isValid = Math.random() < (wrState.tier === 1 ? 0.62 : 0.56);
+  const pool = isValid ? validPool : avoidPool;
+  const def = pool[Math.floor(Math.random() * pool.length)];
+
+  const arenaW = Math.max(240, arena.clientWidth || 320);
+  const maxX = Math.max(12, arenaW - 96);
+  const x = 8 + Math.random() * (maxX - 8);
+  const baseSpeed = wrState.tier === 1 ? 42 : (wrState.tier === 2 ? 58 : 74);
+  const speed = baseSpeed + Math.random() * 14;
+  const id = wrState.nextId++;
+
+  const el = document.createElement('button');
+  el.type = 'button';
+  el.className = 'wr-item';
+  el.style.transform = `translate3d(${x}px, -78px, 0)`;
+  el.setAttribute('aria-label', def.name);
+  el.innerHTML = `<span class="wr-ico">${def.icon}</span><span>${def.name}</span>`;
+  el.onclick = () => tapWaterRescueItem(id);
+  arena.appendChild(el);
+
+  wrState.items.push({ id, x, y: -78, speed, isValid, def, el, done: false });
+}
+
+function tapWaterRescueItem(id) {
+  if (!wrState.running || wrState.paused || wrState.finished) return;
+  const item = wrState.items.find(it => it.id === id && !it.done);
+  if (!item) return;
+  item.done = true;
+
+  const fb = document.getElementById('wr-feedback');
+  if (item.isValid) {
+    wrState.caught++;
+    item.el.classList.add('wr-caught');
+    playChime('success');
+    if (fb) {
+      fb.className = 'p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs sm:text-sm font-bold text-emerald-900 text-center';
+      fb.textContent = `✅ കൊള്ളാം! ${item.def.exp}`;
+    }
+    setTimeout(() => item.el.remove(), 260);
+    updateWaterRescueHud();
+    if (wrState.caught >= wrState.goal) finishWaterRescue(true);
+  } else {
+    wrState.mistakes++;
+    item.el.classList.add('wr-nudge');
+    playChime('hint');
+    if (wrState.tier > 1) wrState.lives = Math.max(0, wrState.lives - 1);
+    if (fb) {
+      fb.className = 'p-3.5 rounded-2xl bg-orange-50 border border-orange-200 text-xs sm:text-sm font-bold text-orange-900 text-center';
+      fb.textContent = `💡 വീണ്ടും ശ്രമിക്കൂ! ${item.def.exp}`;
+    }
+    setTimeout(() => item.el.remove(), 340);
+    updateWaterRescueHud();
+    if (wrState.tier > 1 && wrState.lives <= 0) finishWaterRescue(false);
+  }
+}
+
+function finishWaterRescue(won) {
+  wrState.finished = true;
+  stopWaterRescue();
+  const toggleBtn = document.getElementById('wr-toggle-btn');
+  if (toggleBtn) toggleBtn.classList.add('hidden');
+  const res = document.getElementById('wr-result');
+  if (!res) return;
+  res.classList.remove('hidden');
+
+  if (won) {
+    const stars = wrState.mistakes <= 1 ? 3 : (wrState.mistakes <= 3 ? 2 : 1);
+    const earned = awardTieredGameStars(stars, 'ജല രക്ഷകൻ', '💧');
+    res.className = 'p-5 rounded-2xl bg-emerald-50 border border-emerald-200 text-center space-y-2';
+    res.innerHTML = `
+      <p class="text-2xl">${renderStarIcons(stars)}</p>
+      <p class="text-lg font-extrabold text-emerald-900">മാഷാ അല്ലാഹ്! ശുദ്ധജലം എല്ലാം പിടിച്ചു! (+${earned} ⭐)</p>
+      <p class="text-xs sm:text-sm text-emerald-800 font-semibold">മഴ, കിണർ, പുഴ, കടൽ വെള്ളം എന്നിവ ശുദ്ധജലമാണ്; ചായ, പാൽ, ജ്യൂസ് എന്നിവ വുളൂഇന് പറ്റില്ല.</p>
+      <button type="button" onclick="initWaterRescue(); startWaterRescue();" class="game-touch-btn mt-1 px-5 py-2.5 rounded-xl bg-emerald-600 text-white font-extrabold text-sm">🔄 വീണ്ടും കളിക്കാം</button>`;
+  } else {
+    res.className = 'p-5 rounded-2xl bg-amber-50 border border-amber-200 text-center space-y-2';
+    res.innerHTML = `
+      <p class="text-2xl">💪💧</p>
+      <p class="text-base font-extrabold text-amber-900">സാരമില്ല, വീണ്ടും ശ്രമിക്കാം! (${wrState.caught} / ${wrState.goal} പിടിച്ചു)</p>
+      <p class="text-xs text-amber-800 font-semibold">ശുദ്ധജല പാത്രങ്ങൾ മാത്രം ശ്രദ്ധയോടെ തൊട്ടു പിടിക്കൂ.</p>
+      <button type="button" onclick="initWaterRescue(); startWaterRescue();" class="game-touch-btn mt-1 px-5 py-2.5 rounded-xl bg-emerald-600 text-white font-extrabold text-sm">🔄 വീണ്ടും തുടങ്ങാം</button>`;
+  }
+}
+
+function waterRescueLoop(ts) {
+  if (!wrState.running || wrState.paused || wrState.finished) return;
+  const arena = document.getElementById('wr-arena');
+  if (!arena) return stopWaterRescue();
+  const dt = Math.min(0.05, Math.max(0.001, (ts - wrState.lastTs) / 1000));
+  wrState.lastTs = ts;
+
+  wrState.spawnTimer -= dt;
+  const interval = wrState.tier === 1 ? 1.55 : (wrState.tier === 2 ? 1.25 : 1.0);
+  if (wrState.spawnTimer <= 0 && wrState.items.filter(it => !it.done).length < 6) {
+    spawnWaterRescueItem();
+    wrState.spawnTimer = interval;
+  }
+
+  const arenaH = arena.clientHeight || 360;
+  wrState.items.forEach(it => {
+    if (it.done) return;
+    it.y += it.speed * dt;
+    it.el.style.transform = `translate3d(${it.x}px, ${it.y}px, 0)`;
+    if (it.y > arenaH + 10) {
+      it.done = true;
+      it.el.remove();
+    }
+  });
+  wrState.items = wrState.items.filter(it => !it.done);
+  wrState.rafId = requestAnimationFrame(waterRescueLoop);
+}
+
+// ---------- GAME 5: MISTAKE DETECTIVE (തെറ്റ് കണ്ടെത്താം) ----------
+function mdBaseChildSvg(innerSvg) {
+  return `<svg viewBox="0 0 320 220" class="w-full max-w-[320px] h-52" fill="none">${floorShadow(160, 200, 72)}${innerSvg}</svg>`;
+}
+
+const mdCases = [
+  {
+    tier: 1,
+    caption: 'അഹ്മദ് വുളൂഇൽ കൈ കഴുകുകയാണ്...',
+    spots: [
+      { id: 'face', label: 'മുഖം' },
+      { id: 'elbow', label: 'കൈമുട്ട് (ഉണങ്ങിയിരിക്കുന്നു)' },
+      { id: 'feet', label: 'കാലുകൾ' }
+    ],
+    mistakeSpot: 'elbow',
+    fixes: [
+      { t: 'കൈമുട്ട് ഉൾപ്പെടെ വെള്ളം ഒലിപ്പിച്ച് കഴുകണം', ok: true },
+      { t: 'വിരൽത്തുമ്പ് മാത്രം നനച്ചാൽ മതി', ok: false },
+      { t: 'കൈമുട്ട് കഴുകാൻ പാടില്ല', ok: false }
+    ],
+    exp: 'രണ്ടു കൈകളും വിരലറ്റം മുതൽ കൈമുട്ട് ഉൾപ്പെടെ കഴുകുന്നത് വുളൂഇന്റെ ഫർളാണ്.',
+    svg: (found) => mdBaseChildSvg(`
+      <path d="M128 134 H192 L188 194 H132 Z" fill="#F8FAFC" stroke="#1E293B" stroke-width="2.2"/>
+      ${headFront(160, 86, false)}
+      <path d="M190 120 L234 106 L270 92" stroke="#F3C6A5" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M234 106 L270 92" stroke="#0284C7" stroke-width="8" stroke-linecap="round"/>
+      <circle cx="198" cy="117" r="18" fill="${found ? '#EF5A29' : '#FDE047'}" fill-opacity="${found ? '0.65' : '0.45'}" stroke="${found ? '#EA580C' : '#CA8A04'}" stroke-width="2.5" stroke-dasharray="5 3" class="md-hotspot" onclick="pickMistakeSpot('elbow')"/>
+      <text x="198" y="150" text-anchor="middle" font-size="11" font-weight="bold" fill="#9A3412">ഉണങ്ങിയ കൈമുട്ട്</text>
+    `)
+  },
+  {
+    tier: 1,
+    caption: 'സലിം വുളൂഇൽ കാൽ കഴുകുകയാണ്...',
+    spots: [
+      { id: 'head', label: 'തല' },
+      { id: 'hand', label: 'കൈകൾ' },
+      { id: 'ankle', label: 'ഞെരിയാണി (കണങ്കാൽ)' }
+    ],
+    mistakeSpot: 'ankle',
+    fixes: [
+      { t: 'ഞെരിയാണി ഉൾപ്പെടെ കാൽ കഴുകണം', ok: true },
+      { t: 'കാൽവിരൽ മാത്രം കഴുകിയാൽ മതി', ok: false },
+      { t: 'ഞെരിയാണി കഴുകേണ്ടതില്ല', ok: false }
+    ],
+    exp: 'രണ്ടു കാലുകളും കണങ്കാലിലെ ഞെരിയാണി (മുഴ) ഉൾപ്പെടെ വെള്ളം ഒലിപ്പിച്ച് കഴുകൽ ഫർളാണ്.',
+    svg: (found) => mdBaseChildSvg(`
+      <path d="M142 46 V136 Q142 156 164 156 H224 Q236 156 236 168 Q236 180 222 180 H136 Q116 180 116 152 V46 Z" fill="#F3C6A5" stroke="#1E293B" stroke-width="2.4"/>
+      <path d="M174 156 H228 Q236 156 236 168 Q236 180 222 180 H174 Z" fill="#38BDF8" fill-opacity="0.75"/>
+      <circle cx="136" cy="128" r="20" fill="${found ? '#EF5A29' : '#FDE047'}" fill-opacity="${found ? '0.65' : '0.45'}" stroke="${found ? '#EA580C' : '#CA8A04'}" stroke-width="2.5" stroke-dasharray="5 3" class="md-hotspot" onclick="pickMistakeSpot('ankle')"/>
+      <text x="136" y="102" text-anchor="middle" font-size="11" font-weight="bold" fill="#9A3412">ഞെരിയാണി ഉണങ്ങി</text>
+    `)
+  },
+  {
+    tier: 1,
+    caption: 'അഹ്മദ് റുകൂഅ് ചെയ്യുകയാണ്...',
+    spots: [
+      { id: 'feet', label: 'കാലുകൾ' },
+      { id: 'back', label: 'മുതുകും കൈകളും' },
+      { id: 'cap', label: 'തൊപ്പി' }
+    ],
+    mistakeSpot: 'back',
+    fixes: [
+      { t: 'മുതുകും പിരടിയും 90° നേരെയാക്കി, കൈകൾ കാൽമുട്ടിൽ വെക്കണം', ok: true },
+      { t: 'തല മാത്രം ചെറുതായി കുനിഞ്ഞാൽ മതി', ok: false },
+      { t: 'കൈകൾ ഉയർത്തിപ്പിടിക്കണം', ok: false }
+    ],
+    exp: 'റുകൂഇൽ ഇരുകൈപ്പത്തികളും കാൽമുട്ടുകളിൽ എത്തുന്നത്ര കുനിയൽ നിർബന്ധമാണ്; മുതുക് മേശപ്പുറം പോലെ 90° നേരെയാക്കൽ സുന്നത്താണ്.',
+    svg: (found) => mdBaseChildSvg(`
+      <path d="M138 142 V194 H154" stroke="#334155" stroke-width="16" stroke-linecap="round"/>
+      <path d="M132 138 L206 94" stroke="#1E293B" stroke-width="28" stroke-linecap="round"/>
+      <path d="M132 138 L206 94" stroke="#F8FAFC" stroke-width="23" stroke-linecap="round"/>
+      <circle cx="222" cy="84" r="18" fill="#F3C6A5" stroke="#1E293B" stroke-width="2.2"/>
+      <line x1="128" y1="124" x2="210" y2="80" stroke="${found ? '#EF5A29' : '#EAB308'}" stroke-width="6" stroke-dasharray="6 4" class="md-hotspot" onclick="pickMistakeSpot('back')"/>
+      <text x="206" y="138" text-anchor="middle" font-size="11" font-weight="bold" fill="#9A3412">വേണ്ടത്ര കുനിഞ്ഞിട്ടില്ല!</text>
+    `)
+  },
+  {
+    tier: 2,
+    caption: 'സൈദ് സുജൂദ് ചെയ്യുകയാണ്...',
+    spots: [
+      { id: 'forehead', label: 'നെറ്റി' },
+      { id: 'elbows', label: 'കൈമുട്ടുകൾ നിലത്താണ്' },
+      { id: 'toes', label: 'കാൽവിരലുകൾ' }
+    ],
+    mistakeSpot: 'elbows',
+    fixes: [
+      { t: 'കൈമുട്ടുകൾ നിലത്തുനിന്ന് ഉയർത്തിപ്പിടിക്കണം', ok: true },
+      { t: 'കൈമുട്ടുകൾ നിലത്ത് അമർത്തി വെക്കണം', ok: false },
+      { t: 'കാൽമുട്ടുകൾ ഉയർത്തിപ്പിടിക്കണം', ok: false }
+    ],
+    exp: 'സുജൂദിൽ 7 അവയവങ്ങൾ നിലത്തുവെക്കണം; കൈമുട്ടുകൾ നിലത്തുനിന്ന് ഉയർത്തിപ്പിടിക്കലാണ് സുന്നത്ത്.',
+    svg: (found) => mdBaseChildSvg(`
+      <line x1="36" y1="192" x2="284" y2="192" stroke="#CBD5E1" stroke-width="4" stroke-linecap="round"/>
+      <path d="M84 190 L102 164 L150 188" stroke="#334155" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M150 186 L142 142 Q182 128 218 174" stroke="#F8FAFC" stroke-width="24" stroke-linecap="round"/>
+      <path d="M150 186 L142 142 Q182 128 218 174" stroke="#1E293B" stroke-width="2.2" fill="none"/>
+      <path d="M196 146 L186 190 L226 190" stroke="#F3C6A5" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="242" cy="180" r="15" fill="#F3C6A5" stroke="#1E293B" stroke-width="2.2"/>
+      <circle cx="186" cy="188" r="14" fill="${found ? '#EF5A29' : '#FDE047'}" fill-opacity="${found ? '0.65' : '0.45'}" stroke="${found ? '#EA580C' : '#CA8A04'}" stroke-width="2.5" class="md-hotspot" onclick="pickMistakeSpot('elbows')"/>
+      <text x="186" y="168" text-anchor="middle" font-size="10" font-weight="bold" fill="#9A3412">കൈമുട്ട് നിലത്ത്!</text>
+    `)
+  },
+  {
+    tier: 2,
+    caption: 'റയ്യാൻ കൈകൾ കഴുകിയ ഉടനെ കാലുകൾ കഴുകാൻ തുടങ്ങി...',
+    spots: [
+      { id: 'order', label: 'ക്രമം (തല തടവാൻ മറന്നു)' },
+      { id: 'face', label: 'മുഖം കഴുകൽ' },
+      { id: 'hands', label: 'കൈകൾ' }
+    ],
+    mistakeSpot: 'order',
+    fixes: [
+      { t: 'കൈകൾ കഴിഞ്ഞാൽ ആദ്യം തല തടവണം, പിന്നെ കാലുകൾ കഴുകണം', ok: true },
+      { t: 'ഏത് ക്രമത്തിൽ കഴുകിയാലും കുഴപ്പമില്ല', ok: false },
+      { t: 'ആദ്യം കാലുകൾ കഴുകണം', ok: false }
+    ],
+    exp: 'തർത്തീബ് (കൃത്യമായ ക്രമം) വുളൂഇന്റെ ഫർളാണ്: മുഖം → കൈകൾ → തല തടവൽ → കാലുകൾ.',
+    svg: (found) => mdBaseChildSvg(`
+      <rect x="26" y="54" width="76" height="44" rx="12" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+      <text x="64" y="81" text-anchor="middle" font-size="12" font-weight="bold" fill="#065F46">1. മുഖം</text>
+      <rect x="118" y="54" width="76" height="44" rx="12" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+      <text x="156" y="81" text-anchor="middle" font-size="12" font-weight="bold" fill="#065F46">2. കൈകൾ</text>
+      <rect x="210" y="54" width="84" height="44" rx="12" fill="${found ? '#FFEDD5' : '#FEF9C3'}" stroke="${found ? '#EF5A29' : '#CA8A04'}" stroke-width="2.5" stroke-dasharray="5 3" class="md-hotspot" onclick="pickMistakeSpot('order')"/>
+      <text x="252" y="81" text-anchor="middle" font-size="12" font-weight="bold" fill="#9A3412">3. കാലുകൾ?</text>
+      <text x="160" y="140" text-anchor="middle" font-size="13" font-weight="bold" fill="#334155">ഇവിടെ ഒരു പ്രധാന ഘട്ടം വിട്ടുപോയി!</text>
+    `)
+  },
+  {
+    tier: 3,
+    caption: 'അമീന നഖത്തിൽ കട്ടിയുള്ള പെയിന്റോടെ വുളൂഅ് എടുക്കുകയാണ്...',
+    spots: [
+      { id: 'paint', label: 'നഖത്തിലെ കട്ടിയുള്ള പെയിന്റ്' },
+      { id: 'sleeve', label: 'കൈയ്യുറ' },
+      { id: 'henna', label: 'മൈലാഞ്ചിയുടെ നിറം' }
+    ],
+    mistakeSpot: 'paint',
+    fixes: [
+      { t: 'കട്ടിയുള്ള പെയിന്റ് (ഹായിൽ) നീക്കം ചെയ്ത ശേഷമേ വുളൂഅ് എടുക്കാവൂ', ok: true },
+      { t: 'മൈലാഞ്ചിയുടെ വെറും നിറവും തടസ്സമാണ്', ok: false },
+      { t: 'പെയിന്റിന് മുകളിലൂടെ വെള്ളം ഒഴിച്ചാൽ മതി', ok: false }
+    ],
+    exp: 'കട്ടിയുള്ള പെയിന്റ്, മെഴുക് എന്നിവ വെള്ളം ചേരുന്നതിന് തടസ്സമാണ് (ഹായിൽ). മൈലാഞ്ചിയുടെ വെറും നിറം തടസ്സമല്ല.',
+    svg: (found) => mdBaseChildSvg(`
+      <rect x="112" y="58" width="96" height="122" rx="44" fill="#F3C6A5" stroke="#1E293B" stroke-width="2.6"/>
+      <rect x="130" y="68" width="60" height="58" rx="22" fill="${found ? '#EF5A29' : '#E11D48'}" stroke="#1E293B" stroke-width="2.4" class="md-hotspot" onclick="pickMistakeSpot('paint')"/>
+      <text x="160" y="102" text-anchor="middle" font-size="11" font-weight="bold" fill="#fff">പെയിന്റ്</text>
+      <text x="160" y="160" text-anchor="middle" font-size="11" font-weight="bold" fill="#7C2D12">കട്ടിയുള്ള പാളി!</text>
+    `)
+  },
+  {
+    tier: 3,
+    caption: 'ഖിയാമിൽ കൈ കെട്ടിയ സ്ഥലം നോക്കൂ...',
+    spots: [
+      { id: 'head', label: 'തല' },
+      { id: 'hands', label: 'കൈ കെട്ടിയ സ്ഥലം (പൊക്കിളിന് താഴെ)' },
+      { id: 'feet', label: 'കാലുകൾ' }
+    ],
+    mistakeSpot: 'hands',
+    fixes: [
+      { t: 'നെഞ്ചിന് താഴെയും പൊക്കിളിന് മുകളിലുമായി കൈ കെട്ടണം', ok: true },
+      { t: 'കൈകൾ ചുമലിന് മുകളിൽ ഉയർത്തണം', ok: false },
+      { t: 'രണ്ടു കൈകളും കാൽമുട്ടിൽ വെക്കണം', ok: false }
+    ],
+    exp: 'ഫത്ഹുൽ മുഈൻ പ്രകാരം ഖിയാമിൽ വലതുകൈ ഇടതുകൈ മണിബന്ധം പിടിച്ച് നെഞ്ചിന് താഴെയും പൊക്കിളിന് മുകളിലുമായി വെക്കണം.',
+    svg: (found) => mdBaseChildSvg(`
+      <rect x="144" y="156" width="12" height="36" rx="6" fill="#334155"/>
+      <rect x="164" y="156" width="12" height="36" rx="6" fill="#334155"/>
+      <path d="M134 90 H186 L192 162 H128 Z" fill="#F8FAFC" stroke="#1E293B" stroke-width="2.2"/>
+      ${headFront(160, 68, false)}
+      <rect x="140" y="140" width="40" height="14" rx="7" fill="${found ? '#EF5A29' : '#FDE047'}" stroke="#1E293B" stroke-width="2" class="md-hotspot" onclick="pickMistakeSpot('hands')"/>
+      <text x="160" y="132" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#9A3412">പൊക്കിളിന് താഴെ!</text>
+    `)
+  }
+];
+
+let mdDeck = [], mdIdx = 0, mdSpotFound = false, mdFirstTryHits = 0, mdHadMiss = false;
+
+function initMistakeDetective() {
+  const tier = getGameDifficulty();
+  mdDeck = mdCases.filter(c => c.tier <= tier);
+  mdIdx = 0; mdSpotFound = false; mdFirstTryHits = 0; mdHadMiss = false;
+  document.getElementById('md-result')?.classList.add('hidden');
+  document.getElementById('md-next-btn')?.classList.add('hidden');
+  renderMistakeCase();
+}
+
+function renderMistakeCase() {
+  const item = mdDeck[mdIdx];
+  if (!item) return;
+  document.getElementById('md-progress-pill').textContent = `കേസ് ${mdIdx + 1} / ${mdDeck.length}`;
+  document.getElementById('md-scene-box').innerHTML = item.svg(mdSpotFound);
+  document.getElementById('md-scene-caption').textContent = item.caption;
+  document.getElementById('md-step1-box').classList.toggle('hidden', mdSpotFound);
+  document.getElementById('md-step2-box').classList.toggle('hidden', !mdSpotFound);
+  document.getElementById('md-next-btn').classList.add('hidden');
+  const fb = document.getElementById('md-feedback');
+  if (fb) fb.classList.add('hidden');
+
+  document.getElementById('md-spot-btns').innerHTML = item.spots.map(s => `
+    <button type="button" onclick="pickMistakeSpot('${s.id}')"
+      class="game-touch-btn px-4 py-3 rounded-2xl bg-slate-50 hover:bg-amber-50 border-2 border-slate-200 text-slate-800 font-bold text-xs sm:text-sm text-left transition">
+      ${s.label}
+    </button>`).join('');
+
+  const shuffledFixes = shuffleArr(item.fixes);
+  document.getElementById('md-fix-btns').innerHTML = shuffledFixes.map(f => `
+    <button type="button" onclick="pickMistakeFix(${Boolean(f.ok)})"
+      class="game-touch-btn w-full px-4 py-3 rounded-2xl bg-white hover:bg-emerald-50 border-2 border-slate-200 text-slate-800 font-bold text-xs sm:text-sm text-left transition">
+      ${f.t}
+    </button>`).join('');
+}
+
+function pickMistakeSpot(spotId) {
+  const item = mdDeck[mdIdx];
+  if (!item || mdSpotFound) return;
+  const fb = document.getElementById('md-feedback');
+  if (spotId === item.mistakeSpot) {
+    mdSpotFound = true;
+    playChime('success');
+    renderMistakeCase();
+    fb.className = 'p-4 rounded-2xl text-xs sm:text-sm font-bold bg-emerald-50 text-emerald-900 border border-emerald-200';
+    fb.textContent = '✅ മിടുക്കൻ! തെറ്റ് കണ്ടെത്തി — ഇനി ശരിയായ തിരുത്ത് തിരഞ്ഞെടുക്കൂ!';
+    fb.classList.remove('hidden');
+  } else {
+    mdHadMiss = true;
+    playChime('hint');
+    fb.className = 'p-4 rounded-2xl text-xs sm:text-sm font-bold bg-orange-50 text-orange-900 border border-orange-200';
+    fb.textContent = '💡 ഈ ഭാഗം ശരിയാണ്! ചിത്രത്തിലെ മഞ്ഞ/അടയാളമിട്ട ഭാഗം ശ്രദ്ധിച്ച് വീണ്ടും നോക്കൂ.';
+    fb.classList.remove('hidden');
+  }
+}
+
+function pickMistakeFix(isOk) {
+  const item = mdDeck[mdIdx];
+  const fb = document.getElementById('md-feedback');
+  if (isOk) {
+    if (!mdHadMiss) mdFirstTryHits++;
+    playChime('success');
+    fb.className = 'p-4 rounded-2xl text-xs sm:text-sm font-bold bg-emerald-50 text-emerald-900 border border-emerald-200';
+    fb.textContent = `🌟 ശരിയാണ്! ${item.exp}`;
+    fb.classList.remove('hidden');
+    document.getElementById('md-fix-btns').querySelectorAll('button').forEach(b => b.disabled = true);
+    const nextBtn = document.getElementById('md-next-btn');
+    nextBtn.textContent = mdIdx === mdDeck.length - 1 ? 'ഫലം കാണാം 🏆' : 'അടുത്ത ചിത്രം →';
+    nextBtn.classList.remove('hidden');
+  } else {
+    mdHadMiss = true;
+    playChime('hint');
+    fb.className = 'p-4 rounded-2xl text-xs sm:text-sm font-bold bg-orange-50 text-orange-900 border border-orange-200';
+    fb.textContent = 'സാരമില്ല, വീണ്ടും ശ്രമിക്കാം! വുളൂഇന്റെയും നിസ്കാരത്തിന്റെയും പാഠം ഒന്ന് ഓർത്തുനോക്കൂ.';
+    fb.classList.remove('hidden');
+  }
+}
+
+function nextMistakeCase() {
+  if (mdIdx < mdDeck.length - 1) {
+    mdIdx++;
+    mdSpotFound = false;
+    mdHadMiss = false;
+    renderMistakeCase();
+  } else {
+    const ratio = mdFirstTryHits / Math.max(1, mdDeck.length);
+    const stars = ratio >= 0.8 ? 3 : (ratio >= 0.5 ? 2 : 1);
+    const earned = awardTieredGameStars(stars, 'മിടുക്കൻ ഡിറ്റക്ടീവ്', '🔎');
+    const res = document.getElementById('md-result');
+    res.classList.remove('hidden');
+    res.innerHTML = `
+      <p class="text-2xl">${renderStarIcons(stars)}</p>
+      <p class="text-lg font-extrabold text-emerald-900">എല്ലാ തെറ്റുകളും കണ്ടെത്തി! (+${earned} ⭐)</p>
+      <p class="text-xs sm:text-sm text-emerald-800 font-semibold">${mdFirstTryHits} / ${mdDeck.length} ആദ്യ ശ്രമത്തിൽ തന്നെ ശരിയാക്കി.</p>
+      <button type="button" onclick="initMistakeDetective()" class="game-touch-btn mt-1 px-5 py-2.5 rounded-xl bg-emerald-600 text-white font-extrabold text-sm">🔄 വീണ്ടും കളിക്കാം</button>`;
+    document.getElementById('md-next-btn').classList.add('hidden');
+  }
+}
+
+// ---------- GAME 6: MOSQUE BUILDER (പള്ളി പണിയാം) ----------
+const mbQuestions = [
+  // Tier 1 (6 Qs)
+  { tier: 1, q: 'വുളൂഇന്റെ ഫർളുകൾ എത്രയാണ്?', opts: ['6 എണ്ണം', '4 എണ്ണം', '8 എണ്ണം'], ans: 0, exp: 'നിയ്യത്ത്, മുഖം, കൈകൾ, തല, കാലുകൾ, ക്രമം — ആകെ 6 ഫർളുകൾ.' },
+  { tier: 1, q: 'സുജൂദിൽ എത്ര അവയവങ്ങൾ നിലത്തു മുട്ടിക്കണം?', opts: ['7 അവയവങ്ങൾ', '5 അവയവങ്ങൾ', '3 അവയവങ്ങൾ'], ans: 0, exp: 'നെറ്റി, 2 കൈവെള്ളകൾ, 2 കാൽമുട്ടുകൾ, 2 കാൽവിരലുകൾ — ആകെ 7.' },
+  { tier: 1, q: 'സുബ്ഹ് നിസ്കാരം എത്ര റക്അത്താണ്?', opts: ['2 റക്അത്ത്', '3 റക്അത്ത്', '4 റക്അത്ത്'], ans: 0, exp: 'സുബ്ഹ് ഫർള് നിസ്കാരം 2 റക്അത്താണ്.' },
+  { tier: 1, q: 'എത്ര വയസ്സാകുമ്പോഴാണ് കുട്ടികളോട് നിസ്കരിക്കാൻ കൽപ്പിക്കേണ്ടത്?', opts: ['7 വയസ്സ്', '5 വയസ്സ്', '12 വയസ്സ്'], ans: 0, exp: '7 വയസ്സ് തികയുമ്പോൾ നിസ്കരിക്കാൻ കൽപ്പിക്കണം.' },
+  { tier: 1, q: 'വുളൂഇന് പറ്റുന്ന ശുദ്ധജലം ഏത്?', opts: ['മഴവെള്ളം', 'ചായ', 'പാൽ'], ans: 0, exp: 'മഴ, കിണർ, പുഴ, കടൽ വെള്ളം എന്നിവ വുളൂഇന് പറ്റുന്ന ശുദ്ധജലമാണ്.' },
+  { tier: 1, q: 'സലാം പറയലും മടക്കലും എങ്ങനെയാണ്?', opts: ['പറയൽ സുന്നത്ത്, മടക്കൽ ഫർള്', 'രണ്ടും നിർബന്ധമല്ല', 'മടക്കൽ മാത്രം സുന്നത്ത്'], ans: 0, exp: 'സലാം പറയൽ സുന്നത്തും കേട്ടവർക്ക് മടക്കൽ ഫർളുമാണ്.' },
+  // Tier 2 (adds 2 Qs = 8)
+  { tier: 2, q: 'ജമാഅത്ത് നിസ്കാരത്തിന് ഒറ്റയ്ക്ക് നിസ്കരിക്കുന്നതിനേക്കാൾ എത്ര ഇരട്ടി പ്രതിഫലമുണ്ട്?', opts: ['27 ഇരട്ടി', '10 ഇരട്ടി', '50 ഇരട്ടി'], ans: 0, exp: 'ജമാഅത്ത് നിസ്കാരത്തിന് 27 ഇരട്ടി പ്രതിഫലമുണ്ട്.' },
+  { tier: 2, q: 'പ്രബലമായ (മുഅക്കദ്) റവാത്തിബ് സുന്നത്തുകൾ ആകെ എത്ര റക്അത്താണ്?', opts: ['10 റക്അത്ത്', '6 റക്അത്ത്', '14 റക്അത്ത്'], ans: 0, exp: 'സുബ്ഹ് മുമ്പ് 2, ളുഹ്ർ മുമ്പ് 2+ശേഷം 2, മഗ്രിബ് ശേഷം 2, ഇശാഅ് ശേഷം 2 — ആകെ 10.' },
+  // Tier 3 (adds 4 richer Qs replacing Tier 1 easy ones in Tier 3 pool = 8)
+  { tier: 3, q: 'സ്വർണ്ണത്തിന്റെയും വെള്ളിയുടെയും സകാത്ത് നിസ്വാബ് യഥാക്രമം എത്ര?', opts: ['85 ഗ്രാം & 595 ഗ്രാം', '70 ഗ്രാം & 500 ഗ്രാം', '100 ഗ്രാം & 700 ഗ്രാം'], ans: 0, exp: 'സ്വർണ്ണം 85 ഗ്രാം, വെള്ളി 595 ഗ്രാം (2.5% സകാത്ത്).' },
+  { tier: 3, q: 'ഹജ്ജിന്റെ റുക്‌നുകൾ (പ്രധാന ഘടകങ്ങൾ) എത്രയാണ്?', opts: ['6 റുക്‌നുകൾ', '4 റുക്‌നുകൾ', '9 റുക്‌നുകൾ'], ans: 0, exp: 'ഇഹ്റാം, അറഫ, ത്വവാഫ്, സഅ്‌യ്, മുടി നീക്കൽ, ക്രമം — 6 റുക്‌നുകൾ.' },
+  { tier: 3, q: 'വിവാഹത്തിന്റെ (നികാഹ്) റുക്‌നുകൾ എത്രയാണ്?', opts: ['5 റുക്‌നുകൾ', '3 റുക്‌നുകൾ', '7 റുക്‌നുകൾ'], ans: 0, exp: 'വരൻ, വധു, വലിയ്യ്, 2 സാക്ഷികൾ, ഈജാബ്-ഖബൂൽ — 5 റുക്‌നുകൾ.' },
+  { tier: 3, q: 'മയ്യിത്ത് നിസ്കാരത്തിൽ എത്ര തക്ബീറുകളാണ് ഉള്ളത്?', opts: ['4 തക്ബീർ', '2 തക്ബീർ', '6 തക്ബീർ'], ans: 0, exp: 'റുകൂഉം സുജൂദും ഇല്ലാതെ 4 തക്ബീറുകൾ.' },
+  { tier: 3, q: 'നിധി (റികാസ്) ലഭിച്ചാൽ സകാത്ത് നിരക്ക് എത്രയാണ്?', opts: ['20% (അഞ്ചിലൊന്ന്)', '2.5%', '10%'], ans: 0, exp: 'ജാഹിലിയ്യാ നിധിക്ക് (റികാസ്) വർഷം കാത്തിരിക്കാതെ 20% സകാത്ത് നൽകണം.' },
+  { tier: 3, q: 'ചെലവില്ലാതെ മഴവെള്ളം കൊണ്ട് നനച്ച കൃഷിയുടെ സകാത്ത് എത്ര?', opts: ['10% (പത്തിലൊന്ന്)', '5%', '2.5%'], ans: 0, exp: 'ചെലവില്ലാതെ നനച്ചാൽ 10%, ചെലവോടെ നനച്ചാൽ 5%.' }
+];
+
+const mbPartNames = ['തറ & അടിത്തറ', 'ചുമരുകൾ (ഇഷ്ടികകൾ)', 'കമാന വാതിൽ', 'ജനാലകൾ', 'ഇടതു മിനാരം', 'വലതു മിനാരം', 'കുംഭഗോപുരം (Dome)', 'ചന്ദ്രക്കലയും പൂന്തോട്ടവും'];
+let mbDeck = [], mbBuilt = 0, mbMistakes = 0;
+
+function renderMosqueSvg(built, total) {
+  // Map progress proportionally to 8 visual pieces so 6-question Tier 1 also finishes the full mosque!
+  const stage = total > 0 ? Math.round((built / total) * 8) : 0;
+  const parts = [];
+  parts.push(`<rect x="0" y="198" width="320" height="26" fill="#BBF7D0"/>`);
+  if (stage >= 1) parts.push(`<rect class="mb-piece" x="48" y="184" width="224" height="16" rx="4" fill="#94A3B8" stroke="#334155" stroke-width="2"/>`);
+  if (stage >= 2) parts.push(`<rect class="mb-piece" x="76" y="114" width="168" height="72" rx="4" fill="#FEF3C7" stroke="#92400E" stroke-width="2.2"/>
+    <line x1="76" y1="138" x2="244" y2="138" stroke="#D97706" stroke-opacity="0.35" stroke-width="1.5"/>
+    <line x1="76" y1="162" x2="244" y2="162" stroke="#D97706" stroke-opacity="0.35" stroke-width="1.5"/>`);
+  if (stage >= 3) parts.push(`<path class="mb-piece" d="M138 186 V148 A22 22 0 0 1 182 148 V186 Z" fill="#047857" stroke="#064E3B" stroke-width="2"/>`);
+  if (stage >= 4) parts.push(`<g class="mb-piece">
+    <rect x="96" y="138" width="22" height="28" rx="11" fill="#38BDF8" stroke="#0369A1" stroke-width="2"/>
+    <rect x="202" y="138" width="22" height="28" rx="11" fill="#38BDF8" stroke="#0369A1" stroke-width="2"/>
+  </g>`);
+  if (stage >= 5) parts.push(`<g class="mb-piece">
+    <rect x="52" y="72" width="24" height="114" fill="#FDE68A" stroke="#92400E" stroke-width="2"/>
+    <path d="M50 72 Q64 46 78 72 Z" fill="#059669" stroke="#064E3B" stroke-width="2"/>
+  </g>`);
+  if (stage >= 6) parts.push(`<g class="mb-piece">
+    <rect x="244" y="72" width="24" height="114" fill="#FDE68A" stroke="#92400E" stroke-width="2"/>
+    <path d="M242 72 Q256 46 270 72 Z" fill="#059669" stroke="#064E3B" stroke-width="2"/>
+  </g>`);
+  if (stage >= 7) parts.push(`<path class="mb-piece" d="M98 114 Q160 28 222 114 Z" fill="#059669" stroke="#064E3B" stroke-width="2.4"/>`);
+  if (stage >= 8) parts.push(`<g class="mb-piece">
+    <circle cx="160" cy="40" r="10" fill="#FACC15"/>
+    <circle cx="164" cy="38" r="8" fill="#E0F2FE"/>
+    <circle cx="32" cy="196" r="12" fill="#22C55E"/>
+    <circle cx="288" cy="196" r="12" fill="#22C55E"/>
+    <text x="160" y="20" text-anchor="middle" font-size="13" font-weight="bold" fill="#065F46">✨ പള്ളി പൂർത്തിയായി! ✨</text>
+  </g>`);
+  return `<svg viewBox="0 0 320 220" class="w-full max-w-[340px] h-56" fill="none">${parts.join('')}</svg>`;
+}
+
+function initMosqueBuilder() {
+  const tier = getGameDifficulty();
+  if (tier === 1) mbDeck = mbQuestions.filter(q => q.tier === 1);
+  else if (tier === 2) mbDeck = mbQuestions.filter(q => q.tier <= 2).slice(0, 8);
+  else mbDeck = [...mbQuestions.filter(q => q.tier === 3), ...mbQuestions.filter(q => q.tier === 2)].slice(0, 8);
+
+  mbBuilt = 0; mbMistakes = 0;
+  document.getElementById('mb-q-box').classList.remove('hidden');
+  document.getElementById('mb-feedback').classList.add('hidden');
+  document.getElementById('mb-result').classList.add('hidden');
+  renderMosqueBuilder();
+}
+
+function renderMosqueBuilder() {
+  document.getElementById('mb-progress-pill').textContent = `ഭാഗം ${mbBuilt} / ${mbDeck.length}`;
+  document.getElementById('mb-svg-box').innerHTML = renderMosqueSvg(mbBuilt, mbDeck.length);
+  const stageIdx = Math.min(mbPartNames.length - 1, Math.floor((mbBuilt / Math.max(1, mbDeck.length)) * 8));
+  document.getElementById('mb-part-label').textContent = mbBuilt === 0
+    ? 'ആദ്യത്തെ ശരിയുത്തരത്തിൽ തറ ഉയർത്താം!'
+    : (mbBuilt >= mbDeck.length ? 'മാഷാ അല്ലാഹ്! മനോഹരമായ പള്ളി പൂർത്തിയായി! 🕌' : `അടുത്തത്: ${mbPartNames[stageIdx]}`);
+
+  if (mbBuilt >= mbDeck.length) {
+    document.getElementById('mb-q-box').classList.add('hidden');
+    const stars = mbMistakes <= 1 ? 3 : (mbMistakes <= 3 ? 2 : 1);
+    const earned = awardTieredGameStars(stars, 'പള്ളി ശിൽപി', '🕌');
+    const res = document.getElementById('mb-result');
+    res.classList.remove('hidden');
+    res.innerHTML = `
+      <p class="text-2xl">${renderStarIcons(stars)}</p>
+      <p class="text-lg font-extrabold text-emerald-900">പള്ളി പൂർത്തിയായി! (+${earned} ⭐)</p>
+      <p class="text-xs sm:text-sm text-emerald-800 font-semibold">നല്ല അറിവിലൂടെ നീ മനോഹരമായ ഒരു പള്ളി നിർമ്മിച്ചു!</p>
+      <button type="button" onclick="initMosqueBuilder()" class="game-touch-btn mt-1 px-5 py-2.5 rounded-xl bg-emerald-600 text-white font-extrabold text-sm">🔄 വീണ്ടും പണിയാം</button>`;
+    return;
+  }
+
+  const item = mbDeck[mbBuilt];
+  document.getElementById('mb-q-text').textContent = item.q;
+  const opts = shuffleArr(item.opts.map((t, idx) => ({ t, ok: idx === item.ans })));
+  document.getElementById('mb-opts').innerHTML = opts.map(o => `
+    <button type="button" onclick="answerMosqueBuilder(${o.ok})"
+      class="game-touch-btn w-full px-4 py-3 rounded-2xl bg-white hover:bg-emerald-50 border-2 border-slate-200 text-slate-800 font-bold text-sm text-left transition">
+      ${o.t}
+    </button>`).join('');
+}
+
+function answerMosqueBuilder(isOk) {
+  const item = mbDeck[mbBuilt];
+  const fb = document.getElementById('mb-feedback');
+  fb.classList.remove('hidden');
+  if (isOk) {
+    mbBuilt++;
+    playChime('success');
+    fb.className = 'p-4 rounded-2xl text-xs sm:text-sm font-bold bg-emerald-50 text-emerald-900 border border-emerald-200';
+    fb.textContent = `✅ ശരി! പുതിയൊരു ഭാഗം കൂടി ചേർത്തു. ${item.exp}`;
+    renderMosqueBuilder();
+  } else {
+    mbMistakes++;
+    playChime('hint');
+    fb.className = 'p-4 rounded-2xl text-xs sm:text-sm font-bold bg-orange-50 text-orange-900 border border-orange-200';
+    fb.textContent = `സാരമില്ല, വീണ്ടും ശ്രമിക്കാം! ${item.exp}`;
+  }
+}
+
+// ---------- GAME 7: MEMORY MATCH (ഓർമ്മക്കളി) ----------
+// Strictly pairs dua labels/occasions or prayer/rakaat counts — NO Quran verses or Allah's name as hidden/wrong cards!
+const mmSets = {
+  dua: [
+    { tier: 1, a: 'വുളൂഇന് ശേഷമുള്ള ദുആ', b: 'വുളൂഅ് കഴിഞ്ഞാൽ', exp: 'വുളൂഅ് പൂർത്തിയാക്കിയ ഉടനെ ചൊല്ലേണ്ട ദുആ.' },
+    { tier: 1, a: 'കടക്കുമ്പോഴുള്ള ദുആ', b: 'ശൗചാലയത്തിൽ ഇടതുകാൽ വെക്കുമ്പോൾ', exp: 'ശൗചാലയത്തിൽ ഇടതുകാൽ വെച്ച് കടക്കുമ്പോൾ ചൊല്ലുന്ന ദുആ.' },
+    { tier: 1, a: 'ഇറങ്ങുമ്പോഴുള്ള ദുആ', b: 'ശൗചാലയത്തിൽ നിന്ന് വലതുകാൽ വെക്കുമ്പോൾ', exp: 'ശൗചാലയത്തിൽ നിന്ന് വലതുകാൽ വെച്ച് ഇറങ്ങുമ്പോൾ ചൊല്ലുന്ന ദുആ.' },
+    { tier: 1, a: 'ബാങ്കിന് ശേഷമുള്ള ദുആ', b: 'ബാങ്ക് കേട്ടു കഴിഞ്ഞാൽ', exp: 'ബാങ്ക് പൂർണ്ണമായി കേട്ടു കഴിഞ്ഞാൽ ചൊല്ലുന്ന ദുആ.' },
+    { tier: 2, a: 'റുകൂഇലെ തസ്ബീഹ്', b: '90° കുനിഞ്ഞു നിൽക്കുമ്പോൾ', exp: 'റുകൂഇൽ 3 തവണ തസ്ബീഹ് ചൊല്ലൽ സുന്നത്താണ്.' },
+    { tier: 2, a: 'സുജൂദിലെ തസ്ബീഹ്', b: '7 അവയവങ്ങൾ നിലത്തുവെക്കുമ്പോൾ', exp: 'സുജൂദിൽ 3 തവണ തസ്ബീഹ് ചൊല്ലൽ സുന്നത്താണ്.' },
+    { tier: 3, a: 'ജൽസയിലെ ദുആ', b: 'ഇരു സുജൂദുകൾക്കിടയിൽ ഇരിക്കുമ്പോൾ', exp: 'ഒന്നാം സുജൂദിനും രണ്ടാം സുജൂദിനും ഇടയിലെ ഇരുത്തമാണ് ജൽസ.' },
+    { tier: 3, a: 'തഅ്സിയത്ത് (ആശ്വാസ വചനം)', b: 'മയ്യിത്ത് വീട്ടുകാരെ ആശ്വസിപ്പിക്കുമ്പോൾ', exp: 'മയ്യിത്ത് വീട്ടുകാരെ ആശ്വസിപ്പിക്കൽ സുന്നത്താണ്.' }
+  ],
+  rakaat: [
+    { tier: 1, a: 'സുബ്ഹ് നിസ്കാരം', b: '2 റക്അത്ത് (ഫർള്)', exp: 'സുബ്ഹ് ഫർള് നിസ്കാരം 2 റക്അത്താണ്.' },
+    { tier: 1, a: 'ളുഹ്ർ നിസ്കാരം', b: '4 റക്അത്ത് (ഫർള്)', exp: 'ളുഹ്ർ ഫർള് നിസ്കാരം 4 റക്അത്താണ്.' },
+    { tier: 1, a: 'അസ്വർ നിസ്കാരം', b: '4 റക്അത്ത് (ഫർള്)', exp: 'അസ്വർ ഫർള് നിസ്കാരം 4 റക്അത്താണ്.' },
+    { tier: 1, a: 'മഗ്‌രിബ് നിസ്കാരം', b: '3 റക്അത്ത് (ഫർള്)', exp: 'മഗ്‌രിബ് ഫർള് നിസ്കാരം 3 റക്അത്താണ്.' },
+    { tier: 2, a: 'ഇശാഅ് നിസ്കാരം', b: '4 റക്അത്ത് (ഫർള്)', exp: 'ഇശാഅ് ഫർള് നിസ്കാരം 4 റക്അത്താണ്.' },
+    { tier: 2, a: 'പെരുന്നാൾ നിസ്കാരം', b: '2 റക്അത്ത് (7 & 5 തക്ബീർ)', exp: 'ആദ്യ റക്അത്തിൽ 7, രണ്ടാമത്തേതിൽ 5 അധിക തക്ബീറുകൾ.' },
+    { tier: 3, a: 'മുഅക്കദ് റവാത്തിബ്', b: 'ആകെ 10 റക്അത്ത്', exp: 'പ്രബലമായ റവാത്തിബ് സുന്നത്ത് ആകെ 10 റക്അത്ത്.' },
+    { tier: 3, a: 'മയ്യിത്ത് നിസ്കാരം', b: '4 തക്ബീർ (റുകൂഅ് ഇല്ല)', exp: 'റുകൂഉം സുജൂദും ഇല്ലാതെ 4 തക്ബീറുകളാണ് മയ്യിത്ത് നിസ്കാരത്തിൽ.' }
+  ]
+};
+
+let mmMode = 'dua', mmCards = [], mmFirst = null, mmLock = false, mmMatches = 0, mmTotalPairs = 4, mmMoves = 0;
+
+function initMemoryMatch(mode) {
+  mmMode = mode || 'dua';
+  const tier = getGameDifficulty();
+  mmTotalPairs = tier === 1 ? 4 : (tier === 2 ? 6 : 8);
+  const pool = mmSets[mmMode].filter(p => p.tier <= tier).slice(0, mmTotalPairs);
+  mmCards = shuffleArr(pool.flatMap((p, idx) => [
+    { id: `${idx}-a`, pair: idx, text: p.a, side: 'a', exp: p.exp, flipped: false, matched: false },
+    { id: `${idx}-b`, pair: idx, text: p.b, side: 'b', exp: p.exp, flipped: false, matched: false }
+  ]));
+  mmFirst = null; mmLock = false; mmMatches = 0; mmMoves = 0;
+
+  document.getElementById('mm-mode-dua').className = `game-touch-btn px-3 py-1.5 rounded-lg text-xs font-bold transition ${mmMode === 'dua' ? 'bg-slate-900 text-white' : 'text-slate-600'}`;
+  document.getElementById('mm-mode-rakaat').className = `game-touch-btn px-3 py-1.5 rounded-lg text-xs font-bold transition ${mmMode === 'rakaat' ? 'bg-slate-900 text-white' : 'text-slate-600'}`;
+  document.getElementById('mm-feedback').classList.add('hidden');
+  document.getElementById('mm-result').classList.add('hidden');
+  renderMemoryMatch();
+}
+
+function renderMemoryMatch() {
+  document.getElementById('mm-pairs-pill').textContent = `ജോഡികൾ: ${mmMatches} / ${mmTotalPairs}`;
+  document.getElementById('mm-moves-pill').textContent = `ശ്രമങ്ങൾ: ${mmMoves}`;
+  const grid = document.getElementById('mm-grid');
+  const colsCls = mmTotalPairs <= 4 ? 'grid-cols-2 sm:grid-cols-4' : (mmTotalPairs <= 6 ? 'grid-cols-3 sm:grid-cols-4' : 'grid-cols-4');
+  grid.className = `grid gap-3 ${colsCls}`;
+  grid.innerHTML = mmCards.map((c, i) => `
+    <button type="button" id="mm-c-${i}" onclick="flipMemoryCard(${i})"
+      class="mm-card ${c.flipped ? 'flipped' : ''} ${c.matched ? 'matched' : ''}"
+      aria-label="${c.flipped || c.matched ? c.text : 'മറച്ച കാർഡ്'}">
+      <div class="mm-card-inner">
+        <div class="mm-face mm-front">?</div>
+        <div class="mm-face mm-back">${c.text}</div>
+      </div>
+    </button>`).join('');
+}
+
+function flipMemoryCard(idx) {
+  if (mmLock) return;
+  const card = mmCards[idx];
+  if (!card || card.flipped || card.matched) return;
+
+  card.flipped = true;
+  document.getElementById(`mm-c-${idx}`)?.classList.add('flipped');
+
+  if (mmFirst === null) {
+    mmFirst = idx;
+    return;
+  }
+
+  mmMoves++;
+  const firstIdx = mmFirst;
+  const firstCard = mmCards[firstIdx];
+  mmFirst = null;
+  document.getElementById('mm-moves-pill').textContent = `ശ്രമങ്ങൾ: ${mmMoves}`;
+  const fb = document.getElementById('mm-feedback');
+  fb.classList.remove('hidden');
+
+  if (firstCard.pair === card.pair) {
+    firstCard.matched = true;
+    card.matched = true;
+    mmMatches++;
+    document.getElementById(`mm-c-${firstIdx}`)?.classList.add('matched');
+    document.getElementById(`mm-c-${idx}`)?.classList.add('matched');
+    document.getElementById('mm-pairs-pill').textContent = `ജോഡികൾ: ${mmMatches} / ${mmTotalPairs}`;
+    playChime('success');
+    fb.className = 'p-3.5 rounded-2xl text-xs sm:text-sm font-bold text-center bg-emerald-50 text-emerald-900 border border-emerald-200';
+    fb.textContent = `✅ ജോഡി കണ്ടെത്തി! ${card.exp}`;
+
+    if (mmMatches >= mmTotalPairs) {
+      const stars = mmMoves <= mmTotalPairs + 2 ? 3 : (mmMoves <= mmTotalPairs * 2 ? 2 : 1);
+      const earned = awardTieredGameStars(stars, 'ഓർമ്മ ചാമ്പ്യൻ', '🃏');
+      const res = document.getElementById('mm-result');
+      res.classList.remove('hidden');
+      res.innerHTML = `
+        <p class="text-2xl">${renderStarIcons(stars)}</p>
+        <p class="text-lg font-extrabold text-emerald-900">എല്ലാ ജോഡികളും കണ്ടെത്തി! (+${earned} ⭐)</p>
+        <p class="text-xs sm:text-sm text-emerald-800 font-semibold">${mmMoves} ശ്രമങ്ങളിൽ പൂർത്തിയാക്കി.</p>
+        <button type="button" onclick="initMemoryMatch('${mmMode}')" class="game-touch-btn mt-1 px-5 py-2.5 rounded-xl bg-emerald-600 text-white font-extrabold text-sm">🔄 വീണ്ടും കളിക്കാം</button>`;
+    }
+  } else {
+    mmLock = true;
+    playChime('hint');
+    document.getElementById(`mm-c-${firstIdx}`)?.classList.add('mm-miss');
+    document.getElementById(`mm-c-${idx}`)?.classList.add('mm-miss');
+    fb.className = 'p-3.5 rounded-2xl text-xs sm:text-sm font-bold text-center bg-orange-50 text-orange-900 border border-orange-200';
+    fb.textContent = 'സാരമില്ല, സ്ഥാനം ഓർത്തു വീണ്ടും ശ്രമിക്കൂ!';
+    setTimeout(() => {
+      firstCard.flipped = false;
+      card.flipped = false;
+      document.getElementById(`mm-c-${firstIdx}`)?.classList.remove('flipped', 'mm-miss');
+      document.getElementById(`mm-c-${idx}`)?.classList.remove('flipped', 'mm-miss');
+      mmLock = false;
+    }, 1050);
+  }
+}
+
+// ---------- GAME 8: TREASURE MAP WITH MINNU THE CAT (നിധി ഭൂപടം) ----------
+const tmStops = [
+  { tier: 1, label: 'കുളം', q: 'പൂച്ച കുടിച്ചതിന്റെ ബാക്കി വെള്ളം വുളൂഇന് പറ്റുമോ?', opts: ['അതെ, വായിൽ നജസില്ലെങ്കിൽ ശുദ്ധമാണ്', 'ഇല്ല, നജസാണ്'], ans: 0, exp: 'പൂച്ചയുടെ വായിൽ നജസില്ലെങ്കിൽ അത് കുടിച്ച ബാക്കി വെള്ളം ശുദ്ധമാണ്.' },
+  { tier: 1, label: 'വുളൂഅ്', q: 'വുളൂഇൽ മുഖം കഴുകുന്നതിന് മുമ്പ് ഏത് സുന്നത്താണ് ചെയ്യേണ്ടത്?', opts: ['വായയും മൂക്കും കഴുകൽ', 'കാലുകൾ കഴുകൽ'], ans: 0, exp: 'ബിസ്മി ചൊല്ലി വായയും മൂക്കും കഴുകിയ ശേഷമാണ് മുഖം കഴുകേണ്ടത്.' },
+  { tier: 1, label: 'ഫർളുകൾ', q: 'വുളൂഇന്റെ ഫർളുകൾ എത്രയാണ്?', opts: ['6 എണ്ണം', '3 എണ്ണം'], ans: 0, exp: 'നിയ്യത്ത്, മുഖം, കൈകൾ, തല, കാലുകൾ, ക്രമം — ആകെ 6 ഫർളുകൾ.' },
+  { tier: 1, label: 'സുജൂദ്', q: 'സുജൂദിൽ എത്ര അവയവങ്ങൾ നിലത്തു മുട്ടിക്കണം?', opts: ['7 അവയവങ്ങൾ', '4 അവയവങ്ങൾ'], ans: 0, exp: 'നെറ്റി, 2 കൈവെള്ളകൾ, 2 കാൽമുട്ടുകൾ, 2 കാൽവിരലുകൾ — ആകെ 7.' },
+  { tier: 2, label: 'ജമാഅത്ത്', q: 'ജമാഅത്ത് നിസ്കാരത്തിന് ഒറ്റയ്ക്ക് നിസ്കരിക്കുന്നതിനേക്കാൾ എത്ര ഇരട്ടി പ്രതിഫലമുണ്ട്?', opts: ['27 ഇരട്ടി', '10 ഇരട്ടി'], ans: 0, exp: 'ജമാഅത്ത് നിസ്കാരത്തിന് 27 ഇരട്ടി പ്രതിഫലമുണ്ട്.' },
+  { tier: 2, label: 'നോമ്പ്', q: 'നോമ്പുകാരൻ മറന്നുകൊണ്ട് ഭക്ഷണം കഴിച്ചാൽ നോമ്പ് മുറിയുമോ?', opts: ['മുറിയില്ല', 'മുറിയും'], ans: 0, exp: 'മറന്നുകൊണ്ട് തിന്നുകയോ കുടിക്കുകയോ ചെയ്താൽ നോമ്പ് മുറിയില്ല.' },
+  { tier: 3, label: 'യാത്ര', q: 'ദീർഘയാത്രയിൽ ഏതൊക്കെ നിസ്കാരങ്ങളാണ് 2 റക്അത്തായി ചുരുക്കാവുന്നത് (ഖസ്ർ)?', opts: ['ളുഹ്ർ, അസ്വർ, ഇശാഅ്', 'സുബ്ഹ്, മഗ്‌രിബ്'], ans: 0, exp: '4 റക്അത്തുള്ള നിസ്കാരങ്ങളാണ് (ളുഹ്ർ, അസ്വർ, ഇശാഅ്) ഖസ്റായി 2 ആക്കുന്നത്.' },
+  { tier: 3, label: 'നേർച്ച', q: 'മസ്ജിദുൽ അഖ്സയിൽ നമസ്കരിക്കാൻ നേർച്ചയാക്കിയാൽ മക്കയിലോ മദീനയിലോ നമസ്കരിച്ചാൽ വീടുമോ?', opts: ['അതെ, വീടും', 'ഇല്ല, വീടില്ല'], ans: 0, exp: 'ശ്രേഷ്ഠത കൂടിയ പള്ളിയിൽ നമസ്കരിച്ചാൽ താഴെയുള്ള പുണ്യ പള്ളിയിലെ നേർച്ച വീടും.' }
+];
+
+let tmDeck = [], tmPos = 0, tmMistakes = 0, tmDone = false;
+
+function initTreasureMap() {
+  const tier = getGameDifficulty();
+  tmDeck = tmStops.filter(s => s.tier <= tier);
+  tmPos = 0; tmMistakes = 0; tmDone = false;
+  document.getElementById('tm-challenge-box').classList.remove('hidden');
+  document.getElementById('tm-feedback').classList.add('hidden');
+  document.getElementById('tm-result').classList.add('hidden');
+  renderTreasureMap();
+}
+
+function renderTreasureMap() {
+  const total = tmDeck.length;
+  const displayStop = Math.min(tmPos + 1, total);
+  document.getElementById('tm-progress-pill').textContent = tmDone ? `നിധി കണ്ടെത്തി! 🎉` : `സ്റ്റോപ്പ് ${displayStop} / ${total}`;
+
+  const w = Math.max(360, (total + 1) * 76);
+  const pts = [];
+  for (let i = 0; i <= total; i++) {
+    const x = 44 + i * ((w - 88) / total);
+    const y = i % 2 === 0 ? 92 : 52;
+    pts.push({ x, y });
+  }
+  const pathD = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x} ${p.y}`).join(' ');
+  const curPt = pts[Math.min(tmPos, total)];
+  const chestPt = pts[total];
+
+  const nodesSvg = pts.slice(0, total).map((p, i) => {
+    const cleared = i < tmPos;
+    return `<g>
+      <circle cx="${p.x}" cy="${p.y}" r="18" fill="${cleared ? '#059669' : (i === tmPos ? '#F59E0B' : '#FFFFFF')}" stroke="#1E293B" stroke-width="2.2"/>
+      <text x="${p.x}" y="${p.y + 4}" text-anchor="middle" font-size="11" font-weight="bold" fill="${cleared || i === tmPos ? '#FFFFFF' : '#334155'}">${cleared ? '✓' : (i + 1)}</text>
+      <text x="${p.x}" y="${p.y + 34}" text-anchor="middle" font-size="10" font-weight="bold" fill="#334155">${tmDeck[i].label}</text>
+    </g>`;
+  }).join('');
+
+  document.getElementById('tm-map-box').innerHTML = `
+    <svg viewBox="0 0 ${w} 145" class="w-full min-w-[340px] h-36" fill="none">
+      <path d="${pathD}" stroke="#D97706" stroke-width="5" stroke-dasharray="10 7" stroke-linecap="round"/>
+      ${nodesSvg}
+      <g class="${tmDone ? 'tm-chest-open' : ''}">
+        <circle cx="${chestPt.x}" cy="${chestPt.y}" r="22" fill="${tmDone ? '#FDE047' : '#FEF3C7'}" stroke="#B45309" stroke-width="2.5"/>
+        <text x="${chestPt.x}" y="${chestPt.y + 8}" text-anchor="middle" font-size="22">${tmDone ? '💎' : '🧰'}</text>
+      </g>
+      <g class="tm-cat" transform="translate(${curPt.x - 23}, ${Math.max(0, curPt.y - 46)})">
+        <g transform="scale(0.38)">${getMascotSVG('cat', 'w-12 h-12').replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')}</g>
+      </g>
+    </svg>`;
+
+  if (tmDone) {
+    document.getElementById('tm-challenge-box').classList.add('hidden');
+    return;
+  }
+
+  const stop = tmDeck[tmPos];
+  document.getElementById('tm-q-text').textContent = `സ്റ്റോപ്പ് ${tmPos + 1} (${stop.label}): ${stop.q}`;
+  const opts = shuffleArr(stop.opts.map((t, idx) => ({ t, ok: idx === stop.ans })));
+  document.getElementById('tm-opts').innerHTML = opts.map(o => `
+    <button type="button" onclick="answerTreasureMap(${o.ok})"
+      class="game-touch-btn px-4 py-3 rounded-2xl bg-white hover:bg-amber-50 border-2 border-slate-200 text-slate-800 font-bold text-sm text-left transition">
+      ${o.t}
+    </button>`).join('');
+}
+
+function answerTreasureMap(isOk) {
+  const stop = tmDeck[tmPos];
+  const fb = document.getElementById('tm-feedback');
+  fb.classList.remove('hidden');
+  if (isOk) {
+    tmPos++;
+    playChime('success');
+    fb.className = 'p-4 rounded-2xl text-xs sm:text-sm font-bold bg-emerald-50 text-emerald-900 border border-emerald-200';
+    fb.textContent = `✅ മിന്നു പൂച്ച മുന്നോട്ട് ചാടി! ${stop.exp}`;
+    if (tmPos >= tmDeck.length) {
+      tmDone = true;
+      const stars = tmMistakes <= 1 ? 3 : (tmMistakes <= 3 ? 2 : 1);
+      const earned = awardTieredGameStars(stars, 'നിധി വേട്ടക്കാരൻ', '🗺️');
+      const res = document.getElementById('tm-result');
+      res.classList.remove('hidden');
+      res.innerHTML = `
+        <p class="text-3xl">💎✨ ${renderStarIcons(stars)}</p>
+        <p class="text-lg font-extrabold text-amber-900">നിധിപെട്ടി തുറന്നു! (+${earned} ⭐)</p>
+        <p class="text-xs sm:text-sm text-amber-800 font-semibold">മിന്നു പൂച്ചയോടൊപ്പം എല്ലാ സ്റ്റോപ്പുകളും വിജയകരമായി പിന്നിട്ടു!</p>
+        <button type="button" onclick="initTreasureMap()" class="game-touch-btn mt-1 px-5 py-2.5 rounded-xl bg-emerald-600 text-white font-extrabold text-sm">🔄 വീണ്ടും യാത്ര തുടങ്ങാം</button>`;
+    }
+    renderTreasureMap();
+  } else {
+    tmMistakes++;
+    playChime('hint');
+    fb.className = 'p-4 rounded-2xl text-xs sm:text-sm font-bold bg-orange-50 text-orange-900 border border-orange-200';
+    fb.textContent = `സാരമില്ല, മിന്നു കാത്തിരിക്കുന്നു! വീണ്ടും ശ്രമിക്കാം 🐱 (${stop.exp})`;
   }
 }
 

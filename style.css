@@ -844,3 +844,176 @@ html.dark .syl-table tr:nth-child(even) td { background: #102026 !important; }
     box-shadow: none !important;
   }
 }
+
+/* ---------- 5 New Fiqh Mini-Games (Games 4–8) ---------- */
+.game-touch-btn {
+  min-height: 48px;
+  touch-action: manipulation;
+}
+
+/* Game 4: Water Rescue */
+.wr-arena {
+  position: relative;
+  width: 100%;
+  height: 360px;
+  overflow: hidden;
+  border-radius: 24px;
+  background: linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 55%, #38BDF8 100%);
+  border: 2px solid #7DD3FC;
+  user-select: none;
+  touch-action: manipulation;
+}
+html.dark .wr-arena {
+  background: linear-gradient(180deg, #0C4A6E 0%, #075985 60%, #0E7490 100%) !important;
+  border-color: #38BDF8 !important;
+}
+.wr-item {
+  position: absolute;
+  top: 0;
+  left: 0;
+  min-width: 82px;
+  min-height: 68px;
+  padding: 8px 10px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 2px solid #CBD5E1;
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.14);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-weight: 800;
+  font-size: 11px;
+  color: #0F172A;
+  cursor: pointer;
+  will-change: transform;
+  touch-action: manipulation;
+}
+.wr-item .wr-ico { font-size: 26px; line-height: 1.05; }
+.wr-item.wr-caught {
+  border-color: #059669;
+  background: #ECFDF5;
+  animation: gamePopOut 0.28s ease forwards;
+}
+.wr-item.wr-nudge {
+  border-color: #F59E0B;
+  background: #FFFBEB;
+  animation: gameWobble 0.35s ease;
+}
+html.dark .wr-item {
+  background: rgba(20, 38, 45, 0.96) !important;
+  color: #E5EEF0 !important;
+  border-color: #38BDF8 !important;
+}
+
+/* Game 5: Mistake Detective */
+.md-hotspot {
+  cursor: pointer;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+.md-hotspot:hover { opacity: 0.9; }
+
+/* Game 6: Mosque Builder */
+.mb-piece {
+  animation: mbPop 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+
+/* Game 7: Memory Match */
+.mm-card {
+  perspective: 700px;
+  min-height: 92px;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.mm-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 92px;
+  transform-style: preserve-3d;
+  transition: transform 0.38s ease;
+}
+.mm-card.flipped .mm-card-inner,
+.mm-card.matched .mm-card-inner {
+  transform: rotateY(180deg);
+}
+.mm-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  border-radius: 18px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-weight: 800;
+  border: 2px solid #CBD5E1;
+}
+.mm-front {
+  background: linear-gradient(135deg, #059669, #0F766E);
+  color: #fff;
+  border-color: #047857;
+  font-size: 24px;
+}
+.mm-back {
+  background: #FFFFFF;
+  color: #0F172A;
+  transform: rotateY(180deg);
+  font-size: 12px;
+  line-height: 1.3;
+  border-color: #0EA5E9;
+}
+.mm-card.matched .mm-back {
+  background: #ECFDF5;
+  border-color: #059669;
+  color: #065F46;
+}
+.mm-card.mm-miss .mm-back {
+  background: #FFF7ED;
+  border-color: #FB923C;
+}
+html.dark .mm-back {
+  background: #14262D !important;
+  color: #E5EEF0 !important;
+  border-color: #38BDF8 !important;
+}
+html.dark .mm-card.matched .mm-back {
+  background: #064E3B !important;
+  border-color: #34D399 !important;
+  color: #ECFDF5 !important;
+}
+
+/* Game 8: Treasure Map */
+.tm-cat {
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tm-chest-open {
+  animation: mbPop 0.5s ease both;
+}
+
+@keyframes mbPop {
+  0% { opacity: 0; transform: scale(0.75) translateY(8px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes gamePopOut {
+  0% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.22); }
+}
+@keyframes gameWobble {
+  0%, 100% { margin-left: 0; }
+  25% { margin-left: -8px; }
+  75% { margin-left: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mb-piece, .wr-item.wr-caught, .wr-item.wr-nudge, .tm-chest-open { animation: none !important; }
+  .mm-card-inner, .tm-cat { transition: none !important; }
+}
+
