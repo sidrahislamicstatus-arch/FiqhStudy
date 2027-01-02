@@ -1017,3 +1017,60 @@ html.dark .mm-card.matched .mm-back {
   .mm-card-inner, .tm-cat { transition: none !important; }
 }
 
+/* ---------- Footer Contact Social Icons ---------- */
+.footer-social-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: #F1F5F9;
+  color: #475569;
+  border: 1.5px solid #E2E8F0;
+  transition: background-color 0.2s ease, background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+.footer-social-btn svg {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+}
+.footer-social-btn:hover,
+.footer-social-btn:focus-visible {
+  color: #FFFFFF !important;
+  border-color: transparent !important;
+  transform: translateY(-2px);
+  outline: none;
+}
+.footer-social-whatsapp:hover,
+.footer-social-whatsapp:focus-visible {
+  background: #25D366 !important;
+  box-shadow: 0 8px 18px rgba(37, 211, 102, 0.32);
+}
+.footer-social-instagram:hover,
+.footer-social-instagram:focus-visible {
+  background: linear-gradient(135deg, #F58529 0%, #DD2A7B 52%, #8134AF 100%) !important;
+  box-shadow: 0 8px 18px rgba(221, 42, 123, 0.32);
+}
+.footer-social-facebook:hover,
+.footer-social-facebook:focus-visible {
+  background: #1877F2 !important;
+  box-shadow: 0 8px 18px rgba(24, 119, 242, 0.32);
+}
+.footer-social-youtube:hover,
+.footer-social-youtube:focus-visible {
+  background: #FF0000 !important;
+  box-shadow: 0 8px 18px rgba(255, 0, 0, 0.30);
+}
+.footer-social-gmail:hover,
+.footer-social-gmail:focus-visible {
+  background: #EA4335 !important;
+  box-shadow: 0 8px 18px rgba(234, 67, 53, 0.30);
+}
+html.dark .footer-social-btn {
+  background: #102026;
+  color: #CBD5E1;
+  border-color: #2B444D;
+}
+
+

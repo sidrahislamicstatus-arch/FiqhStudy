@@ -161,14 +161,6 @@ function openProfileModal(opts = {}) {
 }
 
 function renderProfileModalChoices() {
-  document.getElementById('mascot-picker').innerHTML = ['cat', 'boy', 'girl'].map(m => `
-    <button type="button" onclick="modalMascot='${m}'; renderProfileModalChoices()"
-      class="p-2.5 rounded-2xl border-2 flex flex-col items-center gap-1 transition ${modalMascot === m ? 'border-emerald-500 bg-emerald-50' : 'border-slate-200 hover:bg-slate-50'}">
-      <div class="w-14 h-14">${getMascotSVG(m)}</div>
-      <span class="text-[11px] font-bold text-slate-800">${mascotNames[m]}</span>
-    </button>
-  `).join('');
-
   const cls = on => 'p-3 rounded-2xl border-2 text-xs font-bold transition ' +
     (on ? 'border-emerald-500 bg-emerald-50 text-emerald-900' : 'border-slate-200 bg-white text-slate-600');
 
@@ -176,7 +168,6 @@ function renderProfileModalChoices() {
   document.getElementById('m-age-little').className = cls(showSelection && !modalTeen && modalAge === 'little');
   document.getElementById('m-age-big').className = cls(showSelection && !modalTeen && modalAge === 'big');
   document.getElementById('m-age-teen').className = 'col-span-2 ' + cls(showSelection && modalTeen);
-  document.getElementById('mascot-picker-wrap').classList.toggle('elf-hide', showSelection && modalTeen);
 
   const preview = document.getElementById('m-age-preview');
   if (preview) {
@@ -1314,7 +1305,6 @@ function renderMedia(kind) {
         <span class="px-2.5 py-0.5 rounded-full ${badgeCls} text-white text-xs font-bold">${item.badge}</span>
         <span class="text-xs font-bold text-slate-400">ഘട്ടം ${item.num} / ${list.length}</span>
       </div>
-      <button type="button" class="read-step-btn px-2.5 py-1 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 font-bold text-xs">🔊 വായിച്ചു തരൂ</button>
     </div>
     <h3 class="text-xl font-extrabold text-slate-900">${item.title}</h3>
     <p class="text-slate-600 text-sm sm:text-base leading-relaxed">${item.desc}</p>
@@ -1322,11 +1312,6 @@ function renderMedia(kind) {
     <div class="p-3.5 rounded-2xl bg-orange-50/70 border border-orange-200 text-xs sm:text-sm text-slate-800">
       <strong class="text-[#EF5A29]">💡 ${profile.teen ? 'ശ്രദ്ധിക്കാൻ' : mascotNames[profile.mascot] + ' പറയുന്നു'}:</strong> ${item.tip}
     </div>`;
-
-  const readBtn = infoBox.querySelector('.read-step-btn');
-  if (readBtn) {
-    readBtn.onclick = () => readMalayalam(infoBox.querySelector('h3').textContent + '. ' + infoBox.querySelector('h3 + p').textContent);
-  }
 }
 
 function goMedia(kind, i) { state[kind].idx = i; renderMedia(kind); }
@@ -3758,7 +3743,6 @@ function renderSyllabus() {
     items.forEach(l => {
       matchCount++;
       const checked = sylDone.includes(l.id);
-      const plain = (l.title + '. ' + l.html.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').replace(/'/g, '');
       out += `
         <details class="syl-lesson" ${q ? 'open' : ''}>
           <summary>
@@ -3768,7 +3752,6 @@ function renderSyllabus() {
           <div class="syl-lesson-body">
             ${l.html}
             <div class="syl-actions">
-              <button type="button" onclick="readMalayalam('${plain}')" class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 font-bold text-xs">🔊 വായിച്ചു തരൂ</button>
               <label class="syl-check">
                 <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleSylDone('${l.id}', this.checked); renderSyllabus();" />
                 <span>പഠിച്ചു ✅</span>
@@ -4427,6 +4410,10 @@ async function initFirebaseModules() {
 // ============================================================================
 window.addEventListener('DOMContentLoaded', async () => {
   initTheme();
+  applyProfileUI();
+  if (!profile.onboarded || !profile.ageConfirmed) {
+    openProfileModal({ requireAge: !profile.ageConfirmed });
+  }
   initSelectionReport();
   await openVideoDB().catch(() => {});
   await idbLoadAll().catch(() => {});
@@ -4441,7 +4428,6 @@ window.addEventListener('DOMContentLoaded', async () => {
   prepareQuiz();
   initFirebaseModules();
   probeStaticAudios();
-  if (!profile.onboarded) openProfileModal({ requireAge: !profile.ageConfirmed });
 });
 // ============================================================================
 // 15. PIN RECOVERY SYSTEM (Auto-Backup + Admin One-Time Recovery Code)
