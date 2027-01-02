@@ -662,7 +662,7 @@
       <!-- 3 Clean Sub-tabs -->
       <div class="elf-subtabs" role="tablist">
         <button id="msub-syllabus" class="elf-subtab active" onclick="switchMasalaSub('syllabus')">📚 സിലബസ് (15 പാഠങ്ങൾ)</button>
-        <button id="msub-qa" class="elf-subtab" onclick="switchMasalaSub('qa')">❓ സംശയങ്ങളും ഉത്തരങ്ങളും</button>
+        <button id="msub-qa" class="elf-subtab" onclick="switchMasalaSub('qa')">❓ സംശയങ്ങളും ഉത്തരങ്ങളും (50+)</button>
         <button id="msub-guide" class="elf-subtab" onclick="switchMasalaSub('guide')">📖 വിഷയം തിരിച്ചുള്ള പഠനം</button>
       </div>
 
@@ -681,10 +681,19 @@
         <div id="syllabus-list"></div>
       </div>
 
-      <!-- Sub-panel 2: Published Admin Answers + Age-Filtered Quick Mas'alas -->
-      <div id="mpanel-qa" class="hidden space-y-3">
+      <!-- Sub-panel 2: Published Admin Answers + Age-Filtered Quick Mas'alas + 50 Categorized Q&As -->
+      <div id="mpanel-qa" class="hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">നിത്യജീവിതത്തിലെ 50 ഫിഖ്ഹ് സംശയങ്ങളും ഉത്തരങ്ങളും</h3>
+            <p class="text-xs text-slate-600">ഫത്ഹുൽ മുഈൻ &amp; ഖുലാസത്തുൽ ഫിഖ്ഹിൽ ഇസ്‌ലാമി (പ്രായത്തിനനുസരിച്ച്)</p>
+          </div>
+          <span id="qa-count-pill" class="px-3 py-1 rounded-full bg-white text-emerald-800 border border-emerald-300 text-xs font-semibold">0 ചോദ്യങ്ങൾ</span>
+        </div>
+        <input id="qa-search-input" type="search" class="syl-search" placeholder="🔍 സംശയങ്ങളിൽ തിരയുക (ഉദാ: വുളൂഅ്, തുമ്മൽ, നോമ്പ്, ഉള്ഹിയ്യത്ത്, കച്ചവടം)..." oninput="renderAgeMasalas()" />
         <div id="elf-cloud-answers"></div>
-        <div id="elf-age-masalas"></div>
+        <div id="elf-fiqh50-qa" class="space-y-2"></div>
+        <div id="elf-age-masalas" class="space-y-2"></div>
       </div>
 
       <!-- Sub-panel 3: Study Guide with Fathul Mueen Citations + Quick Comparison Table -->
