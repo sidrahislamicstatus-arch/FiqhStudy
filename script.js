@@ -4227,10 +4227,17 @@ function getCertGrade(pct, en) {
   return en ? '🌱 Participant' : '🌱 മികച്ച ശ്രമം';
 }
 
+function getQuizTierLabel(tier, en) {
+  if (tier === 1) return en ? 'Under 9' : '9 വയസ്സിന് താഴെ';
+  if (tier === 2) return en ? 'Ages 9–15' : '9–15 വയസ്സ്';
+  return en ? 'Ages 15+' : '15+ വയസ്സ്';
+}
+
 function prepareQuiz(keepRoundQueue = false) {
   const en = isEn();
   const tier = getUserTier();
-  const tierPool = baseQuizQs.filter(q => q.tier <= tier);
+  // Strictly show ONLY questions assigned to the user's exact age tier.
+  const tierPool = baseQuizQs.filter(q => q.tier === tier);
 
   if (!keepRoundQueue || quizQueueTier !== tier) {
     quizQueueTier = tier;
@@ -4259,10 +4266,11 @@ function prepareQuiz(keepRoundQueue = false) {
   const roundPill = document.getElementById('quiz-round-pill');
   if (roundPill) roundPill.textContent = en ? `Round ${quizRoundNum}` : `റൗണ്ട് ${quizRoundNum}`;
   const poolInfo = document.getElementById('quiz-pool-info');
+  const tLabel = getQuizTierLabel(tier, en);
   if (poolInfo) {
     poolInfo.textContent = en
-      ? `Pool: ${tierPool.length} Qs • ${quizQueue.length} left`
-      : `ആകെ: ${tierPool.length} ചോദ്യങ്ങൾ • ബാക്കി: ${quizQueue.length}`;
+      ? `${tLabel} • ${tierPool.length} Qs (${quizQueue.length} left)`
+      : `${tLabel} • ആകെ: ${tierPool.length} (${quizQueue.length} ബാക്കി)`;
   }
   renderQuiz();
 }
@@ -4321,8 +4329,9 @@ function nextQuizQ() {
   const dateStr = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
   const certId = makeCertId();
   const recipientName = (profile.name || '').trim() || (en ? 'Dear Learner' : 'പ്രിയ കൂട്ടുകാരൻ');
+  const tierLabel = getQuizTierLabel(getUserTier(), en);
 
-  lastCertData = { name: recipientName, score: qScore, total, pct, grade, dateStr, certId, roundNum: quizRoundNum };
+  lastCertData = { name: recipientName, score: qScore, total, pct, grade, dateStr, certId, roundNum: quizRoundNum, tierLabel };
 
   profile.stars += qScore;
   saveProfile();
@@ -4350,8 +4359,8 @@ function nextQuizQ() {
       : 'ഈ സർട്ടിഫിക്കറ്റ് അഭിമാനപൂർവ്വം സമർപ്പിക്കുന്നത്';
   }
   document.getElementById('quiz-res-sub').textContent = en
-    ? `for completing Round ${quizRoundNum} (${total} questions) of the Shafi'i Fiqh Quiz on el-fiqh.EC.`
-    : `el-fiqh.EC ശാഫിഈ ഫിഖ്ഹ് ക്വിസ്സിലെ റൗണ്ട് ${quizRoundNum} (${total} ചോദ്യങ്ങൾ) വിജയകരമായി പൂർത്തിയാക്കിയതിന്.`;
+    ? `for completing ${tierLabel} • Round ${quizRoundNum} (${total} questions) of the Shafi'i Fiqh Quiz on el-fiqh.EC.`
+    : `el-fiqh.EC ശാഫിഈ ഫിഖ്ഹ് ക്വിസ്സിലെ ${tierLabel} • റൗണ്ട് ${quizRoundNum} (${total} ചോദ്യങ്ങൾ) വിജയകരമായി പൂർത്തിയാക്കിയതിന്.`;
 
   const layer = document.getElementById('confetti-layer');
   const cols = ['#059669', '#D4AF37', '#EF5A29', '#F59E0B', '#0F4C49'];
@@ -4564,9 +4573,10 @@ async function downloadCertificatePng() {
   // Description
   ctx.fillStyle = '#334155';
   ctx.font = '500 27px "Anek Malayalam", sans-serif';
+  const tLabel = data.tierLabel || getQuizTierLabel(getUserTier(), en);
   const desc = en
-    ? `for successfully completing Round ${data.roundNum} (${data.total} Questions) of the Shafi'i Fiqh Quiz on el-fiqh.EC`
-    : `el-fiqh.EC ശാഫിഈ ഫിഖ്ഹ് ക്വിസ്സിലെ റൗണ്ട് ${data.roundNum} (${data.total} ചോദ്യങ്ങൾ) വിജയകരമായി പൂർത്തിയാക്കിയതിന്`;
+    ? `for successfully completing ${tLabel} • Round ${data.roundNum} (${data.total} Questions) of the Shafi'i Fiqh Quiz on el-fiqh.EC`
+    : `el-fiqh.EC ശാഫിഈ ഫിഖ്ഹ് ക്വിസ്സിലെ ${tLabel} • റൗണ്ട് ${data.roundNum} (${data.total} ചോദ്യങ്ങൾ) വിജയകരമായി പൂർത്തിയാക്കിയതിന്`;
   drawCertTextWrapped(ctx, desc, W / 2, 656, 1140, 42);
 
   // Score Box
