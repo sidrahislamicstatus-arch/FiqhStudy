@@ -4236,8 +4236,9 @@ function getQuizTierLabel(tier, en) {
 function prepareQuiz(keepRoundQueue = false) {
   const en = isEn();
   const tier = getUserTier();
-  // Strictly show ONLY questions assigned to the user's exact age tier.
-  const tierPool = baseQuizQs.filter(q => q.tier === tier);
+  // Cumulative age filtering:
+  // <9 sees tier 1; 9-15 sees tiers 1-2; 15+ sees tiers 1-3.
+  const tierPool = baseQuizQs.filter(q => q.tier <= tier);
 
   if (!keepRoundQueue || quizQueueTier !== tier) {
     quizQueueTier = tier;
