@@ -276,18 +276,8 @@ function escHeroText(str) {
 
 function formatHeroNameHtml(rawName) {
   const words = String(rawName || 'കൂട്ടുകാരൻ').trim().split(/\s+/).filter(Boolean);
-  if (!words.length) return '<span class="hero-name-dark">കൂട്ടുകാരൻ</span>';
-
-  return words.map((word, idx) => {
-    const firstCls = idx % 2 === 0 ? 'hero-name-dark' : 'hero-name-light';
-    const secondCls = idx % 2 === 0 ? 'hero-name-light' : 'hero-name-dark';
-    // Only split pure ASCII words mid-word so Malayalam ligatures never break.
-    if (/^[A-Za-z]{4,}$/.test(word)) {
-      const mid = Math.ceil(word.length / 2);
-      return `<span class="${firstCls}">${escHeroText(word.slice(0, mid))}</span><span class="${secondCls}">${escHeroText(word.slice(mid))}</span>`;
-    }
-    return `<span class="${firstCls}">${escHeroText(word)}</span>`;
-  }).join(' ');
+  if (!words.length) return 'കൂട്ടുകാരൻ';
+  return escHeroText(words.join(' '));
 }
 
 function applyProfileUI() {

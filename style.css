@@ -481,12 +481,10 @@ body.elf-teen #home-hero-name {
   font-weight: 800;
   line-height: 1.06;
   letter-spacing: -0.02em;
-  color: #356200;
+  color: #6EA808;
   text-wrap: balance;
 }
-.hero-name-dark {
-  color: #356200;
-}
+.hero-name-dark,
 .hero-name-light {
   color: #6EA808;
 }
@@ -1107,11 +1105,10 @@ html.dark .hero-salam-pill {
   background: #4D8B00 !important;
   color: #FFFFFF !important;
 }
-html.dark #home-hero-name .hero-name-dark {
-  color: #A3E635 !important;
-}
+html.dark #home-hero-name,
+html.dark #home-hero-name .hero-name-dark,
 html.dark #home-hero-name .hero-name-light {
-  color: #ECFCCB !important;
+  color: #A3E635 !important;
 }
 html.dark .hero-subtitle {
   color: #E2E8F0 !important;
