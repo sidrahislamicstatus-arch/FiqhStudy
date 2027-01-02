@@ -1066,10 +1066,14 @@ html.dark body.elf-teen {
   background: #0B171C !important;
   color: #E5EEF0;
 }
-html.dark :is(
+html.dark :where(
   .bg-white, .bg-slate-50, .bg-slate-100, .bg-emerald-50, .bg-sky-50,
   .bg-orange-50, .bg-amber-50, [class*="bg-emerald-50/"], [class*="bg-sky-50/"],
-  [class*="bg-orange-50/"], [class*="bg-slate-50/"], .media-card, .elf-card,
+  [class*="bg-orange-50/"], [class*="bg-slate-50/"],
+  [class*="from-white"], [class*="from-sky-50"], [class*="from-emerald-50"],
+  [class*="from-amber-50"], [class*="from-orange-50"], [class*="from-pink-50"],
+  [class*="from-indigo-50"], [class*="from-teal-50"],
+  #stories-grid > div, .media-card, .elf-card,
   .kf-name, #elf-modal > div, #kf-check .box, #kf-login form,
   .syl-lesson, .syl-progress-wrap, .syl-search, .syl-level-bar, .elf-subtab:not(.active),
   .kfm-q, #daily-deeds-card
@@ -1077,19 +1081,14 @@ html.dark :is(
   background-color: #14262D !important;
   background-image: none !important;
 }
-html.dark .bg-amber-100 {
-  background-color: #451A03 !important;
-  border-color: #92400E !important;
-  color: #FDE68A !important;
+html.dark [class*="bg-white/"] {
+  background-color: rgba(16, 32, 38, 0.92) !important;
+  color: #F1F5F9 !important;
 }
-html.dark .bg-amber-100 #header-stars,
-html.dark #header-profile-pill .bg-amber-100 {
-  color: #FDE68A !important;
-}
-html.dark .bg-emerald-100 {
-  background-color: #064E3B !important;
-  border-color: #059669 !important;
-  color: #A7F3D0 !important;
+html.dark .bg-slate-200 {
+  background-color: #1E3640 !important;
+  border-color: #3B5560 !important;
+  color: #E2E8F0 !important;
 }
 #daily-deed-dots button {
   width: 32px;
@@ -1103,44 +1102,6 @@ html.dark .bg-emerald-100 {
   justify-content: center;
   flex-shrink: 0;
   line-height: 1;
-}
-html.dark #daily-deed-count {
-  background-color: #102026 !important;
-  border-color: #3B5560 !important;
-  color: #FDE68A !important;
-}
-html.dark #daily-deed-cat {
-  color: #FDBA74 !important;
-}
-html.dark #daily-deed-text {
-  color: #F1F5F9 !important;
-}
-html.dark #daily-deed-sub {
-  color: #CBD5E1 !important;
-}
-html.dark #daily-deed-btn:disabled {
-  background-color: #064E3B !important;
-  border-color: #059669 !important;
-  color: #A7F3D0 !important;
-}
-html.dark #daily-deeds-card button[data-i18n="nextDeedBtn"] {
-  background-color: #1E3640 !important;
-  border-color: #3B5560 !important;
-  color: #E2E8F0 !important;
-}
-html.dark #daily-deed-dots button.bg-emerald-100 {
-  background-color: #064E3B !important;
-  border-color: #10B981 !important;
-  color: #6EE7B7 !important;
-}
-html.dark #daily-deed-dots button.bg-emerald-600 {
-  background-color: #059669 !important;
-  color: #FFFFFF !important;
-}
-html.dark #daily-deed-dots button.bg-white {
-  background-color: #102026 !important;
-  border-color: #3B5560 !important;
-  color: #CBD5E1 !important;
 }
 html.dark .hero-sky-wrap {
   background: #102026 !important;
@@ -1186,22 +1147,150 @@ html.dark #kf-next:hover {
   background: #5EA500 !important;
 }
 html.dark body > nav { background: #102026 !important; }
-html.dark :is(
+html.dark :where(
   [class*="text-slate-"], [class*="-800"], [class*="-900"],
   [class*="-950"], [class*="-700"], .kf-name, .syl-lesson > summary,
-  .syl-lesson-body, .kfm-q, main h2:not(#home-hero-name)
-) {
+  .syl-lesson-body, .kfm-q
+),
+html.dark main h2:not(#home-hero-name) {
   color: #E5EEF0 !important;
 }
-html.dark [class*="border"],
-html.dark .syl-lesson,
-html.dark .syl-search,
-html.dark .syl-table-wrap,
-html.dark .syl-table td,
-html.dark .kfm-q {
+html.dark :where([class*="border"], .syl-lesson, .syl-search, .syl-table-wrap, .syl-table td, .kfm-q) {
   border-color: #2B444D !important;
 }
 html.dark .syl-table tr:nth-child(even) td { background: #102026 !important; }
+html.dark .syl-progress-track { background: #1E3640 !important; }
+
+/* Dark mode pastel pill/badge surfaces (placed after generic text/border overrides) */
+html.dark .bg-amber-100 {
+  background-color: #451A03 !important;
+  border-color: #92400E !important;
+  color: #FDE68A !important;
+}
+html.dark .bg-amber-100 #header-stars,
+html.dark #header-profile-pill .bg-amber-100 {
+  color: #FDE68A !important;
+}
+html.dark .bg-emerald-100 {
+  background-color: #064E3B !important;
+  border-color: #059669 !important;
+  color: #A7F3D0 !important;
+}
+html.dark .bg-sky-100 {
+  background-color: #082F49 !important;
+  border-color: #0284C7 !important;
+  color: #BAE6FD !important;
+}
+html.dark .bg-indigo-100 {
+  background-color: #1E1B4B !important;
+  border-color: #4F46E5 !important;
+  color: #C7D2FE !important;
+}
+html.dark .bg-orange-100 {
+  background-color: #431407 !important;
+  border-color: #C2410C !important;
+  color: #FED7AA !important;
+}
+html.dark :is(.bg-rose-50, .bg-rose-100, .bg-rose-200) {
+  background-color: #4C0519 !important;
+  border-color: #BE123C !important;
+  color: #FFE4E6 !important;
+}
+
+/* Dark mode story masala highlight & read toggle button */
+html.dark #stories-grid > div .bg-emerald-50\/80 {
+  background-color: #0B2E28 !important;
+  border-color: #10B981 !important;
+  color: #D1FAE5 !important;
+}
+html.dark #stories-grid > div .bg-emerald-50\/80 strong {
+  color: #6EE7B7 !important;
+}
+html.dark #stories-grid > div button[aria-pressed="false"] {
+  background-color: #1E3640 !important;
+  border-color: #3B5560 !important;
+  color: #E2E8F0 !important;
+}
+
+/* Dark mode daily deeds card */
+html.dark #daily-deed-count {
+  background-color: #102026 !important;
+  border-color: #3B5560 !important;
+  color: #FDE68A !important;
+}
+html.dark #daily-deed-cat {
+  color: #FDBA74 !important;
+}
+html.dark #daily-deed-text {
+  color: #F1F5F9 !important;
+}
+html.dark #daily-deed-sub {
+  color: #CBD5E1 !important;
+}
+html.dark #daily-deed-btn:disabled {
+  background-color: #064E3B !important;
+  border-color: #059669 !important;
+  color: #A7F3D0 !important;
+}
+html.dark #daily-deeds-card button[data-i18n="nextDeedBtn"] {
+  background-color: #1E3640 !important;
+  border-color: #3B5560 !important;
+  color: #E2E8F0 !important;
+}
+html.dark #daily-deed-dots button.bg-emerald-100 {
+  background-color: #064E3B !important;
+  border-color: #10B981 !important;
+  color: #6EE7B7 !important;
+}
+html.dark #daily-deed-dots button.bg-emerald-600 {
+  background-color: #059669 !important;
+  color: #FFFFFF !important;
+}
+html.dark #daily-deed-dots button.bg-white {
+  background-color: #102026 !important;
+  border-color: #3B5560 !important;
+  color: #CBD5E1 !important;
+}
+
+/* Dark mode active tab buttons & feedback boxes */
+html.dark main button.bg-slate-900 {
+  background-color: #0F4C49 !important;
+  border-color: #10B981 !important;
+  color: #FFFFFF !important;
+}
+html.dark #kf-check .opt.no {
+  background-color: #431407 !important;
+  border-color: #FB923C !important;
+  color: #FED7AA !important;
+}
+html.dark #kf-login .kf-auth-msg {
+  background-color: #082F49 !important;
+  border-color: #0284C7 !important;
+  color: #BAE6FD !important;
+}
+html.dark #kf-login .kf-auth-msg.ok {
+  background-color: #064E3B !important;
+  border-color: #10B981 !important;
+  color: #A7F3D0 !important;
+}
+html.dark #kf-login .kf-auth-msg.err {
+  background-color: #4C0519 !important;
+  border-color: #FB7185 !important;
+  color: #FFE4E6 !important;
+}
+html.dark .wr-item.wr-caught {
+  background-color: #064E3B !important;
+  border-color: #10B981 !important;
+}
+html.dark .wr-item.wr-nudge {
+  background-color: #451A03 !important;
+  border-color: #F59E0B !important;
+}
+html.dark .mm-card.mm-miss .mm-back {
+  background-color: #431407 !important;
+  border-color: #FB923C !important;
+  color: #FED7AA !important;
+}
 
 /* ---------- Reduced Motion & Print ---------- */
 @media (prefers-reduced-motion: reduce) {
